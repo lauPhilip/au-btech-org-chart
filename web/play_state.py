@@ -6,7 +6,9 @@ campaign, the roaming world and the notebook into plain data for the screens.
 
 from __future__ import annotations
 
-from org_chart.campaign_lines import PITCH_WORDS
+from org_chart import fatigue, readiness
+from org_chart.campaign_lines import PITCH_WORDS, debrief
+from org_chart.relationships import load_pairs
 from org_chart.content import RANK_LEVELS
 from org_chart.types import CHART, Discipline, ProblemType
 
@@ -70,7 +72,16 @@ def header(s) -> dict:
         "squad": [colleague(camp, cid) | {"level": camp.level(cid)} for cid in camp.squad],
         "agm_due": not camp.weeks_left and not camp.result,
         "agm_open": camp.spec.agm_room in camp.unlocked,
+        "readiness": ready(camp),
     }
+
+
+def ready(camp) -> dict:
+    """The product's readiness for the fair, for the header meter."""
+    band = readiness.band(camp)
+    bands = [b["from"] for b in camp.spec.readiness["bands"]]
+    return {"value": camp.readiness, "label": band["label"], "meaning": band["meaning"],
+            "marks": [b for b in bands if b]}
 
 
 def site_map(s) -> list[dict]:
@@ -175,13 +186,38 @@ def _progress(camp, cid: str) -> dict:
             "moves": [camp.spec.content.moves[m].name for m in spec.moves_at(lvl)]}
 
 
+def tiredness(camp, cid: str) -> dict:
+    pts = fatigue.points(camp, cid)
+    lost = fatigue.penalty(camp, pts)
+    note = (f"Starts encounters on {100 - lost} morale. Time on the bench helps."
+            if lost else "Starts encounters on full morale.")
+    return {"points": pts, "max": camp.spec.fatigue["max"],
+            "label": fatigue.label(camp, pts), "tired": pts >= camp.spec.fatigue["tired_at"],
+            "morale": 100 - lost, "note": note}
+
+
+def pairs(camp) -> list[dict]:
+    """Every pair that could form from the people on the team."""
+    out = []
+    for p in load_pairs().values():
+        if all(m in camp.roster for m in p.members):
+            out.append({"id": p.id, "name": p.name, "kind": p.kind, "members": list(p.members),
+                        "partner": p.partner, "effect": p.effect})
+    return out
+
+
 def squad(s) -> dict:
     camp = s.camp
-    roster = [colleague(camp, cid) | _progress(camp, cid) | {"in_squad": cid in camp.squad}
+    roster = [colleague(camp, cid) | _progress(camp, cid) | {"in_squad": cid in camp.squad,
+                                                            "fatigue": tiredness(camp, cid)}
               for cid in camp.roster]
+    t = camp.spec.fatigue
     covered = sorted({camp.spec.content.colleagues[c].discipline.value for c in camp.squad})
     return {"roster": roster, "squad": list(camp.squad), "max": camp.spec.max_squad,
-            "covered": covered, "notebook": notebook(s)}
+            "covered": covered, "notebook": notebook(s), "pairs": pairs(camp),
+            "fatigue_help": f"Every encounter tires the squad. Each week on the bench takes "
+                            f"{t['rest_per_week']} points off, and each point costs "
+                            f"{t['morale_per_point']} starting morale."}
 
 
 def notebook(s) -> dict:
@@ -203,4 +239,4 @@ def final(s) -> dict | None:
             "heads_total": len(camp.spec.content.heads), "weeks": camp.week,
             "weeks_total": camp.spec.quarter_weeks, "wins": won,
             "squad": [colleague(camp, c) | {"level": camp.level(c)} for c in camp.squad],
-            "team": len(camp.roster)}
+            "team": len(camp.roster), "readiness": ready(camp), "debrief": debrief(camp)}
