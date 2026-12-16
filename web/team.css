@@ -1,33 +1,5 @@
-/* Org Chart campaign: the recruiting talk, the team, the type-chart notebook,
+/* Org Chart campaign: the team, the type-chart notebook,
    the debrief list and the final screen. */
-
-/* The talk */
-.talk { display: grid; gap: var(--gap); align-items: start;
-  grid-template-columns: clamp(14rem, 26vw, 30rem) minmax(0, 60rem); }
-.talk-who { display: grid; gap: 0.8rem; padding: 1rem; border-radius: var(--radius);
-  background: var(--navy); color: var(--paper); border-top: 6px solid var(--disc); }
-.talk-who [data-disc="compliance"], .talk-who .chip-compliance { --c: #9AA9CF; }
-.talk-photo { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 15%; border-radius: 0.4rem; }
-.talk-id { display: grid; gap: 0.4rem; }
-.talk-id h1 { font-size: clamp(1.8rem, 3vw, 3rem); }
-.talk-quirk { opacity: 0.85; font-style: italic; }
-.talk-main { display: grid; gap: var(--gap); }
-.talk-log { display: grid; gap: 0.5rem; }
-.talk-line { padding: 0.6rem 0.9rem; border-radius: var(--radius); background: #FBF8F1;
-  border: 1px solid var(--line); border-left: 4px solid var(--blue); }
-.talk-line.last { border-left-color: var(--honey); font-weight: 600; }
-.talk-line.quote { font-style: italic; border-left-color: var(--people); }
-.talk-ask { display: grid; gap: 0.6rem; }
-.talk-left { font-weight: 650; }
-.pitches { display: grid; gap: 0.6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 480px) { .pitches { grid-template-columns: 1fr; } }
-.pitch { min-height: 3.4rem; padding: 0.6rem 1rem; text-align: left; font-weight: 650;
-  border-radius: var(--radius); border: 2px solid var(--navy); background: #fff; }
-@media (hover: hover) { .pitch:hover:not(:disabled) { background: var(--paper-2); } }
-.pitch:disabled { opacity: 0.45; text-decoration: line-through; }
-.outcome { display: grid; gap: 0.5rem; padding: 1rem 1.2rem; border-radius: var(--radius); background: #FBF8F1;
-  border: 1px solid var(--line); border-top: 6px solid var(--finance); }
-.outcome.no { border-top-color: var(--operations); }
 
 /* The team */
 .team { display: grid; gap: var(--gap); align-items: start;
@@ -87,10 +59,6 @@
 @media (max-width: 899px), (orientation: portrait) and (max-width: 1100px) {
   .team { grid-template-columns: 1fr; grid-template-areas: "side" "roster" "nb"; }
   .team-side { position: static; }
-}
-@media (max-width: 700px) {
-  .talk { grid-template-columns: 1fr; }
-  .talk-who { grid-template-columns: 6rem minmax(0, 1fr); align-items: center; }
 }
 
 /* Projector mode for the campaign screens */

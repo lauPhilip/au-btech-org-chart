@@ -114,11 +114,6 @@
 .member-state { font-size: 0.75rem; opacity: 0.75; }
 .keys { text-align: right; }
 
-.hit { animation: hit 0.4s ease; }
-@keyframes hit { 20% { transform: translateX(-6px) rotate(-0.6deg); }
-  60% { transform: translateX(5px) rotate(-0.6deg); } }
-.active.hit { animation-name: hit-flat; }
-@keyframes hit-flat { 20% { transform: translateX(-6px); } 60% { transform: translateX(5px); } }
 
 /* Portrait tablets and narrow windows: scene, squad, then the move panel. */
 @media (max-width: 899px), (orientation: portrait) and (max-width: 1100px) {
