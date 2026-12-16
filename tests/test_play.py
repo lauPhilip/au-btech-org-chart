@@ -173,3 +173,27 @@ def test_a_reload_cannot_dodge_the_week():
         out = do(action="act", move=battle.available_moves()[0].id) \
             if battle.current.can_act else do(action="act", wait=True)
     assert play._s.camp.week == 1 and out["state"]["battle"] is None
+
+
+def test_odd_lines_read_well():
+    from org_chart.lines import line as battle_line
+    self_hit = {"kind": "misfire", "who": "Kasper", "move": "Forecast",
+                "victim": "Kasper", "morale": 28}
+    assert "backfired on them" in battle_line(self_hit)
+    assert battle_line({"kind": "heal", "who": "Nadia", "morale": 0}) == \
+        "Nadia is already fully rested."
+    assert line({"kind": "time", "week": 13, "left": 0}) == "Week 13 is done."
+
+
+def test_walking_past_a_solved_problem_is_not_held_against_you():
+    camp, _ = Campaign.new("mette", seed=2)
+    camp.history.append({"problem": "surprise_audit", "type": "audit", "result": "won"})
+    events = camp.avoid("surprise_audit")
+    assert camp.avoided == [] and "solved it before" in line(events[0])
+
+
+def test_a_head_fight_starts_with_a_full_bar():
+    new()
+    play._s.camp.unlocked.append("sales_floor")
+    problem = do(action="challenge", head="sales_director")["state"]["battle"]["state"]["problem"]
+    assert problem["scepticism"] == problem["max"] < 450

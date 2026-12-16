@@ -3,7 +3,8 @@
 # it to zero and the problem is solved.
 #
 # attack effects:
-#   undercut   every hit from your squad does 10% less, down to half
+#   undercut   every hit from your squad does 20% less, down to half, until
+#              a Sales move or Cost Cut restores your credibility
 #   outage     the active colleague is out for two turns
 #   freeze     your squad's strongest move is locked until a Finance move thaws it
 #   backlog    this attack grows by 6 every turn until Operations clears it

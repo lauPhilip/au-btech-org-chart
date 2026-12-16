@@ -80,10 +80,10 @@ rooms:
 # Where each colleague can be found when you want to win them over.
 colleague_rooms:
   nadia: reception
-  birgitte: reception
+  birgitte: meeting_room
   freja: open_office
   lin: open_office
-  mette: meeting_room
+  mette: open_office
   amira: sales_floor
   mikkel: sales_floor
   soren: finance_office

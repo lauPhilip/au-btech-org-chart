@@ -147,6 +147,9 @@ class Campaign(RecruitMixin):
         self._check_open(needs_time=False)
         self._need_room(self.spec.problem_rooms[problem_id])
         problem = self.spec.content.problems[problem_id]
+        if any(h["problem"] == problem_id and h["result"] == "won" for h in self.history):
+            # Already solved once: walking past it again is not held against you.
+            return [{"kind": "avoided", "problem": problem.name, "solved": True}]
         self.avoided.append(problem.type.value)
         return [{"kind": "avoided", "problem": problem.name}]
 
