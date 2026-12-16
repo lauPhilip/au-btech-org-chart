@@ -29,6 +29,7 @@ def to_dict(battle: "Battle") -> dict:
                   for c in battle.squad],
         "rng": [version, list(internal), gauss],
         "log": [dict(e) for e in battle.log],
+        "opening": [dict(e) for e in battle.opening],
     }
 
 
@@ -44,4 +45,5 @@ def from_dict(cls: type, content: "Content", data: dict) -> "Battle":
     version, internal, gauss = data["rng"]
     battle.rng.setstate((version, tuple(internal), gauss))
     battle.log = [dict(e) for e in data["log"]]
+    battle.opening = [dict(e) for e in data.get("opening", battle.opening)]
     return battle

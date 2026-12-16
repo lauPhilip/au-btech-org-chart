@@ -11,7 +11,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
-from . import attacks, battle_save
+from . import attacks, battle_save, relationships
 from .content import ColleagueSpec, Content, Move, ProblemSpec
 from .types import Discipline, effectiveness
 
@@ -75,6 +75,8 @@ class Battle:
     shield: bool = False
     result: str | None = None
     log: list[dict] = field(default_factory=list)
+    bonds: list = field(default_factory=list)  # pairs that apply (relationships.py)
+    opening: list[dict] = field(default_factory=list)  # events before the first turn
 
     def __post_init__(self) -> None:
         if not 1 <= len(self.squad) <= 4:
@@ -82,16 +84,28 @@ class Battle:
         self.rng = random.Random(self.seed)
         self.scepticism = self._full_scepticism()
         self.safeguard = self.has(Discipline.COMPLIANCE)
+        self.bonds = relationships.bonds_for([c.spec.id for c in self.squad],
+                                             {c.spec.id: c.discipline for c in self.squad})
 
     @classmethod
     def start(cls, content: Content, squad: list[tuple[str, int]],
               problems: list[str] | str, seed: int = 0,
-              scale: float = 1.0) -> "Battle":
+              scale: float = 1.0, tired: dict[str, int] | None = None) -> "Battle":
         """Start an encounter from colleague ids with levels and problem ids.
-        ``scale`` shrinks or grows every phase's scepticism (heads, the AGM)."""
+        ``scale`` shrinks or grows every phase's scepticism (heads, the AGM),
+        and ``tired`` takes morale off tired colleagues before the first turn."""
         ids = [problems] if isinstance(problems, str) else list(problems)
         members = [Colleague(content.colleagues[cid], level) for cid, level in squad]
-        return cls(content, members, [content.problems[p] for p in ids], seed, scale)
+        battle = cls(content, members, [content.problems[p] for p in ids], seed, scale)
+        events = []
+        for c in battle.squad:
+            if (tired or {}).get(c.spec.id):
+                lost = -c.change_morale(-tired[c.spec.id])
+                events.append({"kind": "tired_start", "who": c.name, "morale": c.morale,
+                               "lost": lost})
+        battle.opening = events + relationships.start(battle)
+        battle.log = list(battle.opening)
+        return battle
 
     def to_dict(self) -> dict:
         """A JSON-safe snapshot, so a battle in progress survives a reload."""
@@ -173,14 +187,15 @@ class Battle:
         who = self.current
         who.used[move.id] = who.used.get(move.id, 0) + 1
         events: list[dict] = []
-        if move.risky and not self.safeguard and self.rng.random() < MISFIRE_CHANCE:
+        chance = MISFIRE_CHANCE * relationships.factor(self, "misfire")
+        if move.risky and not self.safeguard and self.rng.random() < chance:
             victim = self.rng.choice([c for c in self.squad if not c.fainted])
             lost = -victim.change_morale(-round(move.power * 0.4))
             return [{"kind": "misfire", "who": who.name, "move": move.name,
                      "victim": victim.name, "morale": lost}]
         if move.power:
             eff = effectiveness(move.discipline, self.problem.type)
-            scale = 1 + 0.03 * who.level
+            scale = (1 + 0.03 * who.level) * relationships.power(self, who, move)
             damage = round(move.power * eff * self.credibility * scale
                            * self.rng.uniform(0.9, 1.0))
             self.scepticism = max(0, self.scepticism - damage)
@@ -246,7 +261,7 @@ class Battle:
         return events
 
     def _end_turn(self) -> list[dict]:
-        events: list[dict] = []
+        events: list[dict] = relationships.end_turn(self)
         for c in self.squad:
             if c.burnout and not c.fainted:
                 lost = -c.change_morale(-BURNOUT_TICK)

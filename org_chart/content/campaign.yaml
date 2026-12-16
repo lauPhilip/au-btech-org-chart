@@ -109,3 +109,50 @@ head_rooms:
   cto: server_room
 
 agm_room: boardroom
+
+# Tiredness and rotation. Everyone who goes into an encounter gets more tired;
+# everyone who sits it out rests for each week it takes. Tired colleagues
+# start encounters (the AGM too) with less morale, so resting people is part
+# of planning the quarter.
+fatigue:
+  per_encounter: 1      # every colleague in the squad
+  busy: 1               # extra if they acted at least "busy_turns" times
+  busy_turns: 5
+  fainted: 1            # extra if they ran out of morale
+  rest_per_week: 2      # for each week spent on the bench
+  max: 4
+  morale_per_point: 6   # starting morale lost per point of tiredness (24 at most)
+  labels: {0: Rested, 1: Fine, 2: Tired, 3: Exhausted}  # the highest one reached
+  tired_at: 2           # from here the game says someone is tired
+  # Nadia's care carries over: each use in an encounter takes a point off.
+  rest_moves:
+    one_to_one: most_tired   # the most tired colleague in the squad
+    culture_reset: squad     # everyone in the squad
+  # Solving a burnout wave lets the whole team breathe: a point off everyone.
+  solved_rest: [burnout_wave]
+
+# How ready the product is for the spring trade fair, from 0 to 100. Solving
+# problems moves it on, beating department heads moves it on further, walking
+# away from problems and losing encounters set it back. The board looks at it
+# at the AGM: the band it ends in scales the AGM's scepticism.
+readiness:
+  start: 10
+  solved:               # first time a problem of this type is solved
+    audit: 8
+    tech_debt: 10
+    rival_pitch: 8
+    budget_freeze: 8
+    supply_crisis: 10
+    burnout_wave: 6
+    shadow_ai: 10
+  repeat: 0.5           # solving the same problem again counts for half
+  head_won: 10
+  lost: -3
+  avoided: -5
+  bands:                # the highest "from" reached applies
+    - {from: 0, agm: 1.1, label: Not ready,
+       meaning: The board saw a product that was not ready and pushed back harder.}
+    - {from: 40, agm: 0.9, label: Getting there,
+       meaning: The board saw a product that was getting there and asked the usual questions.}
+    - {from: 75, agm: 0.8, label: Fair-ready,
+       meaning: The board saw a product that was ready and went easier on the squad.}
