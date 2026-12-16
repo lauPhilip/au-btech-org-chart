@@ -1,5 +1,7 @@
-// The hub: the bar with the week, the heads and the squad, and the site map
-// of room cards. Locked rooms show which department head opens them.
+// The hub: the bar with the week, the heads and the squad, and the panel
+// beside the walkable map (web/walker.js): where you are, the news, the
+// buttons for what is within reach and a list of every room, which is also
+// the keyboard and screen-reader way to walk.
 
 import { h, img, fill } from "./ui.js";
 
@@ -39,60 +41,69 @@ export function renderGamebar(hd, current, { go }) {
       onclick: () => go(id) }, label))) : null);
 }
 
-function badges(r) {
-  const out = [];
-  if (r.agm) out.push(h("span.badge.agm", {}, "AGM"));
-  for (const name of r.heads) out.push(h("span.badge.head", {}, name));
-  if (r.problems.length) out.push(h("span.badge.problem", {}, r.problems.length === 1 ? "A problem waits" : `${r.problems.length} problems`));
-  for (const v of r.visitors) out.push(h("span.badge.visitor", {}, v));
-  return out;
+function status(info, r) {
+  if (!r.open) return `Locked. Opens after ${inSentence(info.opens_name)}`;
+  const bits = [];
+  if (r.here) bits.push("You are here");
+  bits.push(r.people.length ? plural(r.people.length, "person", "people") : "Nobody here");
+  if (r.problems.length) bits.push(r.problems.length === 1 ? "a problem waits" : `${r.problems.length} problems`);
+  if (r.heads.length) bits.push(r.heads.join(", "));
+  if (r.visitors.length) bits.push(r.visitors.join(", "));
+  return bits.join(" · ");
 }
 
-function roomCard(info, r, onVisit) {
-  const faces = r.people.slice(0, 4);
-  const more = r.people.length - faces.length;
-  const who = r.people.length ? r.people.map((p) => p.name).join(", ") : "nobody";
-  const label = r.open
-    ? `${info.name}. Here now: ${who}.${r.problems.length ? " A problem waits here." : ""}${r.heads.length ? ` ${r.heads.join(", ")} sits here.` : ""}`
-    : `${info.name}, locked. Opens after you win over ${inSentence(info.opens_name)}.`;
-  return h("button.roomcard", {
-    type: "button", dataset: { id: info.id, open: String(r.open) },
-    "aria-label": label, "aria-disabled": r.open ? null : "true",
-    "aria-current": r.here ? "location" : null,
-    onclick: () => r.open && onVisit(info.id),
-  },
-  h("span.rc-art", {}, img(sceneFor(info.id, info.scene), ""),
-    r.open ? null : h("span.rc-lock", {}, h("strong", {}, "Locked"), `Opens after ${inSentence(info.opens_name)}`),
-    r.here ? h("span.rc-here", {}, "You are here") : null),
-  h("span.rc-text", {},
-    h("span.rc-name", {}, info.name),
-    h("span.rc-faces", {}, faces.map((p) => h(`span.rc-face${p.recruited ? ".mine" : ""}`,
-      { dataset: { disc: p.discipline.id } }, img(p.portrait, ""))),
-    more > 0 ? h("span.rc-more", {}, `+${more}`) : null,
-    r.people.length ? null : h("span.rc-empty", {}, "Nobody here")),
-    h("span.rc-badges", {}, badges(r))));
-}
-
-/** The site: one card per room, in the order of the floor plan. */
-export function renderMap(gs, cat, { visit, agm }) {
-  const hd = gs.header;
+/** The list of rooms beside the map: the keyboard and screen-reader way to walk. */
+function roomList(gs, cat, walkToRoom) {
   const byId = Object.fromEntries(gs.map.map((r) => [r.id, r]));
-  document.getElementById("map-sub").textContent = hd.agm_due ? "" : hd.agm_open
-    ? "The boardroom is open. Call the AGM there when you are ready, or keep building the team."
-    : "Walk into a room to see who is there. Walking is free; facing a problem takes a week.";
+  return cat.rooms.map((info) => {
+    const r = byId[info.id];
+    return h("li", {}, h("button.room-row", {
+      type: "button", dataset: { id: info.id, open: String(r.open) },
+      "aria-disabled": r.open ? null : "true", "aria-current": r.here ? "location" : null,
+      onclick: () => (r.open ? walkToRoom(info.id) : walkToRoom(info.id, true)),
+    }, h("span.rr-name", {}, info.name), h("span.rr-sub", {}, status(info, r)),
+    r.problems.length && r.open ? h("span.rr-dot", { "aria-hidden": "true" }) : null));
+  });
+}
+
+/** The side of the map: where you are, the quarter's news and all the rooms. */
+export function renderSide(gs, cat, { walkToRoom, agm, help }) {
+  const hd = gs.header;
+  const r = gs.room;
+  const info = cat.rooms.find((x) => x.id === r.id);
+  document.getElementById("map-title").textContent = r.name;
+  const scene = document.getElementById("here-scene");
+  const src = sceneFor(r.id, r.scene || info?.scene);
+  if (scene.getAttribute("src") !== src) scene.src = src;
+  fill(document.getElementById("here-lines"), r.lines.slice(-3).map((t) => h("p", {}, t)));
+  document.getElementById("walk-help").textContent = hd.agm_due ? "" : hd.agm_open
+    ? "The boardroom is open. Call the AGM at the board table when you are ready, or keep building the team."
+    : help;
   const banner = document.getElementById("agm-banner");
   banner.hidden = !hd.agm_due;
   if (hd.agm_due) {
     fill(banner, h("p", {}, h("strong", {}, "The quarter is over. "), "The board is waiting for you."),
       h("button.primary", { type: "button", onclick: () => agm() }, "Go to the AGM"));
   }
-  fill(document.getElementById("rooms"),
-    cat.rooms.map((info) => roomCard(info, byId[info.id], visit)));
+  fill(document.getElementById("rooms"), roomList(gs, cat, walkToRoom));
+}
+
+const VERB = { person: "Talk to", roamer: "Talk to", head: "Meet", problem: "Inspect", thing: "Look at" };
+
+/** The buttons for what is within reach, over the bottom of the map. */
+export function renderPrompt(nearby, open) {
+  const el = document.getElementById("walk-prompt");
+  if (!nearby.length) {
+    fill(el, h("span.quiet", {}, "Walk up to someone to talk, or to something to inspect it."));
+    return;
+  }
+  fill(el, nearby.slice(0, 4).map((s, i) => h(`button.act${i ? "" : ".first"}`, { type: "button", onclick: () => open(s.key) },
+    `${VERB[s.kind]} ${s.name.split(",")[0]}`, i ? null : h("kbd", { "aria-label": "or press E" }, "E"))));
 }
 
 /** The latest lines from the campaign and the roaming colleagues. */
 export function renderNews(lines) {
   const news = document.getElementById("news");
   if (!news) return;
-  fill(news, lines.slice(-6).map((t) => h("p.news-line", {}, t)));
+  fill(news, lines.slice(-5).map((t) => h("p.news-line", {}, t)));
 }

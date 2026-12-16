@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="campaign.css">
   <link rel="stylesheet" href="team.css">
   <link rel="stylesheet" href="fx.css">
+  <link rel="stylesheet" href="walk.css">
   <link rel="icon" href="art/scenes/thumbnail.jpg">
   <script type="module" src="app.js"></script>
 </head>
@@ -77,29 +78,35 @@
     </section>
 
     <section id="map" data-screen hidden aria-labelledby="map-title">
-      <div class="screen-head">
-        <h1 id="map-title" tabindex="-1" data-focus>The site</h1>
-        <p id="map-sub" class="screen-sub"></p>
-      </div>
       <div id="agm-banner" class="banner" hidden></div>
-      <div id="rooms" class="rooms"></div>
-      <div id="news" class="news" aria-live="polite"></div>
-    </section>
-
-    <section id="room" data-screen hidden aria-labelledby="room-title">
-      <div class="room-hero">
-        <img id="room-scene" class="room-scene" alt="">
-        <div class="room-hero-text">
-          <button type="button" class="ghost back" data-go="map">Back to the site</button>
-          <h1 id="room-title" tabindex="-1" data-focus></h1>
-          <div id="room-lines" class="room-lines" aria-live="polite"></div>
+      <div class="walk">
+        <div class="walk-map">
+          <div class="walk-stage" id="walk-stage">
+            <div id="mapbox" class="mapbox" tabindex="0" role="application"
+                 aria-label="Map of the site. Arrow keys or WASD walk, E talks or inspects, Escape closes a conversation."
+                 aria-describedby="walk-help"></div>
+          </div>
+          <div id="walk-prompt" class="walk-prompt" aria-live="polite"></div>
+          <div id="walk-toast" class="walk-toast" role="status" hidden></div>
+          <div id="dialogue" class="dialogue" role="dialog" aria-labelledby="dlg-title" hidden></div>
         </div>
+        <aside class="walk-side" aria-label="Where you are">
+          <div class="here-card">
+            <img id="here-scene" class="here-scene" alt="">
+            <div class="here-text">
+              <p class="eyebrow">You are in</p>
+              <h1 id="map-title" tabindex="-1" data-focus>The site</h1>
+              <div id="here-lines" class="here-lines" aria-live="polite"></div>
+            </div>
+          </div>
+          <div id="news" class="news" aria-live="polite"></div>
+          <details class="room-list" open>
+            <summary>All rooms</summary>
+            <ul id="rooms" class="room-rows"></ul>
+          </details>
+          <p id="walk-help" class="fine walk-help"></p>
+        </aside>
       </div>
-      <div id="room-body" class="room-body"></div>
-    </section>
-
-    <section id="talk" data-screen hidden aria-labelledby="talk-title">
-      <div id="talk-body" class="talk"></div>
     </section>
 
     <section id="team" data-screen hidden aria-labelledby="team-title">

@@ -1,10 +1,11 @@
-// The campaign in the browser: title, site map, rooms, recruiting talks, the
-// team and the end of the quarter. Every action goes to web/play.py, and the
+// The campaign in the browser: title, the walkable site (site.js), the team,
+// encounters and the end of the quarter. Every action goes to web/play.py, and the
 // reply carries the whole state and a save, which is stored after each action.
 
 import { h, img, fill, show } from "./ui.js";
-import { renderMap, renderGamebar, renderNews } from "./map.js";
-import { renderRoom, renderTalk } from "./room.js";
+import { renderGamebar, renderNews } from "./map.js";
+import { setupSite, showMap, note as toast, say } from "./site.js";
+import { ambience } from "./walker.js";
 import { renderTeam, renderFinal } from "./team.js";
 import { renderMeter } from "./meter.js";
 
@@ -17,7 +18,8 @@ let cat = null;
 let gs = null;
 let screen = "title";
 let starter = null;
-let talk = null; // the talk on screen, kept after it ends so the outcome stays
+let place = false; // put the token in the campaign's room when the map shows
+let siteReady = null;
 let debriefing = false; // the result dialog is showing a campaign debrief
 
 function readSave() {
@@ -26,15 +28,15 @@ function readSave() {
 
 function writeSave(save) {
   if (!save) return;
+  // The dialogue memory (who said what lately) travels with the save.
+  try { save.talk = deps.engine.talk.memory(); } catch { /* no dialogue loaded */ }
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { /* full or private */ }
 }
 
 function note(text) {
   const el = screen === "title" ? $("title-note") : null;
   if (el) { el.textContent = text; return; }
-  const news = $("news");
-  if (news && screen === "map") news.prepend(h("p.news-line.bad", {}, text));
-  else if (screen === "room") $("room-lines").prepend(h("p.bad", {}, text));
+  if (screen === "map") toast(text);
 }
 
 function apply(out) {
@@ -43,6 +45,7 @@ function apply(out) {
   gs = out.state;
   writeSave(out.save);
   if (out.news?.length || out.lines?.length) renderNews([...(out.lines || []), ...(out.news || [])]);
+  if (!$("gamebar").hidden) { renderGamebar(gs.header, screen, { go }); renderMeter(gs.header); }
   return out;
 }
 
@@ -57,12 +60,11 @@ export function go(next) {
   $("to-title").hidden = next === "title";
   $("to-picker").hidden = true;
   if (!$("gamebar").hidden) { renderGamebar(gs.header, next, { go }); renderMeter(gs.header); }
-  if (next === "map") renderMap(gs, cat, { visit, agm });
-  if (next === "room") renderRoom(gs, { talk: startTalk, face, avoid, challenge, agm, go });
-  if (next === "talk") renderTalk(talk, { pitch, go });
   if (next === "team") renderTeam(gs.squad, cat, { save: saveSquad });
   if (next === "final") renderFinal(gs.final, { newGame: openTitle });
   show(next);
+  if (next === "map") { showMap(place); place = false; }
+  ambience(next === "map");
 }
 
 // -- title ---------------------------------------------------------------------
@@ -99,47 +101,25 @@ export function openTitle() {
   go("title");
 }
 
-function newGame() {
+async function newGame() {
+  await siteReady;
   const seed = Math.max(0, parseInt($("game-seed").value, 10) || 0);
   const out = apply(game.new({ starter, seed }));
-  if (!out.error) go("map");
+  if (out.error) return;
+  deps.engine.talk.restore(null);
+  place = true;
+  go("map");
 }
 
-function continueGame() {
-  const out = apply(game.load(readSave()));
+async function continueGame() {
+  await siteReady;
+  const saved = readSave();
+  const out = apply(game.load(saved));
   if (out.error) return;
-  if (gs.talk) talk = { ...gs.talk, outcome: null };
-  go(gs.final ? "final" : gs.talk ? "talk" : "map");
+  try { deps.engine.talk.restore(JSON.parse(saved).talk ?? null); } catch { /* an older save */ }
+  place = true;
+  go(gs.final ? "final" : "map");
   if (gs.battle) battle(out); // back into the fight that was going on
-}
-
-// -- the site --------------------------------------------------------------------
-
-function visit(room) {
-  const out = act({ action: "visit", room });
-  if (!out.error) go("room");
-}
-
-function startTalk(who) {
-  const out = act({ action: "talk", who });
-  if (out.error || !gs.talk) return;
-  talk = { ...gs.talk, outcome: null };
-  go("talk");
-}
-
-async function pitch(value) {
-  const out = act({ action: "pitch", value });
-  if (out.error) return;
-  const said = [...talk.said, ...(out.lines || [])];
-  if (out.reply) {
-    const fallback = out.lines[out.lines.length - 1];
-    const live = await deps.speak(out.reply, fallback, out.reply);
-    if (live && live !== fallback) said.push(`“${live}”`);
-  }
-  talk = gs.talk ? { ...gs.talk, said, outcome: null }
-    : { ...talk, said, left: 0, tried: [...talk.tried, value],
-      outcome: out.reply?.outcome === "yes" ? "yes" : "no" };
-  go("talk");
 }
 
 function saveSquad(ids) {
@@ -148,10 +128,8 @@ function saveSquad(ids) {
   return out;
 }
 
-function avoid(problem) {
-  const out = act({ action: "avoid", problem });
-  if (!out.error) go("room");
-}
+/** Hook for other sources of lines (web/talk.py): a bubble over a person. */
+export const speakOnMap = (id, text) => say([{ id, text }]);
 
 // -- encounters ------------------------------------------------------------------
 
@@ -209,6 +187,8 @@ export function setupGame(d) {
   deps = d;
   game = d.engine.game;
   cat = game.catalog();
+  siteReady = setupSite({ state: () => gs, cat, more: d.engine.catalog(), act, go, speak: d.speak, talk: d.engine.talk,
+    active: () => screen === "map" && !$("map").hidden, face, challenge, agm });
   $("new-game").addEventListener("click", newGame);
   $("continue").addEventListener("click", continueGame);
   $("quick-battle").addEventListener("click", () => deps.toPicker());
@@ -220,5 +200,4 @@ export function setupGame(d) {
     debriefing = false;
     go(gs.final ? "final" : "map");
   });
-  document.querySelector("#room .back").addEventListener("click", () => go("map"));
 }

@@ -8,7 +8,7 @@ A turn-based company game for the classroom. You are the new project lead at Klo
 
 ## How it plays
 
-Walk around the site, talk colleagues into joining, and pick a squad of four. Then take on what the company throws at you: a surprise audit, a server outage, a rival's cheaper pitch, a budget freeze, a late shipment, a crunch week and an unapproved chatbot. Beat the three department heads to open the rest of the site, then face the board at the AGM.
+You are the blue circle on the map of the site. Tap a room or a person to walk there, or use the arrow keys. Colleagues who notice you come over to talk, and now and then someone comes looking for you. Talk them into joining and pick a squad of four. Every room you walk into moves the day on a little; only facing problems uses up weeks. Then take on what the company throws at you: a surprise audit, a server outage, a rival's cheaper pitch, a budget freeze, a late shipment, a crunch week and an unapproved chatbot. Beat the three department heads to open the rest of the site, then face the board at the AGM.
 
 Every colleague belongs to one of seven disciplines, and every problem has a type. No discipline beats everything, so a mixed team wins where four stars from one department lose. Data & AI colleagues hit hardest but can misfire on your own team, unless someone from Compliance is with them.
 
