@@ -1,0 +1,105 @@
+# The seven problem types, each with a face and a signature attack, plus the
+# department heads and the AGM. Scepticism is the problem's "health": bring
+# it to zero and the problem is solved.
+#
+# attack effects:
+#   undercut   every hit from your squad does 10% less, down to half
+#   outage     the active colleague is out for two turns
+#   freeze     your squad's strongest move is locked until a Finance move thaws it
+#   backlog    this attack grows by 6 every turn until Operations clears it
+#   burnout    the whole squad loses 10 morale a turn until People cleanses it,
+#              unless a People move was used on the turn before
+#   leak       double damage when your active colleague is Data & AI with no
+#              Compliance colleague in the squad
+
+problems:
+  surprise_audit:
+    name: Ingrid, external auditor
+    type: audit
+    scepticism: 480
+    portrait: art/portraits/ingrid.jpg
+    scene: art/scenes/audit-meeting-room.jpg
+    attacks:
+      - {name: Request Documentation, power: 42}
+      - {name: Sample Testing, power: 54}
+
+  rival_pitch:
+    name: Brickworks Nord sales team
+    type: rival_pitch
+    scepticism: 450
+    portrait: art/portraits/rival-rep.jpg
+    scene: art/scenes/trade-fair.jpg
+    attacks:
+      - {name: Undercut, power: 25, effect: undercut}
+      - {name: Glossy Brochure, power: 40}
+
+  legacy_erp:
+    name: The legacy ERP
+    type: tech_debt
+    scepticism: 510
+    scene: art/scenes/server-room.jpg
+    attacks:
+      - {name: Outage, power: 30, effect: outage, every: 3}
+      - {name: Batch Job Failed, power: 40}
+
+  quarterly_forecast:
+    name: The quarterly forecast
+    type: budget_freeze
+    scepticism: 450
+    scene: art/scenes/finance-office.jpg
+    attacks:
+      - {name: Freeze, power: 32, effect: freeze, every: 4}
+      - {name: Variance Report, power: 60}
+
+  late_granulate:
+    name: A late granulate shipment
+    type: supply_crisis
+    scepticism: 480
+    scene: art/scenes/factory-floor.jpg
+    attacks:
+      - {name: Backlog, power: 25, effect: backlog}
+
+  crunch_week:
+    name: Crunch week
+    type: burnout_wave
+    scepticism: 380
+    scene: art/scenes/office-night.jpg
+    attacks:
+      - {name: Burnout, power: 12, effect: burnout, every: 2}
+      - {name: One More Deadline, power: 52}
+
+  shadow_chatbot:
+    name: The unofficial chatbot
+    type: shadow_ai
+    scepticism: 450
+    scene: art/scenes/data-corner.jpg
+    attacks:
+      - {name: Leak, power: 60, effect: leak}
+      - {name: Confident Nonsense, power: 48}
+
+# Department heads fight in phases, one problem after another, without
+# a break to heal in between.
+heads:
+  sales_director:
+    name: The sales director
+    place: Sales floor
+    portrait: art/portraits/sales-director.jpg
+    phases: [rival_pitch, quarterly_forecast]
+
+  plant_manager:
+    name: The plant manager
+    place: Factory floor
+    portrait: art/portraits/plant-manager.jpg
+    phases: [late_granulate, legacy_erp]
+
+  cto:
+    name: The CTO
+    place: IT and data
+    portrait: art/portraits/cto.jpg
+    phases: [legacy_erp, shadow_chatbot]
+
+agm:
+  name: The AGM
+  place: Boardroom
+  scene: art/scenes/agm-board.jpg
+  rounds: 3
