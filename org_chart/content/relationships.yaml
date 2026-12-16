@@ -1,0 +1,70 @@
+# How colleagues get on. A pair takes effect when everyone in "members" is in
+# the active squad, plus at least one "partner" if the pair has one
+# (partner: any, or partner: {discipline: data_ai}). Effects are small and
+# only last for the encounter:
+#
+#   power: N          moves hit N times harder (0.15 is +15%, -0.1 is -10%)
+#     against: [...]  only against these problem types
+#     discipline: d   only moves of this discipline
+#     members_only    only moves used by the people in the pair
+#   misfire: N        multiply the Data & AI misfire chance by N
+#   safeguard: true   start with governance: AI moves cannot misfire
+#   undercut: N       multiply the credibility lost to each undercut by N
+#   regen: N          each turn, the colleague lowest on morale gets N back,
+#     below: M        but only while they are under M morale
+#   start_morale: N   the people in the pair start the encounter N morale up or down
+#
+# "effect" finishes the sentence "<names> work well together: ..." (or, for a
+# friction, "<names> rub each other up the wrong way: ...") and is shown on
+# the squad screen so players can plan around it.
+
+clean_data:
+  name: Clean data
+  kind: synergy
+  members: [kasper, priya]
+  effects: {misfire: 0.5}
+  effect: Priya cleans the data before Kasper models it, so AI moves misfire half as often
+
+governance:
+  name: Governance
+  kind: synergy
+  members: [mette]
+  partner: {discipline: data_ai}
+  effects: {safeguard: true, power: 0.1, discipline: data_ai}
+  effect: Mette signs off every model, so AI moves cannot misfire and hit 10% harder
+
+shop_floor:
+  name: Shop-floor know-how
+  kind: synergy
+  members: [jonas, rasmus]
+  effects: {power: 0.15, against: [supply_crisis, tech_debt]}
+  effect: they know the machines, so moves hit 15% harder against supply crises and tech debt
+
+double_act:
+  name: Double act
+  kind: synergy
+  members: [amira, mikkel]
+  effects: {undercut: 0.5}
+  effect: they cover for each other, so an undercut costs half as much credibility
+
+open_door:
+  name: Open door
+  kind: synergy
+  members: [nadia]
+  partner: any
+  effects: {regen: 4, below: 50}
+  effect: Nadia checks in, so whoever is lowest on morale gets 4 back each turn while under 50
+
+model_wars:
+  name: Model wars
+  kind: friction
+  members: [soren, lin]
+  effects: {start_morale: -10}
+  effect: they argue about whose model is right, so both start with 10 less morale
+
+small_print:
+  name: Meetings versus small print
+  kind: friction
+  members: [freja, birgitte]
+  effects: {power: -0.1, members_only: true}
+  effect: Birgitte wants a meeting about every clause, so both their moves hit 10% softer
