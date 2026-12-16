@@ -39,6 +39,13 @@ TEMPLATES = {
     "unlocked": "The {room} is open to you now.",
     "agm_won": "The board signs off. Your product is going to the spring trade fair!",
     "agm_lost": "The board is not convinced. The product misses the fair this year.",
+    "eased": "{who}'s {move} took some of the tiredness off the squad.",
+    "team_breathes": "With crunch week behind them, the whole team gets to breathe.",
+}
+
+READINESS_WHY = {
+    "solved": "{what} is solved", "head": "{what} backs the product",
+    "lost": "the encounter was lost", "avoided": "you walked away from {what}",
 }
 
 
@@ -57,6 +64,19 @@ def line(event: dict) -> str:
         return f"Week {event['week']} is done. One week to the trade fair."
     if kind == "time" and not event["left"]:
         return f"Week {event['week']} is done."
+    if kind == "readiness":
+        what = event["what"]
+        what = "the " + what[4:] if what.startswith("The ") else what
+        why = READINESS_WHY[event["why"]].format(what=what)
+        if event["change"] > 0:
+            return (f"The product is {event['value']}% ready for the fair "
+                    f"(+{event['change']}: {why}).")
+        return f"The product slips to {event['value']}% ready ({event['change']}: {why})."
+    if kind in ("tired", "rested"):
+        verb = "are" if event["many"] else "is"
+        if kind == "tired":
+            return f"{event['who']} {verb} tired now. A week on the bench would help."
+        return f"{event['who']} {verb} rested again after time on the bench."
     if kind in ("visit", "unlocked"):
         event = {**event, "room": event["room"].lower()}
     template = TEMPLATES.get(kind)
@@ -65,3 +85,28 @@ def line(event: dict) -> str:
 
 def lines(events: list[dict]) -> list[str]:
     return [text for text in (line(e) for e in events) if text]
+
+
+def debrief(camp) -> list[str]:
+    """One closing line each for the pairs, the team's tiredness and the product."""
+    from .readiness import band
+    from .relationships import load_pairs
+    out = []
+    pairs = camp.stats.get("pairs", {})
+    if pairs:
+        top = max(pairs, key=lambda p: (pairs[p], p))
+        pair = load_pairs()[top]
+        times = "once" if pairs[top] == 1 else f"{pairs[top]} times"
+        kind = "worked together" if pair.kind == "synergy" else "clashed"
+        out.append(f"{pair.name} came up most: the pair {kind} {times} this quarter.")
+    else:
+        out.append("No pairs shared a squad this quarter. Some colleagues work better together.")
+    peak, starts = camp.stats.get("peak", 0), camp.stats.get("tired_starts", 0)
+    if not starts:
+        out.append("Nobody went into an encounter tired. The rota worked.")
+    else:
+        word = camp.spec.fatigue["labels"][max(int(k) for k in camp.spec.fatigue["labels"]
+                                               if int(k) <= peak)].lower()
+        out.append(f"Colleagues started tired {starts} times, and at worst someone was {word}.")
+    out.append(f"The product reached the AGM {camp.readiness}% ready: {band(camp)['meaning']}")
+    return out
