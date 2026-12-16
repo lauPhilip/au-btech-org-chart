@@ -1,0 +1,111 @@
+# The twelve colleagues of version one. Moves unlock by rank:
+# Junior from level 1, Specialist from level 5, Lead from level 10.
+# "values" is what wins them over when you recruit them.
+
+jonas:
+  name: Jonas
+  discipline: engineering
+  role: Mould engineer
+  quirk: Calm under pressure, sketches every idea on the nearest napkin.
+  values: purpose
+  moves: {junior: root_cause, specialist: prototype, lead: design_review}
+  portrait: art/portraits/jonas.jpg
+
+freja:
+  name: Freja
+  discipline: engineering
+  role: Software developer
+  quirk: Quietly fixes what others break, hates meetings that could be a message.
+  values: flexibility
+  moves: {junior: refactor, specialist: automated_tests, lead: architecture}
+  portrait: art/portraits/freja.jpg
+
+amira:
+  name: Amira
+  discipline: sales
+  role: Key account manager
+  quirk: Warm and persuasive, and promises a day too early.
+  values: pay
+  moves: {junior: pitch, specialist: discount, lead: key_account}
+  portrait: art/portraits/amira.jpg
+
+mikkel:
+  name: Mikkel
+  discipline: sales
+  role: Business developer
+  quirk: Knows everyone in Herning by first name and most of their dogs.
+  values: growth
+  moves: {junior: cold_call, specialist: demo_day, lead: partnership}
+  portrait: art/portraits/mikkel.jpg
+
+soren:
+  name: Søren
+  discipline: finance
+  role: Controller
+  quirk: Dry humour, guards every krone, secretly generous.
+  values: purpose
+  moves: {junior: business_case, specialist: cost_cut, lead: capital_plan}
+  portrait: art/portraits/soren.jpg
+
+lin:
+  name: Lin
+  discipline: finance
+  role: Financial analyst
+  quirk: Builds a model for everything, including lunch.
+  values: growth
+  moves: {junior: budget_review, specialist: cash_flow, lead: scenario_plan}
+  portrait: art/portraits/lin.jpg
+
+mette:
+  name: Mette
+  discipline: compliance
+  role: Compliance officer
+  quirk: Precise and patient, quietly enjoys being right.
+  values: purpose
+  moves: {junior: audit_trail, specialist: risk_register, lead: policy_as_code}
+  portrait: art/portraits/mette.jpg
+
+birgitte:
+  name: Birgitte
+  discipline: compliance
+  role: Legal counsel
+  quirk: Reads the small print so nobody else has to, and reminds them of it.
+  values: flexibility
+  moves: {junior: contract_review, specialist: due_diligence, lead: legal_hold}
+  portrait: art/portraits/birgitte.jpg
+
+rasmus:
+  name: Rasmus
+  discipline: operations
+  role: Production planner
+  quirk: Has a whiteboard for the whiteboards.
+  values: pay
+  moves: {junior: five_whys, specialist: kanban, lead: lean_line}
+  portrait: art/portraits/rasmus.jpg
+
+nadia:
+  name: Nadia
+  discipline: people
+  role: HR partner
+  quirk: Notices who has gone quiet before anyone else does.
+  values: purpose
+  moves: {junior: one_to_one, specialist: training_day, lead: culture_reset}
+  portrait: art/portraits/nadia.jpg
+
+kasper:
+  name: Kasper
+  discipline: data_ai
+  role: Data scientist
+  quirk: Brilliant, fast, a little too confident in his models.
+  values: growth
+  moves: {junior: auto_summarise, specialist: forecast, lead: fine_tune}
+  portrait: art/portraits/kasper.jpg
+
+priya:
+  name: Priya
+  discipline: data_ai
+  role: Data engineer
+  quirk: Will not ship a dashboard until the data is clean, which is never.
+  values: flexibility
+  moves: {junior: data_cleanup, specialist: dashboard, lead: model_audit}
+  portrait: art/portraits/priya.jpg

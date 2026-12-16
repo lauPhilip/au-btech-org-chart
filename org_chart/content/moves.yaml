@@ -1,0 +1,68 @@
+# Every move in the game. Power is the base drop in a problem's scepticism
+# before the type chart is applied. Data & AI moves are risky: they can
+# misfire on your own squad unless a safeguard is in place.
+#
+# effects:
+#   heal: N            restore N morale to the active colleague
+#   heal_squad: N      restore N morale to every colleague still in
+#   cleanse            remove Burnout from the whole squad
+#   guard_burnout      the next burnout wave cannot spread (People acting first)
+#   safeguard          no Data & AI misfires for the rest of the encounter
+#   thaw               end a budget freeze
+#   clear_backlog      reset a supply crisis backlog
+#   shield             halve the next hit on the active colleague
+#   restore_credibility  undo the rival's undercuts
+#
+# uses: N limits a move to N uses per colleague per encounter.
+
+coffee_break: {name: Coffee Break, discipline: people, power: 0, uses: 2, effects: {heal: 30}, text: Restores morale}
+
+# Engineering
+root_cause: {name: Root Cause, discipline: engineering, power: 35}
+prototype: {name: Prototype, discipline: engineering, power: 50, effects: {shield: true}}
+design_review: {name: Design Review, discipline: engineering, power: 65}
+refactor: {name: Refactor, discipline: engineering, power: 35}
+automated_tests: {name: Automated Tests, discipline: engineering, power: 45, effects: {shield: true}}
+architecture: {name: Architecture, discipline: engineering, power: 65}
+
+# Sales
+pitch: {name: Pitch, discipline: sales, power: 35}
+discount: {name: Discount, discipline: sales, power: 50, effects: {restore_credibility: true}}
+key_account: {name: Key Account, discipline: sales, power: 65}
+cold_call: {name: Cold Call, discipline: sales, power: 35}
+demo_day: {name: Demo Day, discipline: sales, power: 50}
+partnership: {name: Partnership, discipline: sales, power: 60, effects: {restore_credibility: true}}
+
+# Finance
+business_case: {name: Business Case, discipline: finance, power: 35}
+cost_cut: {name: Cost Cut, discipline: finance, power: 45, effects: {thaw: true}}
+capital_plan: {name: Capital Plan, discipline: finance, power: 65}
+budget_review: {name: Budget Review, discipline: finance, power: 35, effects: {thaw: true}}
+cash_flow: {name: Cash Flow, discipline: finance, power: 50}
+scenario_plan: {name: Scenario Plan, discipline: finance, power: 60, effects: {thaw: true}}
+
+# Compliance
+audit_trail: {name: Audit Trail, discipline: compliance, power: 35}
+risk_register: {name: Risk Register, discipline: compliance, power: 45, effects: {safeguard: true}}
+policy_as_code: {name: Policy as Code, discipline: compliance, power: 65, effects: {safeguard: true}}
+contract_review: {name: Contract Review, discipline: compliance, power: 35}
+due_diligence: {name: Due Diligence, discipline: compliance, power: 50}
+legal_hold: {name: Legal Hold, discipline: compliance, power: 65}
+
+# Operations
+five_whys: {name: Five Whys, discipline: operations, power: 35}
+kanban: {name: Kanban, discipline: operations, power: 45, effects: {clear_backlog: true}}
+lean_line: {name: Lean Line, discipline: operations, power: 65, effects: {clear_backlog: true}}
+
+# People
+one_to_one: {name: One-to-one, discipline: people, power: 40, effects: {heal: 15, guard_burnout: true}}
+training_day: {name: Training Day, discipline: people, power: 55, effects: {cleanse: true, guard_burnout: true}}
+culture_reset: {name: Culture Reset, discipline: people, power: 65, effects: {cleanse: true, heal_squad: 20, guard_burnout: true}}
+
+# Data & AI: the strongest hitters, and the riskiest without governance
+auto_summarise: {name: Auto-Summarise, discipline: data_ai, power: 50, risky: true}
+forecast: {name: Forecast, discipline: data_ai, power: 70, risky: true}
+fine_tune: {name: Fine-Tune, discipline: data_ai, power: 90, risky: true}
+data_cleanup: {name: Data Clean-up, discipline: data_ai, power: 40}
+dashboard: {name: Dashboard, discipline: data_ai, power: 60, risky: true}
+model_audit: {name: Model Audit, discipline: data_ai, power: 50, effects: {safeguard: true}}
