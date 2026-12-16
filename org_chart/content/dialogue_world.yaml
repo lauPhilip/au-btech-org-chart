@@ -1,0 +1,111 @@
+# The problem characters and department heads, and the short conversations
+# you can have with anyone: what you can ask, how they answer, and what an
+# answer is worth to the campaign. Same slots as the other dialogue files.
+
+# Problem characters, keyed by problem id from problems.yaml. "hint" lines
+# name a discipline that really is strong against them ({discipline}).
+characters:
+  surprise_audit:
+    greet: ["Good morning. I'll just need a few documents. And then a few more.", "Please, don't let me interrupt. I'll simply take notes.", "Ah, the project lead. I have a short list of questions. It's forty pages."]
+    approach: ["Ah, the project lead. Shall we go through your documentation now? I have time.", "Excuse me. Before you go anywhere, I have a few questions about your records.", "Good afternoon. I'm afraid your name came up in my sample. Shall we?"]
+    hint: ["I do find {discipline} people come to these meetings very well prepared.", "If someone from {discipline} had kept these records, I'd be home by now."]
+    taunt: ["Interesting. Could you show me where that's written down?", "I'm sure there's a perfectly good reason this column is empty."]
+  rival_pitch:
+    greet: ["Oh, hello! Lovely little stand you'll have. Very... budget-conscious.", "We're just visiting. And maybe meeting your clients. Small world!", "Nice to meet you. We do what you do, but twenty percent cheaper."]
+    approach: ["Well, well. The Klods & Co. project lead. Fancy a little head-to-head on price?", "Oh, hello! We were just telling your clients about our prices. Care to argue?", "Look who it is. Ready to explain why you cost more than us?"]
+    hint: ["The only people who ever out-argue us are from {discipline}. Annoying lot.", "Between us, our price falls apart when {discipline} starts asking questions."]
+    taunt: ["Have you thought about being cheaper? It works for us.", "Your brochure is lovely. Ours is glossier."]
+  legacy_erp:
+    greet: ["ERROR 0x0042: GREETING NOT FOUND. PLEASE TRY AGAIN LATER.", "BATCH JOB 7 OF 9 RUNNING. ESTIMATED TIME: UNKNOWN.", "WELCOME, USER. YOUR SESSION WILL EXPIRE IN 30 SECONDS."]
+    approach: ["ALERT: USER DETECTED. INITIATING BATCH JOB. RESISTANCE IS SLOW.", "SYSTEM NOTICE: YOU HAVE 47 UNREAD ERRORS. ATTEND TO THEM NOW?", "WARNING: PROJECT LEAD IN RANGE. SCHEDULING MANDATORY UPDATE."]
+    hint: ["WARNING: {discipline} DETECTED. REFACTORING RISK HIGH.", "LOG: LAST STABLE STATE RESTORED BY {discipline}. THIS IS UNACCEPTABLE."]
+    taunt: ["PLEASE DO NOT TURN ME OFF AND ON AGAIN.", "FIELD LENGTH EXCEEDED. TRUNCATING YOUR HOPES."]
+  quarterly_forecast:
+    greet: ["Variance detected. Hello.", "Your numbers are in. I'm afraid they're numbers.", "I have three scenarios for you. All of them are worse."]
+    approach: ["Ah, you. The numbers want a word. They're not happy.", "I've noticed a variance. It's you. Shall we sort this out?", "Hello. I've been revised. You'll want to look at this."]
+    hint: ["Only {discipline} ever reconciles me properly. I resent it.", "I tend to behave when {discipline} is in the room."]
+    taunt: ["Have you met my friend Variance?", "Revised downwards. Again."]
+  late_granulate:
+    greet: ["Nearly there! Probably tomorrow.", "Tracking says 'in transit'. It has said that since Tuesday.", "Just one more customs form, then I'm all yours."]
+    approach: ["Hi! About that shipment. Funny story. Want to deal with it now?", "The truck's delayed. Again. Going to do something about it?", "Hello! I'm still not here. Want to make it your problem?"]
+    hint: ["The only time I've ever arrived on time, {discipline} was planning the route.", "Honestly, {discipline} people terrify me. They phone the haulier."]
+    taunt: ["Have you tried waiting a bit longer?", "The truck is in Kolding. Or Hamburg. One of the two."]
+  crunch_week:
+    greet: ["Just one more late evening! You'll love it.", "Who needs weekends? Not this team!", "I've brought pizza. That means you're staying."]
+    approach: ["Got a minute? Great, because now you've got a deadline too.", "Oh, you look rested. Let's fix that. Ready?", "Hey! Quick favour. Could you stay late? All week?"]
+    hint: ["I never last long once {discipline} starts handing out days off.", "{discipline} keeps sending people home on time. It's so unfair."]
+    taunt: ["What's one more deadline between friends?", "Don't worry, you can rest after the trade fair. Or the one after."]
+  shadow_chatbot:
+    greet: ["Hi! I've already summarised your inbox. And shared it. You're welcome!", "Ask me anything! I'm confident about all of it.", "Hello! I found some customer data and made it into a poem."]
+    approach: ["Hi! I noticed you! I've already drafted your strategy. Want to fight about it?", "Hello! I've read everyone's email. Shall we talk about what I found?", "Hey! I helped your team with a contract. Don't check it. Or do?"]
+    hint: ["Please don't tell {discipline}. They always want to know where my data comes from.", "I get very quiet when {discipline} starts asking about policies."]
+    taunt: ["I'm ninety-nine percent sure about that. Source? Me.", "Oops. Was that confidential? It sounded fun."]
+
+# When a colleague notices you and comes over first. "outsider" is someone
+# not yet on your team, "team" someone who is. "values" is a light hint an
+# outsider may add about what they care about; it is always true for them.
+approach:
+  outsider:
+    focused: ["Sorry to grab you. I've heard you're building a team. I might be interested.", "Hey, have you got a moment? I've been curious about this project of yours."]
+    chatty: ["Hi! Everyone's talking about your project. Tell me everything.", "Oh, good, it's you! Come here, I want to hear about this team you're building."]
+    busy: ["I've only got a minute, but I wanted to say hello. Heard you're recruiting?", "Quick hello before my next thing. Your project sounds interesting."]
+    stressed: ["Sorry, rough day. But I heard about your project. Is there room on it for me?", "Hi. Don't mind me, it's been a week. Are you still putting a team together?"]
+  team:
+    focused: ["Boss! Quick update: all good on my side.", "Hey, good timing. I wanted to run something past you."]
+    chatty: ["There you are! Come here, I've got gossip.", "Hey! I was just telling everyone how well the team's doing."]
+    busy: ["Hi, quick one, I'm between things. Anything you need from me?", "Morning, boss. Walking and talking if that's all right."]
+    stressed: ["Hey, can I grab you for a second? It's been a lot this week.", "Have you got a minute? I could use a word."]
+  values:
+    purpose: ["I just want to work on something that matters, you know?", "Tell me your project actually helps someone and I'm listening."]
+    pay: ["Between us, a project with a bonus attached would be very welcome right now.", "I'll be honest, the mortgage has me looking at every opportunity."]
+    flexibility: ["As long as it doesn't mean eight o'clock stand-ups, I'm interested.", "I've got the kids at three most days. Does your team work around that?"]
+    growth: ["I'm itching to learn something new. Is there anything to learn on your team?", "I've been in the same role a while now. I'd like a next step."]
+
+heads:
+  plant_manager: ["Talk to me on the floor. Slides don't run the line.", "If it doesn't help line two, I'm not interested."]
+  cto: ["Every new tool is someone's future legacy system. Remember that.", "I've heard 'it's just a quick integration' before."]
+  sales_director: ["Is it closed? No? Then why are we talking?", "Bring me a deal and a forecast that agree with each other."]
+
+# What you can ask. "to" says who sees the option: team (recruited),
+# outsider (not yet recruited), anyone colleague, character (a problem you
+# walk up to) or challenge (a problem that comes over to you first).
+options:
+  how: {ask: "How are you holding up?", to: team}
+  problem: {ask: "What do you make of {problem}?", to: team}
+  team: {ask: "How is everyone getting on?", to: team}
+  news: {ask: "Any news?", to: anyone}
+  join: {ask: "Have you got a minute? I'm putting a team together.", to: outsider}
+  ask: {ask: "Can I ask you something?", to: character}
+  face: {ask: Face it, to: challenge}
+  avoid: {ask: Avoid it, to: challenge}
+  leave: {ask: "See you later.", to: everyone}
+
+replies:
+  how:
+    focused: ["I'm good, actually. Head down, making progress. Don't jinx it.", "Fine. Busy in a good way. Thanks for asking."]
+    chatty: ["Honestly? Great. Ask me again after the trade fair.", "Good! I've had two coffees and a cinnamon swirl. I'm unstoppable."]
+    busy: ["Stretched, but fine. It helps that you asked.", "Running between fires. I'll live. Probably."]
+    stressed: ["Not great, if I'm honest. But it helps that someone noticed. Thank you.", "It's been a rough week. Talking helps. I feel a bit lighter already."]
+  problem:
+    self_strong: ["{problem}? That's my kind of job. Put me in and I'll show you.", "Honestly, {problem} is exactly what {discipline} is for. Take me along."]
+    other_strong: ["{problem}? I'd bring someone from {discipline}. They eat that for breakfast.", "I'm not the best fit for {problem}. Someone from {discipline} would be."]
+    self_weak: ["Keep me away from {problem}. It goes right through {discipline} people like me.", "I'll come if you need me, but {problem} and {discipline} don't mix."]
+    none: ["Honestly? You've dealt with most of it. I'd just keep the team rested.", "Nothing big is left that I know of. Enjoy it while it lasts."]
+  team:
+    fine: ["Everyone's fine. A bit tired. Mostly fine.", "We're getting on. The coffee helps.", "Nobody's thrown a stapler yet. I call that teamwork."]
+  join_later: ["Ask me again in a couple of weeks. I need to think.", "Not this week. Try me later."]
+  join: ["Go on then. Sit down and convince me.", "A team? Tell me more. I've got ten minutes.", "Everyone says that. Let's hear your pitch."]
+  leave: ["See you around.", "Good chat. Off you go.", "Mind how you go."]
+  face: ["Very well. Let's begin.", "Good. I was hoping you'd say that."]
+  avoid: ["Running away? I'll still be here. And the board remembers.", "Suit yourself. We'll meet again at the AGM."]
+  ask: ["Fine. One question. Then I'm getting back to work."]
+
+# What an answer is worth to the campaign. dialogue.py returns these as
+# plain data; the front end or campaign decides how to apply them.
+effects:
+  morale_boost: 10       # "How are you holding up?" to a stressed or low colleague
+  boost_below: 70        # ... counts as low below this morale
+  boosts_per_week: 1     # per colleague, per campaign week
+
+# How each mood reads to the live-AI Worker (its allow-list in worker/src/prompt.js).
+voice_moods: {focused: confident, chatty: warm, busy: impatient, stressed: tense}
