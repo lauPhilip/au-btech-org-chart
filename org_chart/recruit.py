@@ -3,6 +3,7 @@
 Every colleague values one thing: purpose, pay, flexibility or growth. A pitch
 that names it wins them over. A wrong pitch earns a hint about what they do
 care about, and after three misses they say "not now" for a couple of weeks.
+A colleague in a chatty mood (see ``site.yaml``) opens with a free hint.
 """
 
 from __future__ import annotations
@@ -25,8 +26,9 @@ class RecruitMixin:
                 and self.spec.colleague_rooms[cid] in self.unlocked
                 and self.not_now.get(cid, 0) <= self.week)
 
-    def meet(self, cid: str) -> list[dict]:
-        """Sit down with a colleague to win them over. Costs a week."""
+    def meet(self, cid: str, chatty: bool = False) -> list[dict]:
+        """Sit down with a colleague to win them over. A ``chatty`` colleague
+        opens with the hint you would otherwise never hear."""
         self._check_open()
         if cid not in self.spec.content.colleagues:
             raise ValueError(f"unknown colleague {cid!r}")
@@ -41,6 +43,9 @@ class RecruitMixin:
         self.talk = {"who": cid, "misses": 0}
         events = [{"kind": "meet", "who": spec.name, "role": spec.role,
                    "pitches": self.spec.pitches}]
+        if chatty:
+            events.append({"kind": "opener", "who": spec.name,
+                           "hint": self.spec.hints[spec.values][-1]})
         return events + self._spend("meet")
 
     def pitch(self, value: str) -> list[dict]:
