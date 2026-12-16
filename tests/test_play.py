@@ -210,3 +210,18 @@ def test_a_head_fight_starts_with_a_full_bar():
     play._s.camp.unlocked.append("sales_floor")
     problem = do(action="challenge", head="sales_director")["state"]["battle"]["state"]["problem"]
     assert problem["scepticism"] == problem["max"] < 450
+
+
+def test_the_screens_show_pairs_tiredness_and_readiness():
+    new("jonas")
+    play._s.camp.roster["rasmus"] = {"xp": 35}
+    play._s.camp.fatigue["jonas"] = 2
+    out = do(action="squad", ids=["jonas", "rasmus"])
+    sq, hd = out["state"]["squad"], out["state"]["header"]
+    assert [p["id"] for p in sq["pairs"]] == ["shop_floor"]
+    jonas = next(c for c in sq["roster"] if c["id"] == "jonas")
+    assert jonas["fatigue"]["label"] == "Tired" and jonas["fatigue"]["morale"] < 100
+    assert 0 <= hd["readiness"]["value"] <= 100 and hd["readiness"]["label"]
+    out = do(action="face", problem="late_granulate")
+    opening = out["state"]["battle"]["state"]["opening"]
+    assert [e["kind"] for e in opening] == ["tired_start", "pair"] and all(e["text"] for e in opening)
