@@ -19,7 +19,7 @@ PITCH_WORDS = {
 TEMPLATES = {
     "start": "Your first day at Klods & Co. {who} is with you. "
              "You have {weeks} weeks until the spring trade fair.",
-    "visit": "You walk into the {room}.",
+    "visit": "You head to the {room}.",
     "problem_here": "{problem} is waiting here.",
     "squad": "Your squad: {names}.",
     "meet": "You sit down with {who}, {role}. You have {pitches} pitches.",
@@ -51,8 +51,12 @@ def line(event: dict) -> str:
         if event["result"] == "won":
             return f"Debrief: {event['problem']} is behind you."
         return f"Debrief: {event['problem']} got the better of you this time."
+    if kind == "avoided" and event.get("solved"):
+        return f"You leave {event['problem']} for another day. You have solved it before."
     if kind == "time" and event["left"] == 1:
         return f"Week {event['week']} is done. One week to the trade fair."
+    if kind == "time" and not event["left"]:
+        return f"Week {event['week']} is done."
     if kind in ("visit", "unlocked"):
         event = {**event, "room": event["room"].lower()}
     template = TEMPLATES.get(kind)
