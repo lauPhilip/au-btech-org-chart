@@ -1,0 +1,58 @@
+"""Written lines for every battle event.
+
+These are the game's fallback voice. When live AI lines are added later, the
+game will still show these whenever the AI is slow, over its daily allowance
+or gives a bad answer, so the game never depends on a network call.
+"""
+
+from __future__ import annotations
+
+EFFECT_WORDS = {2.0: " It landed hard.", 0.5: " It barely registered.", 1.0: ""}
+
+TEMPLATES = {
+    "swap": "{who} steps in.",
+    "misfire": "{who}'s {move} misfired and hit {victim} (-{morale} morale). "
+               "Nobody checked the output.",
+    "heal": "{who} takes a breather (+{morale} morale).",
+    "heal_squad": "The whole squad feels heard (+{morale} morale each).",
+    "cleanse": "The squad shakes off the burnout.",
+    "safeguard": "{move} puts governance in place. AI moves cannot misfire now.",
+    "thaw": "The freeze is lifted. {move} is back on the table.",
+    "backlog_cleared": "The backlog is cleared.",
+    "credibility_restored": "Your squad's credibility is restored.",
+    "solved": "{problem} is solved.",
+    "phase": "Next up: {problem}.",
+    "won": "Encounter won.",
+    "lost": "The whole squad has run out of morale. Encounter lost.",
+    "undercut": "Your pitch looks expensive now (credibility {credibility:.0%}).",
+    "outage": "{who} is stuck in the outage for {turns} turns.",
+    "freeze": "Budget freeze: {move} is locked until Finance answers it.",
+    "backlog": "The backlog grows ({backlog} extra).",
+    "burnout": "Burnout spreads through the squad.",
+    "burnout_blocked": "People got there first. The burnout does not spread.",
+    "burnout_tick": "{who} is burning out (-{morale} morale).",
+    "faint": "{who} has had enough for today.",
+    "wait": "Nobody is free to act this turn.",
+}
+
+
+def line(event: dict) -> str:
+    """Turn one event into a sentence."""
+    kind = event["kind"]
+    if kind == "move":
+        if not event["damage"]:
+            return f"{event['who']} uses {event['move']}."
+        return (f"{event['who']} uses {event['move']}: scepticism -{event['damage']}."
+                + EFFECT_WORDS.get(event["effectiveness"], ""))
+    if kind == "attack":
+        weak = " Their discipline is weak against this." if event["weak"] else ""
+        return (f"{event['problem']} uses {event['attack']}. "
+                f"{event['who']} loses {event['morale']} morale.{weak}")
+    if kind == "swap" and event.get("forced"):
+        return f"{event['who']} has to step in."
+    template = TEMPLATES.get(kind)
+    return template.format(**event) if template else ""
+
+
+def lines(events: list[dict]) -> list[str]:
+    return [text for text in (line(e) for e in events) if text]
