@@ -1,5 +1,6 @@
 // Loads Pyodide, writes the Org Chart engine into its file system and exposes
-// the JSON bridge in web/bridge.py as plain async JavaScript functions.
+// the JSON bridges as plain JavaScript functions: web/bridge.py for single
+// encounters and web/play.py for the campaign.
 
 const PYODIDE_VERSION = "0.29.3";
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
@@ -36,16 +37,25 @@ export async function boot(onStep = () => {}) {
 import sys
 sys.path.insert(0, "${ROOT}")
 import bridge
+import play
 `);
-  const mod = py.pyimport("bridge");
-  const call = (name, arg) => {
+  const caller = (mod) => (name, arg) => {
     const out = arg === undefined ? mod[name]() : mod[name](JSON.stringify(arg));
     return JSON.parse(out);
   };
+  const call = caller(py.pyimport("bridge"));
+  const game = caller(py.pyimport("play"));
   bridge = {
     catalog: () => call("catalog"),
     start: (request) => call("start", request),
     act: (request) => call("act", request),
+    game: {
+      catalog: () => game("catalog"),
+      new: (request) => game("new", request),
+      // A save is passed through as the JSON string it was stored as.
+      load: (saved) => JSON.parse(py.pyimport("play").load(saved)),
+      do: (request) => game("do", request),
+    },
   };
   return bridge;
 }

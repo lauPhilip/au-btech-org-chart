@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="encounter.css">
+  <link rel="stylesheet" href="campaign.css">
+  <link rel="stylesheet" href="team.css">
   <link rel="icon" href="art/scenes/thumbnail.jpg">
   <script type="module" src="app.js"></script>
 </head>
@@ -24,10 +26,12 @@
     </div>
     <div class="masthead-tools">
       <button type="button" id="to-picker" class="ghost" hidden>Change squad</button>
+      <button type="button" id="to-title" class="ghost" hidden>Menu</button>
       <button type="button" id="projector" class="ghost" aria-pressed="false"
               title="Larger type and stronger contrast for big screens">Projector mode</button>
     </div>
   </header>
+  <nav id="gamebar" class="gamebar" aria-label="Your quarter" hidden></nav>
 
   <main id="main">
     <section id="boot" data-screen aria-live="polite">
@@ -38,6 +42,74 @@
         <p class="fine">The game engine is written in Python and runs entirely on this device.
           The first visit downloads about 10 MB; later visits are faster.</p>
       </div>
+    </section>
+
+    <section id="title" data-screen hidden aria-labelledby="title-name">
+      <div class="title-hero">
+        <img src="art/scenes/cover-exterior.jpg" alt="" class="title-art">
+        <div class="title-card">
+          <p class="eyebrow">Klods &amp; Co. · one quarter to the spring trade fair</p>
+          <h1 id="title-name" tabindex="-1" data-focus>Org Chart</h1>
+          <p class="title-lead">You are the new project lead. Walk the site, win colleagues over,
+            face the problems a real company throws at you and get past the department heads.
+            In week 13 the board decides at the AGM.</p>
+          <div id="continue-row" class="title-actions" hidden>
+            <button type="button" id="continue" class="primary">Continue your quarter</button>
+            <p id="continue-note" class="fine"></p>
+          </div>
+        </div>
+      </div>
+      <div class="title-setup">
+        <h2 id="starter-title">Pick who starts with you</h2>
+        <div id="starters" class="starters" role="radiogroup" aria-labelledby="starter-title"></div>
+        <div class="title-start">
+          <label class="seed">Seed
+            <input id="game-seed" type="number" inputmode="numeric" min="0" value="1">
+          </label>
+          <button type="button" id="new-game" class="primary start">Start a new quarter</button>
+          <button type="button" id="quick-battle" class="secondary">Quick battle</button>
+        </div>
+        <p id="title-note" class="note" role="status"></p>
+      </div>
+    </section>
+
+    <section id="map" data-screen hidden aria-labelledby="map-title">
+      <div class="screen-head">
+        <h1 id="map-title" tabindex="-1" data-focus>The site</h1>
+        <p id="map-sub" class="screen-sub"></p>
+      </div>
+      <div id="agm-banner" class="banner" hidden></div>
+      <div id="rooms" class="rooms"></div>
+      <div id="news" class="news" aria-live="polite"></div>
+    </section>
+
+    <section id="room" data-screen hidden aria-labelledby="room-title">
+      <div class="room-hero">
+        <img id="room-scene" class="room-scene" alt="">
+        <div class="room-hero-text">
+          <button type="button" class="ghost back" data-go="map">Back to the site</button>
+          <h1 id="room-title" tabindex="-1" data-focus></h1>
+          <div id="room-lines" class="room-lines" aria-live="polite"></div>
+        </div>
+      </div>
+      <div id="room-body" class="room-body"></div>
+    </section>
+
+    <section id="talk" data-screen hidden aria-labelledby="talk-title">
+      <div id="talk-body" class="talk"></div>
+    </section>
+
+    <section id="team" data-screen hidden aria-labelledby="team-title">
+      <div class="screen-head">
+        <h1 id="team-title" tabindex="-1" data-focus>Your team</h1>
+        <p class="screen-sub">Choose up to four colleagues for encounters. Cover the type chart,
+          and the notebook fills in as you find out what works.</p>
+      </div>
+      <div id="team-body" class="team"></div>
+    </section>
+
+    <section id="final" data-screen hidden aria-labelledby="final-title">
+      <div id="final-body" class="final"></div>
     </section>
 
     <section id="picker" data-screen hidden aria-labelledby="picker-title">
@@ -62,7 +134,7 @@
         <div class="panel" id="panel" aria-label="Active colleague"></div>
         <div class="bench" id="bench" role="group" aria-label="Your squad. Choose a colleague to swap in."></div>
       </div>
-      <p class="keys fine">Keys: 1–4 use a move, Shift with 1–4 swaps in a colleague.</p>
+      <p class="keys fine">Keys: 1–4 use a move, Shift with 1–4 swaps in a colleague, W waits a turn.</p>
     </section>
   </main>
 
@@ -71,9 +143,11 @@
     <div class="result-body">
       <h2 id="result-title" tabindex="-1"></h2>
       <p id="result-text"></p>
+      <ul id="result-list" class="result-list" hidden></ul>
       <div class="result-actions">
         <button type="button" id="again" class="primary">Play again</button>
         <button type="button" id="new-squad" class="secondary">Change squad</button>
+        <button type="button" id="to-site" class="primary" hidden>Back to the site</button>
       </div>
     </div>
   </dialog>
