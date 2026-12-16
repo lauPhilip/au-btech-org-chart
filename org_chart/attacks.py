@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from . import relationships
 from .content import Attack
 from .types import Discipline, ProblemType, vulnerability
 
@@ -64,8 +65,8 @@ def _leak_exposed(battle: "Battle") -> bool:
 def _effect(battle: "Battle", attack: Attack) -> list[dict]:
     effect = attack.effect
     if effect == "undercut":
-        battle.credibility = max(MIN_CREDIBILITY,
-                                 round(battle.credibility - CREDIBILITY_STEP, 2))
+        step = CREDIBILITY_STEP * relationships.factor(battle, "undercut")
+        battle.credibility = max(MIN_CREDIBILITY, round(battle.credibility - step, 2))
         return [{"kind": "undercut", "credibility": battle.credibility}]
     if effect == "outage":
         battle.current.out_turns = OUTAGE_TURNS
