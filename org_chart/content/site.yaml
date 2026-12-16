@@ -14,12 +14,17 @@ mood_stickiness: 3   # a mood is this many times likelier to carry on
 
 # "next" lists the rooms you can walk to directly. The map is checked to be
 # two-way when it loads. "at" is how a sentence says someone is there.
+# The doors follow art/scenes/site-map.jpg, which shows the ground floor from
+# reception to the boardroom: reception, the open office, the finance office
+# off it, the factory floor, the server room, the canteen and the boardroom.
+# The sales floor, the meeting room and the data corner are not drawn; they
+# sit off reception, the open office and the server room.
 rooms:
   reception:
     name: Reception
     at: at reception
     scene: art/scenes/reception.jpg
-    next: [open_office, sales_floor, canteen]
+    next: [open_office, sales_floor]
   sales_floor:
     name: Sales floor
     at: on the sales floor
@@ -29,22 +34,22 @@ rooms:
     name: Open office
     at: in the open office
     scenes: {evening: art/scenes/office-night.jpg}
-    next: [reception, meeting_room, finance_office, data_corner, canteen]
+    next: [reception, meeting_room, finance_office, data_corner, factory_floor]
   meeting_room:
     name: Meeting room
     at: in the meeting room
     scene: art/scenes/audit-meeting-room.jpg
-    next: [open_office, sales_floor, boardroom]
+    next: [open_office, sales_floor]
   boardroom:
     name: Boardroom
     at: in the boardroom
     scene: art/scenes/agm-board.jpg
-    next: [meeting_room, finance_office]
+    next: [server_room, canteen]
   finance_office:
     name: Finance office
     at: in the finance office
     scene: art/scenes/finance-office.jpg
-    next: [open_office, boardroom]
+    next: [open_office]
   data_corner:
     name: Data corner
     at: in the data corner
@@ -54,16 +59,16 @@ rooms:
     name: Server room
     at: in the server room
     scene: art/scenes/server-room.jpg
-    next: [data_corner, factory_floor]
+    next: [data_corner, factory_floor, boardroom]
   factory_floor:
     name: Factory floor
     at: on the factory floor
     scene: art/scenes/factory-floor.jpg
-    next: [server_room, canteen]
+    next: [open_office, server_room, canteen]
   canteen:
     name: Canteen
     at: in the canteen
-    next: [reception, open_office, factory_floor]
+    next: [factory_floor, boardroom]
 
 # How a colleague feels when you find them. Each slot a mood is drawn from
 # `base`, multiplied by the room, the time of day, `driven` when a drive
@@ -113,14 +118,14 @@ colleagues:
     drives:
       - {kind: on_flag, flag: budget_meeting, rooms: [finance_office], weight: 6}
   lin:
-    home: finance_office
-    routine: {morning: finance_office, midday: canteen, afternoon: data_corner, evening: finance_office}
+    home: open_office
+    routine: {morning: open_office, midday: canteen, afternoon: finance_office, evening: open_office}
   birgitte:
     home: meeting_room
     routine: {morning: meeting_room, midday: canteen, afternoon: boardroom, evening: open_office}
   rasmus:
-    home: open_office
-    routine: {morning: factory_floor, midday: canteen, afternoon: open_office, evening: open_office}
+    home: factory_floor
+    routine: {morning: factory_floor, midday: canteen, afternoon: factory_floor, evening: open_office}
     drives:
       - {kind: on_flag, flag: backlog, rooms: [factory_floor], weight: 6}
   kasper:
@@ -133,8 +138,8 @@ colleagues:
     home: data_corner
     routine: {morning: server_room, midday: canteen, afternoon: data_corner, evening: data_corner}
   nadia:
-    home: open_office
-    routine: {morning: open_office, midday: canteen, afternoon: reception, evening: open_office}
+    home: reception
+    routine: {morning: reception, midday: canteen, afternoon: reception, evening: open_office}
     temper: {chatty: 1.5}
     drives:
       - {kind: seek_lowest_morale, below: 70, weight: 6}
