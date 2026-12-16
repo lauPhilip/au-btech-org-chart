@@ -1,6 +1,6 @@
 // Loads Pyodide, writes the Org Chart engine into its file system and exposes
 // the JSON bridges as plain JavaScript functions: web/bridge.py for single
-// encounters and web/play.py for the campaign.
+// encounters, web/play.py for the campaign and web/talk.py for dialogue.
 
 const PYODIDE_VERSION = "0.29.3";
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
@@ -38,6 +38,7 @@ import sys
 sys.path.insert(0, "${ROOT}")
 import bridge
 import play
+import talk
 `);
   const caller = (mod) => (name, arg) => {
     const out = arg === undefined ? mod[name]() : mod[name](JSON.stringify(arg));
@@ -45,6 +46,7 @@ import play
   };
   const call = caller(py.pyimport("bridge"));
   const game = caller(py.pyimport("play"));
+  const talk = caller(py.pyimport("talk"));
   bridge = {
     catalog: () => call("catalog"),
     start: (request) => call("start", request),
@@ -55,6 +57,16 @@ import play
       // A save is passed through as the JSON string it was stored as.
       load: (saved) => JSON.parse(py.pyimport("play").load(saved)),
       do: (request) => game("do", request),
+    },
+    // Dialogue, overheard bubbles and office events (web/talk.py, docs/dialogue.md).
+    talk: {
+      approach: (who) => talk("approach", { who }),
+      greet: (who) => talk("greet", { who }),
+      reply: (who, option) => talk("reply", { who, option }),
+      overheard: () => talk("overheard", {}),
+      office: () => talk("office", {}),
+      memory: () => talk("memory"),
+      restore: (memory) => talk("restore", memory ?? null),
     },
   };
   return bridge;
