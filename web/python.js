@@ -1,6 +1,7 @@
 // Loads Pyodide, writes the Org Chart engine into its file system and exposes
 // the JSON bridges as plain JavaScript functions: web/bridge.py for single
-// encounters, web/play.py for the campaign and web/talk.py for dialogue.
+// encounters, web/play.py for the campaign, web/talk.py for dialogue and web/intro.py for
+// the guided first encounter.
 
 const PYODIDE_VERSION = "0.29.3";
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
@@ -39,6 +40,7 @@ sys.path.insert(0, "${ROOT}")
 import bridge
 import play
 import talk
+import intro
 `);
   const caller = (mod) => (name, arg) => {
     const out = arg === undefined ? mod[name]() : mod[name](JSON.stringify(arg));
@@ -47,6 +49,7 @@ import talk
   const call = caller(py.pyimport("bridge"));
   const game = caller(py.pyimport("play"));
   const talk = caller(py.pyimport("talk"));
+  const intro = caller(py.pyimport("intro"));
   bridge = {
     catalog: () => call("catalog"),
     start: (request) => call("start", request),
@@ -67,6 +70,13 @@ import talk
       office: () => talk("office", {}),
       memory: () => talk("memory"),
       restore: (memory) => talk("restore", memory ?? null),
+    },
+    // The guided first encounter and its practice round (web/intro.py).
+    intro: {
+      script: () => intro("script", {}),
+      start: () => intro("start", {}),
+      act: (request) => intro("act", request),
+      finish: (how) => intro("finish", { how }),
     },
   };
   return bridge;
