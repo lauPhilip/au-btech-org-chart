@@ -56,6 +56,11 @@ class CampaignSpec:
     def join_level(self, heads_beaten: int) -> int:
         return self.join_levels[min(heads_beaten, len(self.join_levels) - 1)]
 
+    def scale_for(self, mode: str, key: str = "") -> float:
+        """How much an encounter's scepticism is scaled: a head's own scale
+        if it has one, else the scale for its mode (head, agm), else 1."""
+        return self.scale.get(key, self.scale.get(mode, 1.0))
+
     def start_rooms(self) -> list[str]:
         return [r.id for r in self.rooms.values() if r.opens == "start"]
 
@@ -121,6 +126,8 @@ def validate_campaign(spec: CampaignSpec) -> None:
     for col in c.colleagues.values():
         if col.values not in VALUES or len(spec.hints.get(col.values, ())) < spec.pitches:
             raise ValueError(f"{col.id}: value {col.values!r} needs a hint per pitch")
+    if bad := set(spec.scale) - {"problem", "head", "agm"} - set(c.heads):
+        raise ValueError(f"scale: unknown keys {sorted(bad)}")
     needs = list(spec.levels.values())
     if needs != sorted(needs) or spec.starter_level not in spec.levels:
         raise ValueError("levels must rise and include the starter level")

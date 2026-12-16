@@ -11,7 +11,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
-from . import attacks
+from . import attacks, battle_save
 from .content import ColleagueSpec, Content, Move, ProblemSpec
 from .types import Discipline, effectiveness
 
@@ -92,6 +92,14 @@ class Battle:
         ids = [problems] if isinstance(problems, str) else list(problems)
         members = [Colleague(content.colleagues[cid], level) for cid, level in squad]
         return cls(content, members, [content.problems[p] for p in ids], seed, scale)
+
+    def to_dict(self) -> dict:
+        """A JSON-safe snapshot, so a battle in progress survives a reload."""
+        return battle_save.to_dict(self)
+
+    @classmethod
+    def from_dict(cls, content: Content, data: dict) -> "Battle":
+        return battle_save.from_dict(cls, content, data)
 
     # -- reading the state -------------------------------------------------
 

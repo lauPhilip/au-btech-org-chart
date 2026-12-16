@@ -35,7 +35,7 @@ partnership: {name: Partnership, discipline: sales, power: 60, effects: {restore
 
 # Finance
 business_case: {name: Business Case, discipline: finance, power: 35}
-cost_cut: {name: Cost Cut, discipline: finance, power: 45, effects: {thaw: true}}
+cost_cut: {name: Cost Cut, discipline: finance, power: 45, effects: {thaw: true, restore_credibility: true}}
 capital_plan: {name: Capital Plan, discipline: finance, power: 65}
 budget_review: {name: Budget Review, discipline: finance, power: 35, effects: {thaw: true}}
 cash_flow: {name: Cash Flow, discipline: finance, power: 50}

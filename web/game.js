@@ -109,6 +109,7 @@ function continueGame() {
   if (out.error) return;
   if (gs.talk) talk = { ...gs.talk, outcome: null };
   go(gs.final ? "final" : gs.talk ? "talk" : "map");
+  if (gs.battle) battle(out); // back into the fight that was going on
 }
 
 // -- the site --------------------------------------------------------------------

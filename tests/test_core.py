@@ -238,3 +238,42 @@ def test_turn_passes_when_nobody_can_act():
     with pytest.raises(ValueError):
         b.act(move="root_cause")
     assert any(e["kind"] == "wait" for e in b.act())
+
+
+def test_a_saved_battle_plays_on_the_same_way():
+    import json
+
+    def turns(b, n):
+        out = []
+        for _ in range(n):
+            if b.result:
+                break
+            moves = b.available_moves()
+            out.append(b.act(move=moves[b.turn % len(moves)].id) if b.current.can_act
+                       else b.act())
+        return out
+    for seed in range(5):
+        b = Battle.start(load(), [("kasper", 6), ("amira", 6), ("soren", 6)],
+                         ["rival_pitch", "quarterly_forecast"], seed=seed, scale=0.6)
+        turns(b, 4)
+        copy = Battle.from_dict(load(), json.loads(json.dumps(b.to_dict())))
+        assert copy.to_dict() == b.to_dict()
+        assert turns(copy, 40) == turns(b, 40)
+        assert copy.log == b.log
+
+
+def test_heads_can_have_their_own_scale():
+    from org_chart.campaign import Campaign
+    from org_chart.campaign_content import load_campaign
+    spec = load_campaign()
+    assert spec.scale_for("head", "plant_manager") == spec.scale["head"]
+    assert spec.scale_for("head", "sales_director") == spec.scale["sales_director"]
+    assert spec.scale_for("problem", "surprise_audit") == 1.0
+    camp, _ = Campaign.new("amira", seed=1)
+    camp.unlocked.append("sales_floor")
+    battle = camp.challenge("sales_director")
+    assert battle.scale == spec.scale["sales_director"]
+    from dataclasses import replace
+    from org_chart.campaign_content import validate_campaign
+    with pytest.raises(ValueError):
+        validate_campaign(replace(spec, scale={"nobody": 0.5}))
