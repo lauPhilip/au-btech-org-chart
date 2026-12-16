@@ -175,3 +175,55 @@ def test_office_events_show_up_in_the_news():
     assert announced, "no office event in two and a half days"
     assert all(isinstance(n, str) and n for n in news)
     assert any(e["start"] in news for e in announced)
+
+
+# -- the guided first encounter (web/intro.py) ------------------------------------
+
+def _intro(name, **req):
+    import intro
+    return json.loads(getattr(intro, name)(json.dumps(req)))
+
+
+@pytest.mark.parametrize("starter", ["mette", "jonas", "amira", "nadia"])
+def test_the_introduction_reads_well_for_every_starter(starter):
+    new(starter)
+    s = _intro("script")
+    assert s["guide"]["id"] == "mette" and s["room"] == "meeting_room" and not s["seen"]
+    assert all(t and "{" not in t for t in s["steps"].values())
+    picked_mette = "picked me" in s["steps"]["starter"]
+    assert picked_mette == (starter == "mette")
+
+
+@pytest.mark.parametrize("starter", ["mette", "amira"])
+def test_the_practice_round_never_counts_against_the_quarter(starter):
+    before = new(starter)["state"]
+    start = _intro("start")
+    assert start["known"]["compliance|audit"] == 2 and start["state"]["squad"][0]["id"] == "mette"
+    assert start["state"]["problem"]["scepticism"] < 480
+    out = {}
+    for _ in range(30):
+        move = next(m["id"] for m in out.get("turn", start)["state"]["moves"]
+                    if m["available"] and m["id"] != "coffee_break")
+        out = _intro("act", move=move)
+        if out["result"]:
+            break
+    assert out["result"] == "won"
+    camp = play._s.camp
+    assert camp.week == 0 and not camp.history and not camp.pending and not camp.fatigue
+    assert camp.readiness == before["header"]["readiness"]["value"]
+    assert play._s.notebook["compliance|audit"] == 2  # what was seen is still learned
+    assert _intro("act", move="audit_trail")["error"]
+    done = _intro("finish", how="done")
+    assert done["save"]["extras"]["intro"] == "done"
+    state = json.loads(play.load(json.dumps(done["save"])))["state"]
+    assert state["header"]["week"] == 1 and _intro("script")["seen"] == "done"
+
+
+def test_the_practice_round_waits_for_a_real_encounter_and_can_be_skipped():
+    new()
+    do(action="visit", room="open_office")
+    do(action="visit", room="meeting_room")
+    do(action="face", problem="surprise_audit")
+    assert _intro("start")["error"]
+    assert _intro("finish", how="skipped")["save"]["extras"]["intro"] == "skipped"
+    assert play._s.camp.pending and _intro("finish", how="later")["error"]

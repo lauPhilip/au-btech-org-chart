@@ -1,0 +1,59 @@
+# The guided first encounter: about two minutes for a new player, offered on
+# a new game and skippable at any point. A guide walks up at reception,
+# explains the goal and how to walk, leads the way to the meeting room and
+# runs a practice round against a softened auditor. The practice round never
+# counts: no week is spent and readiness does not move (org_chart/intro.py).
+#
+# Each step has "text". A step may also have "self", used instead of "text"
+# when the guide is the colleague the player picked to start with, and "lost",
+# used when the practice round was lost. Templates: {guide} is the guide's
+# name, {starter} the starter's name and {weeks} the length of the quarter.
+# The front end (web/intro.js) decides what each step points at.
+
+guide: mette            # a Compliance colleague, so the audit shows a strong matchup
+room: meeting_room      # where the practice round happens
+problem: surprise_audit
+level: 4                # the guide's level in the practice round
+scale: 0.4              # the auditor's scepticism, softened
+attack_scale: 0.5       # how hard the auditor hits back, softened
+seed: 7
+
+steps:
+  offer:
+    text: "Hello, you must be the new project lead! I'm {guide}, from Compliance. Shall I show you around? It takes about two minutes."
+  goal:
+    text: "You have {weeks} weeks until the spring trade fair. The bar at the top counts the weeks, and Product shows how ready the product is. The board looks at it at the AGM."
+  starter:
+    text: "{starter} is already on your team. I'll come along for the first problem, so you can see how it works."
+    self: "You picked me to start with, so I'm on your team. Good choice, if I may say so."
+  walk:
+    text: "You are the blue circle. Tap a spot on the map to walk there, or use the arrow keys. Walking is free, but each room you enter moves the day on a little."
+  prompt:
+    text: "When you are close to someone or something, a button shows up here. Press it, or press E, to talk or take a look."
+  lead:
+    text: "Ingrid, the external auditor, is waiting in the meeting room. Walk there with me: tap the meeting room, or use the button."
+  meet:
+    text: "There she is. A real problem costs a week, but this one is practice: no week spent and nothing lost. Ready?"
+  morale:
+    text: "This is who is on the floor. Morale is how much they have left today. At zero they are out of the fight."
+  scepticism:
+    text: "This is Ingrid's scepticism. Bring it down to zero and the problem is solved."
+  strong:
+    text: "Compliance hits an audit twice as hard. That is what Strong here means. Try Audit Trail."
+  hit_back:
+    text: "Every turn the problem hits back. Keep an eye on the morale bar."
+  coffee:
+    text: "If morale runs low, Coffee Break brings some back. You can use it twice per fight. Now finish her off."
+  won:
+    text: "Nicely done! In the real quarter that would have cost one week and moved the product on."
+    lost: "That one got away, and that is fine: it was practice. Next time, lead with what is strong."
+  recruit:
+    text: "To grow the team, walk up to colleagues and ask them to join. You get three pitches, so listen for what they care about."
+  notebook:
+    text: "Every fight teaches you which disciplines work against which problems. It all goes into the notebook on the Team screen."
+  team:
+    text: "On the Team screen you pick a squad of four. Mix the disciplines: nobody is strong against everything."
+  tired:
+    text: "Fights tire people out. Let them rest on the bench now and then, so they start fresh."
+  bye:
+    text: "Win over the department heads to open the rest of the site. That's all from me. Good luck, and come and find me any time!"

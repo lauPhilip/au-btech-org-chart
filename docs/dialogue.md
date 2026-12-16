@@ -94,3 +94,7 @@ To voice them live later, the Worker would need three new kinds in `worker/src/p
 ## Adding lines
 
 Add a line to the right list in the YAML and run `pytest`. Templates may use `{me}`, `{other}`, `{room}`, `{where}`, `{problem}`, `{head}`, `{weeks}`, `{day}`, `{slot}`, `{who}` and `{discipline}`, and in exchanges `{a}` and `{b}`; anything else fails the load. A line that starts with a slot is capitalised automatically, so "{problem} is done?" reads "The audit is done?".
+
+## The guided first encounter
+
+A new game offers a two-minute introduction (`web/intro.js`). Its lines are in `org_chart/content/intro.yaml`, one per step, with a `self` version for when the guide is the player's own starter and a `lost` version for a lost practice round. `web/intro.py` is its bridge (`script`, `start`, `act`, `finish`). The practice round is a softened `Battle` that the campaign never sees, so it spends no week and moves no readiness; `finish` stores `done` or `skipped` as `extras.intro` in the save, and the browser also remembers it in localStorage so a later new game does not offer it again. The Menu can replay it. While it runs, nobody comes over on the map.

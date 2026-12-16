@@ -215,7 +215,7 @@ async function pitch(value) {
 // -- people who come over ------------------------------------------------------
 
 function checkApproach(pos) {
-  if (busy || dialog || !api.active()) return;
+  if (busy || dialog || !api.active() || api.quiet?.()) return; // nobody interrupts the introduction
   const state = gs();
   const ready = new Set(state.approach?.ready || []);
   const seeker = state.approach?.seeker?.id;
