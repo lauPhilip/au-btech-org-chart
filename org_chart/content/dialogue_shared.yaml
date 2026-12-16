@@ -1,0 +1,132 @@
+# Lines anyone may say, picked by where you are, when it is and what has
+# happened lately. Same slots as dialogue_colleagues.yaml, plus {who} (the
+# colleague a rumour or reaction is about) and {discipline}.
+
+# How names read in the middle of a sentence.
+words:
+  problems:
+    surprise_audit: the audit
+    rival_pitch: the Brickworks Nord pitch
+    legacy_erp: the old ERP
+    quarterly_forecast: the quarterly forecast
+    late_granulate: the late granulate
+    crunch_week: crunch week
+    shadow_chatbot: that unofficial chatbot
+  heads:
+    plant_manager: the plant manager
+    cto: the CTO
+    sales_director: the sales director
+  rooms:
+    reception: reception
+    sales_floor: sales floor
+    open_office: open office
+    meeting_room: meeting room
+    boardroom: boardroom
+    finance_office: finance office
+    data_corner: data corner
+    server_room: server room
+    factory_floor: factory floor
+    canteen: canteen
+
+# Remarks about the room you are standing in.
+rooms:
+  reception: ["The plant by the door is plastic. It took me two years to notice.", "Visitors always ask about the giant brick in the lobby. It's hollow, by the way."]
+  sales_floor: ["It's never quiet on the sales floor. Someone is always on speaker.", "The samples cabinet is a mess. Every brick in there was promised to someone."]
+  open_office: ["The open office is lovely until someone eats a herring sandwich at their desk.", "Someone turned the radiator up again. It's a quiet war."]
+  meeting_room: ["This room is booked every hour of the week, mostly by people who don't show up.", "The whiteboard in here still has last year's strategy on it. Nobody dares wipe it."]
+  boardroom: ["Even the chairs in the boardroom look disappointed in me.", "I always whisper in here. I don't know why."]
+  finance_office: ["It's so quiet in finance. You can hear the spreadsheets thinking.", "There's a calculator in here older than me, and it's still right."]
+  data_corner: ["The data corner has three monitors per person and no daylight.", "Someone left a sticky note on the screen saying 'do not retrain'. Ominous."]
+  server_room: ["It's always cold in here. The servers like it. I don't.", "Don't lean on that rack. It's held together by optimism and a cable tie."]
+  factory_floor: ["Smell that? Warm plastic. Best smell in Jutland.", "You get used to the noise. Then you go home and the silence is weird."]
+  canteen: ["The rye bread is good today. Get there before sales does.", "The coffee machine makes one good cup an hour. Timing is everything."]
+
+# Remarks about the time of day.
+slots:
+  morning: ["Too early for opinions. Ask me after coffee.", "Mornings here are all stand-ups and good intentions.", "First coffee, first fire. Classic {day}."]
+  midday: ["Is it lunch yet? It feels like lunch.", "Half the building is in the canteen. The other half is pretending not to be hungry.", "Midday already. Where does the {day} go?"]
+  afternoon: ["The afternoon slump is real. I'm running on rye bread.", "Afternoons are when the real work happens. Or the real meetings.", "Three o'clock. The hour of 'quick questions'."]
+  evening: ["You're still here? Me too. Let's not make a habit of it.", "The building is nicer when it's quiet. Don't tell anyone.", "Evening already. The cleaners know more about this company than the board does."]
+
+# Remarks about the day of the week.
+days:
+  Monday: ["Monday. Everyone's inbox is a crime scene.", "New week, same backlog."]
+  Tuesday: ["Tuesday is the day things actually get done. Nobody knows why.", "Tuesday. Too late to plan, too early to panic."]
+  Wednesday: ["Wednesday. Halfway to the weekend, halfway through the to-do list. Not quite.", "Is it Wednesday? Feels like a Thursday."]
+  Thursday: ["Thursday. Somebody's going to book a Friday meeting. I can feel it.", "Thursday is when the week tells you what it really thinks of your plans."]
+  Friday: ["Friday! Nobody start anything big.", "It's Friday, so naturally every system has decided to break."]
+
+# Remarks about how much of the quarter is left.
+pressure:
+  early:
+    - "{weeks} weeks to the trade fair. Plenty of time, said everyone, every year."
+    - It's early days. The calm before the PowerPoints.
+    - We've got time. That's what worries me. Time makes people relaxed.
+  middle:
+    - "Only {weeks} weeks to the fair. People have stopped saying 'plenty of time'."
+    - Halfway through the quarter. The plan has started to look like a wish.
+    - "The fair's in {weeks} weeks. I've started dreaming about stand layouts."
+  late:
+    - "{weeks} weeks left. I've seen the board's calendar, and it's coming for us."
+    - It's nearly the AGM. Even the plants look nervous.
+    - "This close to the fair, every meeting is an emergency meeting."
+
+# Reactions to what has just happened in the campaign.
+reactions:
+  head_beaten:
+    - "I heard you won over {head}. That's not something I see every quarter."
+    - "Everyone's talking about {head}. Apparently they actually smiled."
+    - "So {head} is on our side now? I'll believe it when they sign something. But nice."
+  problem_won:
+    - "Word is you sorted out {problem}. The whole floor is breathing easier."
+    - "Nice work on {problem}. I owe someone a coffee, I think it's you."
+    - "{problem} is done? Brilliant. One less thing on the board."
+  problem_lost:
+    - "{problem} got the better of you, I hear. Happens to all of us. Go again."
+    - "Tough one with {problem}. Nobody's blaming you, for what it's worth."
+    - "That {problem} thing didn't go great, did it? Next time, bring a different mix."
+  avoided:
+    - "You walked away from {problem}? Fair enough. Just know the board keeps notes."
+    - "I'd have dodged {problem} too, honestly. But it'll come back at the AGM."
+  recruited:
+    - "{who} has joined your team? Good choice. They're better than they let on."
+    - "So {who} said yes. I wondered how long they'd hold out."
+  burnt_out:
+    - "{who} looks completely wrung out. Maybe give them a lighter week?"
+    - "Have you seen {who}? I think they need a break more than a pep talk."
+    - "Someone should check on {who}. They've gone very quiet."
+  misfire:
+    - "Heard the AI thing backfired on {who}. That's why you keep Compliance nearby."
+    - "Is {who} all right? Apparently the model misfired on them."
+
+# Rumours that hint at something true. "values" says what wins over a
+# colleague you have not recruited yet; "strong" and "weak" give a real
+# match-up from the type chart in types.py.
+rumours:
+  purpose:
+    - "{who} asked me what our bricks are actually for. Not the specs, the point of it."
+    - "{who} keeps talking about the school kids who visited the factory. They care about that stuff."
+    - "If you want {who}, don't talk money. Tell them who the product helps."
+  pay:
+    - "{who} was looking at house prices again. I think the mortgage is a squeeze."
+    - "I heard {who} asked what Brickworks Nord pays. Make of that what you will."
+    - "{who} won't say it, but a bonus would go a long way there."
+  flexibility:
+    - "{who} has to leave at three for daycare. They'd love a team that doesn't mind."
+    - "{who} does their best work from home on Fridays. Just saying."
+    - "If you want {who}, don't schedule anything at eight in the morning."
+  growth:
+    - "{who} has been eyeing a course in Aarhus for a year. They want to learn."
+    - "{who} asked me who mentors people here. Nobody had a good answer."
+    - "{who} wants to know what comes after this project. Offer them a next step."
+  strong:
+    - "Word is {problem} folds fast when someone from {discipline} is in the room."
+    - "If I had to face {problem}, I'd bring {discipline}. Ask anyone who's tried."
+    - "Last year {discipline} sorted out something just like {problem} in an afternoon."
+  weak:
+    - "Whatever you do, don't send {discipline} into {problem} on their own. It ends badly."
+    - "{discipline} people hate {problem}. It goes right through them."
+  nothing:
+    - Nothing new. It's been a suspiciously quiet week.
+    - "Not really. Though I'd keep an eye on {other}, they've been very cheerful. Suspicious."
+    - Honestly? The biggest news is that the canteen changed the cheese.
