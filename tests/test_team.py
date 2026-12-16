@@ -153,6 +153,17 @@ def test_tiredness_is_capped():
     assert camp.fatigue["jonas"] == camp.spec.fatigue["max"]
 
 
+def test_one_encounter_tires_by_at_most_two():
+    camp = quarter("amira")
+    battle = play_out(camp.face("surprise_audit"))  # Sales alone against an audit
+    amira = battle.squad[0]
+    assert battle.result == "lost" and amira.fainted
+    amira.used["pitch"] = camp.spec.fatigue["busy_turns"]  # and she carried the fight
+    camp.finish_encounter(battle)  # 1 for the fight + 1 busy + 1 out, capped
+    assert camp.fatigue["amira"] == camp.spec.fatigue["max_gain"] == 2
+    assert camp.spec.fatigue["labels"][2] == "Tired"  # not Exhausted
+
+
 def test_culture_reset_eases_tiredness():
     camp = quarter("nadia")
     camp.roster["nadia"]["xp"] = camp.spec.levels[10]
