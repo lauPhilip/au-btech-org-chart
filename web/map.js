@@ -104,6 +104,31 @@ export function renderPrompt(nearby, open) {
 /** The latest lines from the campaign and the roaming colleagues. */
 export function renderNews(lines) {
   const news = document.getElementById("news");
-  if (!news) return;
-  fill(news, lines.slice(-5).map((t) => h("p.news-line", {}, t)));
+  if (news) fill(news, lines.slice(-5).map((t) => h("p.news-line", {}, t)));
+  feed = [...lines.filter(Boolean).reverse().map((text) => ({ text })), ...feed];
+  drawToday();
+}
+
+// -- "Today at Klods & Co.": the strip under the map on wide screens ----------------
+
+let feed = []; // newest first: { text } or { who, text, where } for an overheard line
+let office = null;
+
+/** After each slot: the exchanges overheard across the site and the office event. */
+export function today(heard = [], now = null) {
+  const said = heard.flatMap((b) => b.lines.map((l) => ({ who: l.name, text: l.text, where: b.where })));
+  feed = [...said.reverse(), ...feed];
+  office = now;
+  drawToday();
+}
+
+function drawToday() {
+  const seen = new Set();
+  feed = feed.filter((f) => !seen.has(f.text) && seen.add(f.text)).slice(0, 12);
+  const el = document.getElementById("today-lines");
+  if (!el) return;
+  fill(el, office ? h("p.today-line.now", {}, h("strong", {}, office.name), ` ${office.where}`) : null,
+    feed.map((f) => (f.who
+      ? h("p.today-line.heard", {}, h("strong", {}, f.who), ` ${f.where}: “${f.text}”`)
+      : h("p.today-line", {}, f.text))));
 }
