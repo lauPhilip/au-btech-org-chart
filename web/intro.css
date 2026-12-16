@@ -1,0 +1,41 @@
+/* The guided first encounter (web/intro.js): a callout card with the guide's
+   face, a soft ring around what the card is about, and the guide on the map.
+   The card never blocks the page: the player can walk and play under it. */
+
+.intro-card { position: fixed; z-index: 60; width: min(25rem, calc(100vw - 24px)); display: grid; gap: 0.6rem;
+  padding: 0.9rem 1rem 1rem; border-radius: var(--radius); background: var(--paper); color: var(--ink);
+  border: 2px solid var(--navy); border-top: 6px solid var(--honey); box-shadow: 0 12px 34px rgba(28, 39, 64, 0.35);
+  animation: intro-in 0.25s ease-out; }
+.intro-card[hidden] { display: none; }
+.intro-card.docked { left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); top: auto; width: auto; }
+.intro-head { display: flex; align-items: center; gap: 0.6rem; }
+.intro-face { width: 2.8rem; height: 2.8rem; border-radius: 50%; object-fit: cover; object-position: 50% 15%;
+  box-shadow: 0 0 0 3px var(--compliance, var(--navy)); }
+.intro-who { margin: 0; font-family: var(--head); font-weight: 750; font-size: 1.1rem; color: var(--navy); }
+.intro-count { font-family: inherit; font-weight: 500; font-size: 0.85rem; color: var(--muted); }
+.intro-text { margin: 0; font-size: 1.02rem; line-height: 1.45; }
+.intro-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.intro-actions button { min-height: var(--tap); min-width: var(--tap); display: inline-flex; align-items: center; gap: 0.5rem; }
+.intro-actions .secondary kbd, .intro-actions .ghost kbd { background: rgba(28, 39, 64, 0.1); }
+.intro-skip.ghost { margin-left: auto; color: var(--navy); border-color: transparent; }
+.intro-skip.ghost:hover { border-color: var(--line); }
+
+.intro-ring { position: fixed; z-index: 55; pointer-events: none; border-radius: calc(var(--radius) + 6px);
+  border: 3px solid var(--honey); box-shadow: 0 0 0 4px rgba(28, 39, 64, 0.55), 0 0 22px 6px rgba(227, 179, 76, 0.55);
+  animation: intro-pulse 1.8s ease-in-out infinite; transition: left 0.2s ease, top 0.2s ease, width 0.2s ease, height 0.2s ease; }
+.intro-ring[hidden] { display: none; }
+
+/* The guide on the map, over the people and under the speech bubbles. */
+.intro-guide { z-index: 3; pointer-events: none; }
+.intro-on .spot[data-key="c:mette"] { visibility: hidden; }
+
+.projector .intro-card { width: min(34rem, calc(100vw - 24px)); }
+.projector .intro-text { font-size: 1.3rem; }
+.projector .intro-who { font-size: 1.35rem; }
+
+@keyframes intro-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes intro-pulse { 50% { box-shadow: 0 0 0 4px rgba(28, 39, 64, 0.55), 0 0 30px 12px rgba(227, 179, 76, 0.3); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-card, .intro-ring { animation: none; transition: none; }
+}
