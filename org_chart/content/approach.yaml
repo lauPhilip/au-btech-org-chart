@@ -4,13 +4,13 @@
 # often and who goes looking. Department heads never come to you.
 # All of it is seeded: the same seed and the same walk give the same visits.
 
-cooldown_slots: 2     # after one approach, nobody else comes over for this many slots
+cooldown_slots: 3     # after one approach, nobody else comes over for this many slots
 per_day: 1            # each character comes over at most once a day
 
 # Seeking: each slot, with this chance, one character with a reason sets off
 # toward the room you are in. They walk `stride` rooms a slot and give up
 # after `give_up` slots. Only one seeker at a time.
-seek_chance: 0.3
+seek_chance: 0.15
 seek_stride: 1
 give_up: 4
 
