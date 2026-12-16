@@ -70,12 +70,13 @@ def test_heads_never_come_over_and_each_character_comes_once_a_day():
     assert first["mode"] == "recruit" and approach_line(first)
     with pytest.raises(ValueError):
         ap.approach(camp, world, "nadia")  # once a day
-    assert "freja" not in ap.ready(camp, world)  # the pause after a visit
-    world.tick()
-    assert "freja" not in ap.ready(camp, world)  # still the pause
-    world.tick()
+    pause = ap.rules.cooldown_slots
+    assert 2 <= pause < 4  # someone comes over every few rooms, not in every one
+    for _ in range(pause):
+        assert "freja" not in ap.ready(camp, world)  # the pause after a visit
+        world.tick()
     assert "freja" in ap.ready(camp, world) and "nadia" not in ap.ready(camp, world)
-    for _ in range(3):
+    for _ in range(5 - pause):
         world.tick()
     assert "nadia" in ap.ready(camp, world)  # a new day
 

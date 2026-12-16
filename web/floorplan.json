@@ -6,7 +6,7 @@
   "door": 72,
   "speed": 200,
   "reach": 76,
-  "notice": 170,
+  "notice": 130,
   "start": "reception",
   "entrance": null,
   "rooms": {

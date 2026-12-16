@@ -119,6 +119,8 @@ fatigue:
   busy: 1               # extra if they acted at least "busy_turns" times
   busy_turns: 5
   fainted: 1            # extra if they ran out of morale
+  max_gain: 2           # at most this much more tired from one encounter, so a lost
+                        # fight never jumps someone from Rested straight to Exhausted
   rest_per_week: 2      # for each week spent on the bench
   max: 4
   morale_per_point: 6   # starting morale lost per point of tiredness (24 at most)

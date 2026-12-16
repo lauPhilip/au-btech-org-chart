@@ -16,6 +16,17 @@ function hash(text) {
   return n;
 }
 
+const LOCK_BAND = 56; // map units at the bottom of a locked room kept free for its tag
+
+function peopleIn(r) {
+  return [
+    ...r.people.map((p) => ({ key: `c:${p.id}`, kind: "person", id: p.id, name: p.name, portrait: p.portrait,
+      disc: p.discipline.id, mood: p.mood, recruited: p.recruited })),
+    ...(r.roamers || []).map((m) => ({ key: `r:${m.id}`, kind: "roamer", id: m.id, name: m.name,
+      portrait: m.portrait, problem: m.problem })),
+  ];
+}
+
 /** Everyone and everything on the map, from the campaign state. ``more``
  *  has the problems and heads with their pictures (bridge.catalog). */
 export function spotModel(P, gs, more) {
@@ -28,6 +39,15 @@ export function spotModel(P, gs, more) {
     const fixed = [];
     const fl = mainFloor(room);
     const put = (spot) => { out.push({ room: r.id, ...spot }); fixed.push(spot); };
+    // A locked room shows its padlock tag along the bottom (sitemap.js). Nothing
+    // there can be reached, so it shows only who is inside, standing clear of the tag.
+    if (!r.open) {
+      const shut = { ...room, floors: [[fl[0], fl[1], fl[2], Math.max(50, fl[3] - LOCK_BAND)]] };
+      const inside = [...(r.head_ids || []).map((hid) => ({ key: `h:${hid}`, kind: "head", id: hid,
+        name: heads[hid]?.name ?? hid, portrait: heads[hid]?.portrait })), ...peopleIn(r)];
+      seats(shut, inside.length, [], 46).forEach((p, i) => out.push({ room: r.id, ...inside[i], ...p }));
+      continue;
+    }
     (r.problem_ids || []).forEach((pid, i) => {
       const [x, y] = room.spots?.problem ?? [fl[0] + 30, fl[1] + 30];
       put({ key: `p:${pid}`, kind: "problem", id: pid, x: x - i * 64, y, name: problems[pid]?.name ?? pid,
@@ -40,12 +60,7 @@ export function spotModel(P, gs, more) {
     for (const t of P.things.filter((t) => t.room === r.id)) {
       put({ key: `t:${t.id}`, kind: "thing", id: t.id, x: t.at[0], y: t.at[1], name: t.name });
     }
-    const people = [
-      ...r.people.map((p) => ({ key: `c:${p.id}`, kind: "person", id: p.id, name: p.name, portrait: p.portrait,
-        disc: p.discipline.id, mood: p.mood, recruited: p.recruited })),
-      ...(r.roamers || []).map((m) => ({ key: `r:${m.id}`, kind: "roamer", id: m.id, name: m.name,
-        portrait: m.portrait, problem: m.problem })),
-    ];
+    const people = peopleIn(r);
     // Stable places: each person prefers the same place in a room.
     const places = seats(room, Math.max(people.length, 6), fixed);
     const taken = new Set();

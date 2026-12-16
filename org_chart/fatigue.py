@@ -59,6 +59,7 @@ def after_encounter(camp: "Campaign", battle: "Battle", weeks: int) -> list[dict
             change[cid] += int(t["busy"])
         if c.fainted:
             change[cid] += int(t["fainted"])
+        change[cid] = min(change[cid], int(t.get("max_gain", change[cid])))
     for cid in camp.roster:
         if cid not in fought:
             change[cid] -= int(t["rest_per_week"]) * weeks
