@@ -160,3 +160,53 @@ def test_the_catalog_lists_every_room_and_starter():
     cat = json.loads(play.catalog())
     assert len(cat["rooms"]) == 10 and len(cat["starters"]) == 4
     assert {r["opens"] for r in cat["rooms"]} >= {"start", "cto"}
+
+
+def test_a_battle_survives_a_reload():
+    new(seed=3)
+    do(action="face", problem="surprise_audit")
+    saved = do(action="act", move="audit_trail")["save"]
+    battle = play._s.camp.pending["battle"]
+    expected = do(action="act", move="audit_trail")["turn"]["events"]
+    out = json.loads(play.load(json.dumps(saved)))
+    assert out["state"]["battle"]["state"]["turn"] == 1
+    assert out["state"]["battle"]["context"]["title"] == "Ingrid, external auditor"
+    assert play._s.camp.pending["battle"] is not battle
+    assert do(action="act", move="audit_trail")["turn"]["events"] == expected
+
+
+def test_a_reload_cannot_dodge_the_week():
+    new(seed=3)
+    do(action="face", problem="surprise_audit")
+    saved = do(action="act", move="audit_trail")["save"]
+    play.load(json.dumps(saved))
+    assert "finish the encounter" in do(action="face", problem="crunch_week")["error"]
+    battle = play._s.camp.pending["battle"]
+    while not battle.result:
+        out = do(action="act", move=battle.available_moves()[0].id) \
+            if battle.current.can_act else do(action="act", wait=True)
+    assert play._s.camp.week == 1 and out["state"]["battle"] is None
+
+
+def test_odd_lines_read_well():
+    from org_chart.lines import line as battle_line
+    self_hit = {"kind": "misfire", "who": "Kasper", "move": "Forecast",
+                "victim": "Kasper", "morale": 28}
+    assert "backfired on them" in battle_line(self_hit)
+    assert battle_line({"kind": "heal", "who": "Nadia", "morale": 0}) == \
+        "Nadia is already fully rested."
+    assert line({"kind": "time", "week": 13, "left": 0}) == "Week 13 is done."
+
+
+def test_walking_past_a_solved_problem_is_not_held_against_you():
+    camp, _ = Campaign.new("mette", seed=2)
+    camp.history.append({"problem": "surprise_audit", "type": "audit", "result": "won"})
+    events = camp.avoid("surprise_audit")
+    assert camp.avoided == [] and "solved it before" in line(events[0])
+
+
+def test_a_head_fight_starts_with_a_full_bar():
+    new()
+    play._s.camp.unlocked.append("sales_floor")
+    problem = do(action="challenge", head="sales_director")["state"]["battle"]["state"]["problem"]
+    assert problem["scepticism"] == problem["max"] < 450

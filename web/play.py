@@ -80,7 +80,8 @@ def _end_of_week(world: World) -> bool:
 def save_data(s: Session) -> dict:
     return {"version": SAVE_VERSION, "campaign": s.camp.to_dict(), "world": s.world.to_dict(),
             "here": s.here, "notebook": dict(s.notebook), "morale": dict(s.morale),
-            "tried": list(s.tried), "said": list(s.said), "room_lines": list(s.room_lines)}
+            "tried": list(s.tried), "said": list(s.said), "room_lines": list(s.room_lines),
+            "mode": dict(s.mode) if s.mode else None}
 
 
 def snapshot(s: Session) -> dict:
@@ -132,7 +133,7 @@ def new(request: str) -> str:
 
 
 def load(data: str) -> str:
-    """Continue a saved quarter. A battle in progress is not saved."""
+    """Continue a saved quarter, back into the same turn of a battle in progress."""
     global _s
     try:
         raw = json.loads(data)
@@ -140,7 +141,11 @@ def load(data: str) -> str:
             raise ValueError("this save is from another version of the game")
         camp, world = Campaign.from_dict(raw["campaign"]), World.from_dict(raw["world"])
         _s = Session(camp, world, raw["here"], dict(raw["notebook"]), dict(raw["morale"]),
-                     list(raw["tried"]), list(raw["said"]), list(raw["room_lines"]))
+                     list(raw["tried"]), list(raw["said"]), list(raw["room_lines"]),
+                     raw.get("mode"))
+        if camp.pending:
+            bridge._battle = camp.pending["battle"]
+            _s.mode = _s.mode or {"mode": camp.pending["mode"], "title": "", "place": ""}
     except (ValueError, KeyError, TypeError) as err:
         return json.dumps({"error": f"The save could not be read: {err}"})
     return _reply(_s)

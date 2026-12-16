@@ -147,6 +147,9 @@ class Campaign(RecruitMixin):
         self._check_open(needs_time=False)
         self._need_room(self.spec.problem_rooms[problem_id])
         problem = self.spec.content.problems[problem_id]
+        if any(h["problem"] == problem_id and h["result"] == "won" for h in self.history):
+            # Already solved once: walking past it again is not held against you.
+            return [{"kind": "avoided", "problem": problem.name, "solved": True}]
         self.avoided.append(problem.type.value)
         return [{"kind": "avoided", "problem": problem.name}]
 
@@ -182,7 +185,7 @@ class Campaign(RecruitMixin):
     def _begin(self, pending: dict, phases: list[str]) -> Battle:
         battle = Battle.start(self.spec.content, self.squad_levels(), phases,
                               seed=self.rng.randrange(2**31),
-                              scale=self.spec.scale.get(pending["mode"], 1.0))
+                              scale=self.spec.scale_for(pending["mode"], pending["id"]))
         self.pending = {**pending, "battle": battle}
         return battle
 
@@ -243,8 +246,12 @@ class Campaign(RecruitMixin):
     # -- save games ----------------------------------------------------------
 
     def to_dict(self) -> dict:
-        """A JSON-safe snapshot. A battle in progress is not saved."""
+        """A JSON-safe snapshot, including a battle in progress."""
         version, internal, gauss = self.rng.getstate()
+        pending = None
+        if self.pending:
+            pending = {"mode": self.pending["mode"], "id": self.pending["id"],
+                       "battle": self.pending["battle"].to_dict()}
         return {
             "seed": self.seed, "rng": [version, list(internal), gauss],
             "roster": {k: dict(v) for k, v in self.roster.items()},
@@ -252,7 +259,7 @@ class Campaign(RecruitMixin):
             "unlocked": list(self.unlocked), "heads_beaten": list(self.heads_beaten),
             "history": [dict(h) for h in self.history], "avoided": list(self.avoided),
             "not_now": dict(self.not_now), "talk": dict(self.talk) if self.talk else None,
-            "result": self.result,
+            "result": self.result, "pending": pending,
         }
 
     @classmethod
@@ -263,4 +270,8 @@ class Campaign(RecruitMixin):
         for key in ("roster", "squad", "week", "location", "unlocked", "heads_beaten",
                     "history", "avoided", "not_now", "talk", "result"):
             setattr(camp, key, data[key])
+        if data.get("pending"):  # older saves have no battle in them
+            saved = data["pending"]
+            battle = Battle.from_dict(camp.spec.content, saved["battle"])
+            camp.pending = {"mode": saved["mode"], "id": saved["id"], "battle": battle}
         return camp

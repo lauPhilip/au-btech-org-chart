@@ -7,9 +7,14 @@ max_squad: 4
 
 # Department heads and the AGM fight several phases in a row with no break,
 # so each phase's scepticism is scaled down to keep the quarter winnable.
+# A head can have its own scale. The CTO and the sales director come late,
+# when the squad is tired of two-phase fights, so they are scaled a little
+# further: a squad that covers their phases should win about four in five.
 scale:
   head: 0.6
   agm: 0.6
+  cto: 0.55
+  sales_director: 0.55
 
 # What each action costs in weeks. Walking between rooms, recruiting and the
 # AGM are free; recruiting is limited by pitches and "not now" instead.
@@ -75,10 +80,10 @@ rooms:
 # Where each colleague can be found when you want to win them over.
 colleague_rooms:
   nadia: reception
-  birgitte: reception
+  birgitte: meeting_room
   freja: open_office
   lin: open_office
-  mette: meeting_room
+  mette: open_office
   amira: sales_floor
   mikkel: sales_floor
   soren: finance_office

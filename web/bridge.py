@@ -62,7 +62,8 @@ def state() -> dict:
         "problem": {"id": p.id, "name": p.name,
                     "type": {"id": p.type.value, "label": p.type.label},
                     "portrait": p.portrait, "scene": p.scene,
-                    "scepticism": b.scepticism, "max": p.scepticism,
+                    # Heads and the AGM scale every phase, so the bar is full at the start.
+                    "scepticism": b.scepticism, "max": b._full_scepticism(),
                     # The type chart's column for this problem. The screen
                     # shows a cell only once the player has seen it.
                     "chart": {d.value: CHART[d][p.type] for d in Discipline}},

@@ -48,6 +48,11 @@ def line(event: dict) -> str:
         weak = " Their discipline is weak against this." if event["weak"] else ""
         return (f"{event['problem']} uses {event['attack']}. "
                 f"{event['who']} loses {event['morale']} morale.{weak}")
+    if kind == "misfire" and event["victim"] == event["who"]:
+        return (f"{event['who']}'s {event['move']} misfired and backfired on them "
+                f"(-{event['morale']} morale). Nobody checked the output.")
+    if kind == "heal" and not event["morale"]:
+        return f"{event['who']} is already fully rested."
     if kind == "swap" and event.get("forced"):
         return f"{event['who']} has to step in."
     template = TEMPLATES.get(kind)
