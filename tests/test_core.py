@@ -213,3 +213,28 @@ def test_every_event_has_a_line():
         b.act(move=b.available_moves()[0].id)
     assert all(line(e) for e in b.log), [e for e in b.log if not line(e)]
     assert lines(b.log)
+
+
+def test_scale_shrinks_every_phase():
+    b = Battle.start(load(), [("amira", 10)], ["rival_pitch", "quarterly_forecast"],
+                     seed=1, scale=0.5)
+    assert b.scepticism == round(load().problems["rival_pitch"].scepticism * 0.5)
+    b.scepticism = 1
+    b.act(move="key_account")
+    assert b.scepticism == round(b.problem.scepticism * 0.5)
+
+
+def test_a_frozen_only_move_stays_usable():
+    b = Battle.start(load(), [("soren", 1)], "quarterly_forecast", seed=3)
+    b.current.used["coffee_break"] = 2
+    b.frozen_move = "business_case"
+    assert [m.id for m in b.available_moves()] == ["business_case"]
+    b.act(move="business_case")
+
+
+def test_turn_passes_when_nobody_can_act():
+    b = Battle.start(load(), [("jonas", 1)], "legacy_erp", seed=2)
+    b.current.out_turns = 2
+    with pytest.raises(ValueError):
+        b.act(move="root_cause")
+    assert any(e["kind"] == "wait" for e in b.act())
