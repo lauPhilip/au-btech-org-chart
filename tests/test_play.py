@@ -147,3 +147,29 @@ def test_the_catalog_lists_every_room_and_starter():
     cat = json.loads(play.catalog())
     assert len(cat["rooms"]) == 10 and len(cat["starters"]) == 4
     assert {r["opens"] for r in cat["rooms"]} >= {"start", "cto"}
+
+
+def test_a_battle_survives_a_reload():
+    new(seed=3)
+    do(action="face", problem="surprise_audit")
+    saved = do(action="act", move="audit_trail")["save"]
+    battle = play._s.camp.pending["battle"]
+    expected = do(action="act", move="audit_trail")["turn"]["events"]
+    out = json.loads(play.load(json.dumps(saved)))
+    assert out["state"]["battle"]["state"]["turn"] == 1
+    assert out["state"]["battle"]["context"]["title"] == "Ingrid, external auditor"
+    assert play._s.camp.pending["battle"] is not battle
+    assert do(action="act", move="audit_trail")["turn"]["events"] == expected
+
+
+def test_a_reload_cannot_dodge_the_week():
+    new(seed=3)
+    do(action="face", problem="surprise_audit")
+    saved = do(action="act", move="audit_trail")["save"]
+    play.load(json.dumps(saved))
+    assert "finish the encounter" in do(action="face", problem="crunch_week")["error"]
+    battle = play._s.camp.pending["battle"]
+    while not battle.result:
+        out = do(action="act", move=battle.available_moves()[0].id) \
+            if battle.current.can_act else do(action="act", wait=True)
+    assert play._s.camp.week == 1 and out["state"]["battle"] is None
