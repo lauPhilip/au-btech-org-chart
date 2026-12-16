@@ -1,0 +1,161 @@
+# Small things that happen around the office and keep the walking-around
+# fresh. office_events.py draws at most one per working day from its own
+# seeded stream, so the same seed always gives the same week of cake.
+#
+#   room       where the event happens and pulls people to
+#   when       slots it can start in; it lasts "lasts" slots (default 1)
+#   days       days it can happen on (default: any)
+#   weight     how likely it is, against the others that day
+#   pull       share of colleagues drawn to the room each slot
+#   draws      a different share for some disciplines
+#   mood       the mood the people it draws are put in (optional)
+#   any_route  if true, people walk through rooms they normally avoid
+#   flags      flags to pass to World.tick while it lasts
+#   about      "colleague" picks someone for {who} (a birthday, say)
+#   start/during/end   written lines; "overheard" are two-line exchanges
+#              where {a} speaks first and {b} replies
+
+day_chance: 0.6
+
+events:
+  cake:
+    name: Cake in the canteen
+    room: canteen
+    when: [midday, afternoon]
+    weight: 3
+    pull: 0.5
+    mood: chatty
+    flags: [cake]
+    start: Someone has brought cake to the canteen. Word travels fast.
+    during: ["There's cake in the canteen. I'm not saying I've had two pieces.", "Is the cake still there? Don't lie to me."]
+    end: The cake is gone. Only crumbs and rumours remain.
+    overheard:
+      - ["Who brought the cake?", "Nobody knows. That's what makes it special."]
+      - ["Is this your second slice?", "It's my first slice of the second cake."]
+
+  fire_drill:
+    name: Fire drill
+    room: reception
+    when: [morning, afternoon]
+    weight: 1
+    pull: 1.0
+    mood: busy
+    any_route: true
+    flags: [fire_drill]
+    start: The fire alarm goes off. It's a drill. Everyone heads for reception.
+    during: ["A fire drill, now? I was in the middle of something.", "We all stand in the cold and pretend to count each other."]
+    end: The drill is over. Everyone shuffles back to their desks.
+    overheard:
+      - ["Did you bring your laptop?", "Of course. Did you bring your coffee?"]
+      - ["Who's the fire warden for our floor?", "You are. Since March."]
+
+  visitor_tour:
+    name: Visitor tour
+    room: sales_floor
+    when: [morning, midday]
+    lasts: 2
+    weight: 2
+    pull: 0.15
+    draws: {sales: 1.0}
+    flags: [visitors]
+    start: A group of visitors is being shown round the sales floor.
+    during: ["There's a tour on the sales floor. Everyone's suddenly tidied their desks.", "Visitors today. Smile, and don't mention the ERP."]
+    end: The visitors have gone. The sales floor exhales.
+    overheard:
+      - ["Should we mention the new range?", "Only if they ask. Then mention it a lot."]
+      - ["Who invited them?", "Sales. Obviously."]
+
+  coffee_machine:
+    name: The coffee machine is broken
+    room: canteen
+    when: [morning, midday]
+    lasts: 2
+    weight: 2
+    pull: 0.3
+    mood: busy
+    flags: [coffee_broken]
+    start: The coffee machine in the canteen has stopped working. A small crowd gathers.
+    during: ["The coffee machine is broken. Productivity is down forty percent. I made that up, but still.", "Someone's trying to fix the coffee machine with a spoon."]
+    end: The coffee machine is working again. Peace returns.
+    overheard:
+      - ["Have you tried turning it off and on again?", "Three times. It's sulking."]
+      - ["Is there instant coffee anywhere?", "There's a jar from 2017 in the cupboard."]
+
+  server_reboot:
+    name: Server reboot
+    room: server_room
+    when: [midday, evening]
+    weight: 1
+    pull: 0.05
+    draws: {engineering: 0.8, data_ai: 0.8}
+    mood: busy
+    flags: [server_reboot]
+    start: The servers are being rebooted. Engineering and Data & AI head for the server room.
+    during: ["The servers are rebooting. Everyone save your work, then save it again.", "IT says the reboot takes ten minutes. IT always says ten minutes."]
+    end: The servers are back up. Mostly.
+    overheard:
+      - ["Did it come back up?", "Everything except the thing we need."]
+      - ["Who restarted the wrong rack?", "Let's say it was the cleaners."]
+
+  friday_bar:
+    name: Friday bar
+    room: canteen
+    when: [evening]
+    days: [Friday]
+    weight: 8
+    pull: 0.8
+    mood: chatty
+    flags: [friday_bar]
+    start: The Friday bar is open in the canteen. Someone has found a speaker.
+    during: ["Friday bar tonight! I'll stay for one. Maybe two.", "Are you coming to the Friday bar? Finance is buying. Allegedly."]
+    end: The Friday bar winds down. The last one out switches off the speaker.
+    overheard:
+      - ["One more?", "One more. Then home. Probably."]
+      - ["Did you see the sales director dancing?", "I've been asked not to talk about it."]
+
+  birthday:
+    name: A birthday
+    room: open_office
+    when: [morning, midday]
+    weight: 2
+    pull: 0.5
+    mood: chatty
+    about: colleague
+    flags: [birthday]
+    start: "It's {who}'s birthday. There's a card going round the open office."
+    during: ["Have you signed {who}'s card? I wrote something nice. Short, but nice.", "Someone's organised a song for {who}. I'm hiding."]
+    end: "The singing is over. {who} survived it."
+    overheard:
+      - ["What did you write in {who}'s card?", "'Happy birthday.' I panicked."]
+      - ["Are we singing in Danish or English?", "Both. Badly."]
+
+  town_hall:
+    name: Town hall
+    room: open_office
+    when: [afternoon]
+    days: [Monday, Wednesday]
+    weight: 1
+    pull: 0.6
+    mood: busy
+    flags: [town_hall]
+    start: The managing director is holding a short town hall in the open office.
+    during: ["Town hall today. I'm sure it'll be short. They always say it'll be short.", "Did you hear the town hall? Lots of 'exciting times'."]
+    end: The town hall is over. Nobody is quite sure what changed.
+    overheard:
+      - ["Did they say 'synergy'?", "Twice. I counted."]
+      - ["Any questions?", "Please, nobody ask a question."]
+
+  delivery:
+    name: Granulate delivery
+    room: factory_floor
+    when: [morning, afternoon]
+    weight: 2
+    pull: 0.05
+    draws: {operations: 1.0, engineering: 0.6}
+    flags: [delivery]
+    start: A truck of granulate has arrived at the factory floor.
+    during: ["The granulate arrived! On time! Someone write down the date.", "There's a truck at the factory. The planners are very happy."]
+    end: The granulate is unloaded and the truck has gone.
+    overheard:
+      - ["Is it the right colour this time?", "It's the right colour. The wrong amount."]
+      - ["Sign here, please.", "Let me read it first. Legal trained me."]
