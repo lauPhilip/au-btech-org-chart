@@ -6,11 +6,16 @@ campaign, the roaming world and the notebook into plain data for the screens.
 
 from __future__ import annotations
 
+from org_chart import approach as approach_rules
 from org_chart import fatigue, readiness
 from org_chart.campaign_lines import PITCH_WORDS, debrief
 from org_chart.relationships import load_pairs
 from org_chart.content import RANK_LEVELS
 from org_chart.types import CHART, Discipline, ProblemType
+from org_chart.world_lines import line as world_line
+
+# World events a colleague can say out loud in a speech bubble on the map.
+BUBBLE_KINDS = {"noticed", "met", "appeared", "seeking"}
 
 # Plain words for the pitch buttons.
 PITCH_BUTTONS = {
@@ -90,17 +95,25 @@ def site_map(s) -> list[dict]:
     rooms = []
     for rid in world.site.rooms:
         spec = camp.spec.rooms.get(rid)
-        people = [colleague(camp, c) | {"recruited": c in camp.roster}
+        people = [colleague(camp, c) | {"recruited": c in camp.roster, "mood": world.moods[c]}
                   for c in world.who_is_in(rid) if c in world.site.routines]
-        roamers = [world.site.roamers[r].name for r in world.who_is_in(rid)
-                   if r in world.site.roamers]
+        visiting = [r for r in world.who_is_in(rid) if r in world.site.roamers]
+        roamers = [world.site.roamers[r].name for r in visiting]
         problems = [p for p in camp.problems_here(rid) if not _won(camp, p)] if spec else []
         heads = [camp.spec.content.heads[h].name for h, r in camp.spec.head_rooms.items()
                  if r == rid and h not in camp.heads_beaten]
         rooms.append({"id": rid, "open": not spec or rid in camp.unlocked,
                       "here": rid == s.here, "people": people, "visitors": roamers,
                       "problems": [camp.spec.content.problems[p].name for p in problems],
-                      "heads": heads, "agm": rid == camp.spec.agm_room})
+                      "heads": heads, "agm": rid == camp.spec.agm_room,
+                      # Ids and pictures for the walkable map.
+                      "problem_ids": problems,
+                      "head_ids": [h for h, r in camp.spec.head_rooms.items()
+                                   if r == rid and h not in camp.heads_beaten],
+                      "roamers": [{"id": r, "name": world.site.roamers[r].name,
+                                   "portrait": world.site.roamers[r].portrait,
+                                   "problem": world.site.roamers[r].problem}
+                                  for r in visiting]})
     return rooms
 
 
@@ -139,6 +152,7 @@ def room(s, rid: str) -> dict:
         people.append(colleague(camp, p["id"]) | {
             "mood": p["mood"], "recruited": p["id"] in camp.roster,
             "chatty": p["recruit_bonus"] > 0, "can_talk": not reason and bool(camp.weeks_left),
+            "known": s.extras.values.get(p["id"]),
             "note": reason})
     usual = [colleague(camp, c) for c, r in camp.spec.colleague_rooms.items()
              if r == rid and c not in camp.roster and c not in [p["id"] for p in people]]
@@ -159,6 +173,27 @@ def room(s, rid: str) -> dict:
     return {"id": rid, "name": seen["name"], "scene": seen["scene"], "people": people,
             "usual": usual, "roamer": roamer, "problems": problems, "heads": heads,
             "agm": rid == camp.spec.agm_room, "lines": s.room_lines}
+
+
+def say(event: dict) -> str:
+    if event["kind"] in ("office_event", "office_event_over"):
+        return event.get("text", "")
+    return approach_rules.line(event) if event["kind"] in approach_rules.KINDS else world_line(event)
+
+
+def bubbles(world_events) -> list[dict]:
+    """Who says what on the map: the speaker's id and the written line."""
+    out = [{"id": e["id"], "kind": e["kind"], "text": say(e)}
+           for e in world_events if e["kind"] in BUBBLE_KINDS and e.get("id")]
+    return [b for b in out if b["text"]][-4:]
+
+
+def approach(s) -> dict:
+    """Who may come over on the map, and who is looking for the player."""
+    seeker = s.approach.seeker
+    return {"ready": s.approach.ready(s.camp, s.world),
+            "seeker": {"id": seeker["id"], "reason": seeker["reason"], "room": seeker["room"]}
+            if seeker else None}
 
 
 def talk(s) -> dict | None:

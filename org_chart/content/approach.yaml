@@ -1,0 +1,48 @@
+# Colleagues and problem characters who notice you on the map and come over,
+# and the few who go looking for you. The map decides who is close enough
+# (web/floorplan.json "notice"); these rules decide who may come over, how
+# often and who goes looking. Department heads never come to you.
+# All of it is seeded: the same seed and the same walk give the same visits.
+
+cooldown_slots: 2     # after one approach, nobody else comes over for this many slots
+per_day: 1            # each character comes over at most once a day
+
+# Seeking: each slot, with this chance, one character with a reason sets off
+# toward the room you are in. They walk `stride` rooms a slot and give up
+# after `give_up` slots. Only one seeker at a time.
+seek_chance: 0.3
+seek_stride: 1
+give_up: 4
+
+# Why someone goes looking for you, with the weight of each reason.
+# low_morale: a recruited colleague whose morale is below `below`
+# check_in:   a People colleague on your team while someone's morale is below `below`
+# curious:    a colleague you have not recruited yet (times `chatty` when chatty)
+# hunting:    a problem character in the building whose problem you have not solved
+# news:       anyone on your team, now and then
+reasons:
+  low_morale: {weight: 3, below: 40}
+  check_in: {weight: 4, below: 70}
+  curious: {weight: 1, chatty: 2}
+  hunting: {weight: 3}
+  news: {weight: 0.5}
+
+# What they say when they reach you. {who} is their name.
+lines:
+  approached:
+    recruit: "{who} comes over. \u201cYou are the new project lead, right? What is this trade-fair thing about?\u201d"
+    recruited: "{who} comes over. \u201cGot a minute? Just checking in.\u201d"
+    challenge: "{who} walks straight up to you. \u201cThere you are. We need to talk.\u201d"
+  seeking:
+    low_morale: "{who} is looking for you. They do not sound like themselves."
+    check_in: "{who} is looking for you. Someone on the team is struggling."
+    curious: "{who} is looking for you. They have heard about the project."
+    hunting: "{who} is looking for you, and will not leave without an answer."
+    news: "{who} is looking for you with some news."
+  gave_up: "{who} stops looking for you and goes back to work."
+
+# What the side panel says when a conversation changes something.
+effects:
+  morale: "{who} feels a bit better after the chat."
+  matchup: "Noted in the notebook: {discipline} against {problem_type}."
+  value: "You have a feeling {who} cares about {value}."

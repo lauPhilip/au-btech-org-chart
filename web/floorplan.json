@@ -1,0 +1,186 @@
+{
+  "about": "The walkable floor plan of the Klods & Co. site, in map units: the pixels of art/scenes/site-map.jpg, which shows the ground floor. The sales floor, the meeting room and the data corner are not in the picture; they are drawn as an annex along the top. 'rect' is the room as drawn, 'floor' the rectangles a person can stand on, and each door [a, b, x, y] sits on the wall between two rooms that site.yaml lists as next to each other. 'spots' place the problem and the department head of a room, 'things' are what you can inspect, 'decor' is furniture in the annex. Problem blurbs and the short lines a recruited colleague says are here too, so the front end holds no game text.",
+  "width": 1600,
+  "height": 700,
+  "wall": 12,
+  "door": 72,
+  "speed": 200,
+  "reach": 76,
+  "notice": 170,
+  "start": "reception",
+  "entrance": null,
+  "rooms": {
+    "sales_floor": {
+      "annex": true,
+      "rect": [62, 30, 238, 202],
+      "floor": [[80, 48, 202, 162]],
+      "look": "warm",
+      "spots": {
+        "problem": [250, 180],
+        "head": [110, 180]
+      },
+      "decor": [["desk", 90, 70, 110, 40], ["plant", 270, 60, 16, 16]]
+    },
+    "meeting_room": {
+      "annex": true,
+      "rect": [300, 30, 260, 202],
+      "floor": [[318, 48, 224, 162]],
+      "look": "warm",
+      "spots": {
+        "problem": [505, 180]
+      },
+      "decor": [["table", 360, 95, 150, 60], ["board", 380, 40, 110, 10]]
+    },
+    "data_corner": {
+      "annex": true,
+      "rect": [560, 30, 762, 202],
+      "floor": [[578, 48, 726, 162]],
+      "look": "cool",
+      "spots": {
+        "problem": [1265, 170]
+      },
+      "decor": [["desk", 700, 80, 160, 44], ["desk", 920, 80, 160, 44], ["screen", 760, 40, 140, 10], ["plant", 1290, 60, 16, 16]]
+    },
+    "reception": {
+      "rect": [75, 243, 172, 414],
+      "floor": [[92, 262, 138, 376]],
+      "spots": {}
+    },
+    "open_office": {
+      "rect": [252, 243, 406, 414],
+      "floor": [[268, 262, 190, 376], [268, 262, 374, 74]],
+      "spots": {
+        "problem": [300, 600]
+      }
+    },
+    "finance_office": {
+      "rect": [478, 354, 180, 303],
+      "floor": [[494, 372, 146, 266]],
+      "spots": {
+        "problem": [610, 610]
+      }
+    },
+    "factory_floor": {
+      "rect": [662, 243, 426, 414],
+      "floor": [[680, 262, 390, 378]],
+      "spots": {
+        "problem": [715, 610],
+        "head": [1030, 300]
+      }
+    },
+    "server_room": {
+      "rect": [1092, 243, 230, 242],
+      "floor": [[1108, 262, 196, 206]],
+      "spots": {
+        "problem": [1130, 445],
+        "head": [1285, 300]
+      }
+    },
+    "canteen": {
+      "rect": [1092, 488, 230, 169],
+      "floor": [[1108, 506, 196, 134]],
+      "spots": {}
+    },
+    "boardroom": {
+      "rect": [1324, 243, 198, 414],
+      "floor": [[1340, 262, 166, 378]],
+      "spots": {}
+    }
+  },
+  "doors": [["reception", "sales_floor", 160, 237], ["reception", "open_office", 249, 452], ["sales_floor", "meeting_room", 300, 130], ["open_office", "meeting_room", 420, 237], ["open_office", "finance_office", 520, 354], ["open_office", "data_corner", 610, 237], ["open_office", "factory_floor", 662, 300], ["data_corner", "server_room", 1200, 237], ["server_room", "factory_floor", 1090, 285], ["factory_floor", "canteen", 1090, 525], ["server_room", "boardroom", 1322, 285], ["canteen", "boardroom", 1322, 525]],
+  "things": [
+    {
+      "id": "visitor_book",
+      "room": "reception",
+      "at": [180, 345],
+      "name": "The visitor book",
+      "text": "Today's visitors sign in here. Brickworks Nord has signed in twice this month."
+    },
+    {
+      "id": "order_board",
+      "room": "sales_floor",
+      "at": [272, 112],
+      "name": "The order board",
+      "text": "Three big orders hang on the trade fair. The sales team has drawn a honey-coloured star next to each."
+    },
+    {
+      "id": "whiteboard",
+      "room": "meeting_room",
+      "at": [505, 66],
+      "name": "The whiteboard",
+      "text": "Last meeting's notes: \"Who owns the trade-fair budget?\" Nobody has written an answer yet."
+    },
+    {
+      "id": "board_table",
+      "room": "boardroom",
+      "at": [1420, 455],
+      "name": "The board table",
+      "agm": true,
+      "text": "Twelve chairs and one long table. In week 13 the board sits here and decides on the product."
+    },
+    {
+      "id": "kanban",
+      "room": "open_office",
+      "at": [445, 292],
+      "name": "The kanban board",
+      "text": "Too many sticky notes in Doing, and one in Done. Someone has written \"help\" on a blank one."
+    },
+    {
+      "id": "cabinet",
+      "room": "finance_office",
+      "at": [505, 455],
+      "name": "The ledger cabinet",
+      "text": "Folders by quarter, neatly labelled. This quarter's folder is suspiciously thin."
+    },
+    {
+      "id": "coffee",
+      "room": "canteen",
+      "at": [1275, 522],
+      "name": "The coffee machine",
+      "text": "Half the company's decisions are made while this machine grinds. It needs descaling."
+    },
+    {
+      "id": "dashboard",
+      "room": "data_corner",
+      "at": [830, 60],
+      "name": "The data dashboard",
+      "text": "Live numbers from the factory. One chart has said \"no data\" since Tuesday."
+    },
+    {
+      "id": "rack",
+      "room": "server_room",
+      "at": [1200, 365],
+      "name": "The server rack",
+      "text": "Warm, loud and blinking. A label on the oldest server says \"ERP: do not touch\"."
+    },
+    {
+      "id": "press",
+      "room": "factory_floor",
+      "at": [880, 445],
+      "name": "The moulding press",
+      "text": "It presses a tray of bricks every few seconds. Without granulate it stands still."
+    }
+  ],
+  "problems": {
+    "surprise_audit": "The external auditor wants documents, samples and answers, all by Friday.",
+    "rival_pitch": "Brickworks Nord is pitching the same product cheaper, to your customers.",
+    "legacy_erp": "The old ERP runs the factory and falls over at the worst moments.",
+    "quarterly_forecast": "Finance wants a forecast before any more money is spent.",
+    "late_granulate": "The plastic granulate is late, and the presses will stop without it.",
+    "crunch_week": "Everyone is behind and tired, and the deadline did not move.",
+    "shadow_chatbot": "Someone set up a chatbot nobody approved, and it is answering customers."
+  },
+  "chat": {
+    "focused": "Heads down today. Shout if the squad needs me.",
+    "chatty": "Good timing. I was hoping someone would come by.",
+    "busy": "Can it wait? I am in the middle of something.",
+    "stressed": "Honestly, this week is a lot. Glad you stopped by."
+  },
+  "locked": "Opens after {head}",
+  "help": "Tap the map or a room to walk there, or use the arrow keys or WASD. People who notice you come over to talk; walk up to anyone else and press E. Each room you walk into moves the day on by one slot; walking never uses up weeks.",
+  "art": {
+    "href": "art/scenes/site-map.jpg",
+    "width": 1600,
+    "height": 900
+  }
+}
