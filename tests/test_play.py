@@ -14,6 +14,7 @@ import bridge  # noqa: E402
 import play  # noqa: E402
 from org_chart.campaign import Campaign  # noqa: E402
 from org_chart.campaign_lines import line  # noqa: E402
+from org_chart.types import CHART, Discipline, ProblemType  # noqa: E402
 
 
 def do(**req):
@@ -37,6 +38,18 @@ def test_bridge_offers_wait_only_when_nobody_can_act():
     assert stuck["error"]
     out = json.loads(bridge.act(json.dumps({"wait": True})))
     assert any(e["kind"] == "wait" for e in out["events"])
+
+
+def test_bridge_gives_the_chart_column_and_what_a_turn_showed():
+    out = json.loads(bridge.start(json.dumps({"squad": [{"id": "mette", "level": 1}],
+                                              "problem": "surprise_audit", "seed": 1})))
+    chart = out["state"]["problem"]["chart"]
+    assert chart["compliance"] == 2.0 and chart["sales"] == 0.5 and len(chart) == 7
+    turn = json.loads(bridge.act(json.dumps({"move": "audit_trail"})))
+    assert turn["learned"].get("compliance|audit") == 2.0
+    for key, value in turn["learned"].items():
+        disc, ptype = key.split("|")
+        assert CHART[Discipline(disc)][ProblemType(ptype)] == value
 
 
 # -- recruiting ------------------------------------------------------------------

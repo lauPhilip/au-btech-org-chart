@@ -159,6 +159,7 @@ function battle(out) {
   const ctx = gs.battle.context;
   deps.runEncounter({
     state: gs.battle.state,
+    known: gs.squad.notebook.cells,
     ctx: { headName: ctx.mode === "problem" ? "" : ctx.title, headPortrait: ctx.portrait || "",
       place: ctx.place || "" },
     act: (a) => {

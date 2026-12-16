@@ -5,7 +5,10 @@
 import { boot } from "./python.js";
 import { show } from "./ui.js";
 import { setupPicker } from "./picker.js";
-import { renderEncounter, renderLog, setHandlers, setBusy, isBusy, pulse } from "./encounter.js";
+import { renderEncounter, renderLog, setHandlers, setBusy, isBusy } from "./encounter.js";
+import { animateTurn } from "./fx.js";
+import { beginHints } from "./hints.js";
+import * as sound from "./sound.js";
 import { setupGame, openTitle } from "./game.js";
 
 let engine = null;
@@ -44,12 +47,14 @@ async function spoken(events, fallbacks) {
   await Promise.all(entries.map(async (entry) => {
     entry.text = await speak(entry.event, entry.text);
   }));
-  return entries.filter((e) => e.text);
+  return entries;
 }
 
-/** Show an encounter. ``d`` has state, ctx, act(action) and done(out, state). */
+/** Show an encounter. ``d`` has state, ctx, act(action) and done(out, state),
+ * and in the campaign ``known``: the notebook cells seen so far. */
 export function runEncounter(d) {
   driver = d;
+  beginHints(d.known);
   state = d.state;
   renderEncounter(state, d.ctx);
   renderLog(0, []);
@@ -60,12 +65,15 @@ async function play(action) {
   if (isBusy() || !state || state.result || !driver) return;
   setBusy(true);
   try {
+    sound.play("click");
+    const prev = state;
     const out = driver.act(action);
     if (out.state) state = out.state;
-    renderEncounter(state, driver.ctx);
-    pulse(out.events || []);
-    renderLog(state.turn, await spoken(out.events || [], out.lines || []), out.error);
-    if (state.result) setTimeout(() => driver.done(out, state), out.events?.length ? 600 : 0);
+    const events = out.events || [];
+    await animateTurn({ prev, final: state, events, ctx: driver.ctx, error: out.error,
+      entries: await spoken(events, out.lines || []),
+      learned: out.learned ?? out.raw?.turn?.learned });
+    if (state.result) driver.done(out, state);
   } finally {
     setBusy(false);
   }
@@ -153,8 +161,23 @@ function setupProjector() {
   });
 }
 
+function setupSound() {
+  const btn = $("sound");
+  const apply = () => {
+    btn.setAttribute("aria-pressed", String(sound.isEnabled()));
+    btn.textContent = sound.isEnabled() ? "Sound on" : "Sound off";
+  };
+  apply();
+  btn.addEventListener("click", () => {
+    sound.setEnabled(!sound.isEnabled());
+    apply();
+    sound.play("click");
+  });
+}
+
 async function main() {
   setupProjector();
+  setupSound();
   show("boot");
   setHandlers({ move: (id) => play({ move: id }), swap: (i) => play({ swap: i }),
     wait: () => play({ wait: true }) });
