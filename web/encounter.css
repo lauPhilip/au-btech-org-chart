@@ -172,3 +172,8 @@ dialog#result::backdrop { background: rgba(28, 39, 64, 0.72); }
   :root { --muted: #2E3750; --line: #8E8268; }
   .log { background: var(--navy); }
 }
+
+/* When nobody in the squad can act, the only action is to pass the turn. */
+.wait { display: grid; gap: 0.5rem; padding: 0.8rem; border-radius: var(--radius);
+  border: 2px dashed var(--honey); }
+.wait-btn { width: 100%; }

@@ -8,7 +8,7 @@ const PROBLEM_SIDE = new Set(["attack", "undercut", "outage", "freeze", "backlog
 const GOOD = new Set(["solved", "won", "phase", "safeguard", "thaw", "cleanse",
   "backlog_cleared", "credibility_restored", "burnout_blocked", "heal", "heal_squad"]);
 
-let handlers = { move: () => {}, swap: () => {} };
+let handlers = { move: () => {}, swap: () => {}, wait: () => {} };
 let busy = false;
 
 export function setHandlers(next) {
@@ -18,7 +18,7 @@ export function setHandlers(next) {
 export function setBusy(value) {
   busy = value;
   document.getElementById("encounter").toggleAttribute("aria-busy", value);
-  for (const b of document.querySelectorAll("#panel .move, #bench .member")) {
+  for (const b of document.querySelectorAll("#panel .move, #panel .wait-btn, #bench .member")) {
     b.classList.toggle("waiting", value);
   }
 }
@@ -96,6 +96,10 @@ function renderPanel(s) {
     flags.length ? h("p.flags", {}, flags.join(" · ")) : null,
     h("h3.moves-title", {}, "Moves"),
     h("div.moves", { role: "group", "aria-label": `${c.name}'s moves` }, s.moves.map(moveButton)),
+    s.can_wait ? h("div.wait", {},
+      h("p", {}, "Nobody in the squad can act this turn."),
+      h("button.primary.wait-btn", { type: "button", "aria-keyshortcuts": "W",
+        onclick: () => !busy && handlers.wait() }, "Wait a turn")) : null,
   );
 }
 

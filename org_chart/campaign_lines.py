@@ -24,6 +24,7 @@ TEMPLATES = {
     "squad": "Your squad: {names}.",
     "meet": "You sit down with {who}, {role}. You have {pitches} pitches.",
     "hint": "{who} {hint}. (Pitches left: {left}.)",
+    "opener": "{who} is in a chatty mood and {hint}.",
     "not_now": "{who} says not now. Try again in a couple of weeks.",
     "recruited": "{who} is in! They join the team at level {level}.",
     "joined_squad": "{who} joins your squad.",
@@ -50,6 +51,8 @@ def line(event: dict) -> str:
         if event["result"] == "won":
             return f"Debrief: {event['problem']} is behind you."
         return f"Debrief: {event['problem']} got the better of you this time."
+    if kind == "time" and event["left"] == 1:
+        return f"Week {event['week']} is done. One week to the trade fair."
     if kind in ("visit", "unlocked"):
         event = {**event, "room": event["room"].lower()}
     template = TEMPLATES.get(kind)

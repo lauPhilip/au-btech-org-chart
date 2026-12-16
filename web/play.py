@@ -1,0 +1,272 @@
+"""The campaign bridge: one quarter at Klods & Co. in the browser.
+
+Like ``bridge.py`` for single encounters, every function takes and returns
+JSON strings. A session holds the ``Campaign``, the roaming ``World`` and the
+player's type-chart notebook. Battles run through ``bridge.py``, so the
+encounter screen reads the same state in both modes.
+
+Time: the campaign counts weeks and the world counts slots (four a day, five
+days a week). Walking into a room moves the world on one slot, so people come
+and go as you walk, but never past Friday evening. Spending weeks (an
+encounter, a department head) moves the world to Monday morning of the
+campaign's new week, so the two clocks always show the same week.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+
+import bridge
+import play_state as view
+from org_chart.campaign import Campaign
+from org_chart.campaign_lines import line as camp_line
+from org_chart.world import World
+from org_chart.world_lines import line as world_line
+
+SAVE_VERSION = 1
+NEWS_KINDS = {"noticed", "appeared", "left", "met"}
+
+
+@dataclass
+class Session:
+    camp: Campaign
+    world: World
+    here: str
+    notebook: dict = field(default_factory=dict)  # "discipline|type" -> effectiveness
+    morale: dict = field(default_factory=dict)  # colleague id -> morale after the last fight
+    tried: list = field(default_factory=list)  # pitches tried in the current talk
+    said: list = field(default_factory=list)  # lines heard in the current talk
+    room_lines: list = field(default_factory=list)
+    mode: dict | None = None  # the encounter in progress: mode, id, title, portrait
+
+
+_s: Session | None = None
+
+
+# -- time ------------------------------------------------------------------------
+
+def flags(s: Session) -> list[str]:
+    """Campaign facts the roaming colleagues react to."""
+    camp, out = s.camp, []
+    if not view._won(camp, "surprise_audit"):
+        out.append("audit_week")
+    if camp.avoided:
+        out.append("backlog")
+    if "finance_office" in camp.unlocked and not view._won(camp, "quarterly_forecast"):
+        out.append("budget_meeting")
+    return out
+
+
+def _tick(s: Session) -> list[dict]:
+    return s.world.tick(s.morale, flags(s))
+
+
+def catch_up(s: Session) -> list[dict]:
+    """Move the world to Monday morning of the campaign's current week."""
+    events = []
+    while s.world.week < s.camp.week + 1:
+        events += _tick(s)
+    return events
+
+
+def _end_of_week(world: World) -> bool:
+    return (world.day == len(world.site.days) - 1
+            and world.slot == len(world.site.slots) - 1)
+
+
+# -- output ----------------------------------------------------------------------
+
+def save_data(s: Session) -> dict:
+    return {"version": SAVE_VERSION, "campaign": s.camp.to_dict(), "world": s.world.to_dict(),
+            "here": s.here, "notebook": dict(s.notebook), "morale": dict(s.morale),
+            "tried": list(s.tried), "said": list(s.said), "room_lines": list(s.room_lines)}
+
+
+def snapshot(s: Session) -> dict:
+    camp = s.camp
+    out = {"header": view.header(s), "here": s.here, "room": view.room(s, s.here),
+           "map": view.site_map(s), "talk": view.talk(s), "squad": view.squad(s),
+           "final": view.final(s),
+           "battle": None}
+    if camp.pending:
+        out["battle"] = {"state": bridge.state(), "context": dict(s.mode or {})}
+    return out
+
+
+def _reply(s: Session, events=(), world_events=(), **extra) -> str:
+    news = [world_line(e) for e in world_events if e["kind"] in NEWS_KINDS]
+    body = {"state": snapshot(s), "events": list(events),
+            "lines": [camp_line(e) for e in events], "news": [n for n in news if n][-4:],
+            "save": save_data(s), **extra}
+    return json.dumps(body)
+
+
+def _error(err: Exception) -> str:
+    body = {"error": str(err)}
+    if _s:
+        body.update(state=snapshot(_s), save=save_data(_s))
+    return json.dumps(body)
+
+
+# -- starting and loading ----------------------------------------------------
+
+def catalog() -> str:
+    camp, _ = Campaign.new("jonas")
+    return json.dumps(view.catalog(camp.spec, World().site))
+
+
+def new(request: str) -> str:
+    """Start a quarter. ``request`` is JSON with ``starter`` and ``seed``."""
+    global _s
+    req = json.loads(request)
+    seed = int(req.get("seed", 0))
+    try:
+        camp, events = Campaign.new(req["starter"], seed)
+    except (ValueError, KeyError) as err:
+        return _error(err)
+    world = World(seed=seed)
+    _s = Session(camp, world, camp.location)
+    _s.room_lines = [world_line(e) for e in world.encounter(_s.here)["events"]]
+    return _reply(_s, events)
+
+
+def load(data: str) -> str:
+    """Continue a saved quarter. A battle in progress is not saved."""
+    global _s
+    try:
+        raw = json.loads(data)
+        if raw.get("version") != SAVE_VERSION:
+            raise ValueError("this save is from another version of the game")
+        camp, world = Campaign.from_dict(raw["campaign"]), World.from_dict(raw["world"])
+        _s = Session(camp, world, raw["here"], dict(raw["notebook"]), dict(raw["morale"]),
+                     list(raw["tried"]), list(raw["said"]), list(raw["room_lines"]))
+    except (ValueError, KeyError, TypeError) as err:
+        return json.dumps({"error": f"The save could not be read: {err}"})
+    return _reply(_s)
+
+
+# -- actions ---------------------------------------------------------------------
+
+def do(request: str) -> str:
+    """Play one action: visit, talk, pitch, squad, face, avoid, challenge,
+    agm or act (a battle turn)."""
+    req = json.loads(request)
+    action = req.get("action")
+    handler = ACTIONS.get(action)
+    if not _s or not handler:
+        return json.dumps({"error": f"unknown action {action!r}"})
+    try:
+        return handler(_s, req)
+    except (ValueError, RuntimeError, KeyError) as err:
+        return _error(err)
+
+
+def _visit(s: Session, req: dict) -> str:
+    rid, camp = req["room"], s.camp
+    if camp.talk or camp.pending or camp.result:
+        raise ValueError("finish what you are doing first")
+    events = camp.visit(rid) if rid in camp.spec.rooms else []
+    if rid not in s.world.site.rooms:
+        raise ValueError(f"unknown room {rid!r}")
+    world_events = [] if _end_of_week(s.world) else _tick(s)
+    s.here = rid
+    s.room_lines = [world_line(e) for e in s.world.encounter(rid)["events"]]
+    return _reply(s, events, world_events)
+
+
+def _talk(s: Session, req: dict) -> str:
+    cid = req["who"]
+    if cid not in s.world.who_is_in(s.here):
+        raise ValueError(f"{s.camp._name(cid)} is not here right now")
+    chatty = s.world.recruit_bonus(cid) > 0
+    events = s.camp.meet(cid, chatty=chatty)
+    s.tried, s.said = [], [camp_line(e) for e in events]
+    return _reply(s, events, catch_up(s))
+
+
+def _pitch(s: Session, req: dict) -> str:
+    cid = s.camp.talk["who"] if s.camp.talk else None
+    events = s.camp.pitch(req["value"])
+    s.tried.append(req["value"])
+    s.said += [camp_line(e) for e in events]
+    outcome = ("yes" if any(e["kind"] == "recruited" for e in events)
+               else "no" if any(e["kind"] == "not_now" for e in events) else "maybe")
+    reply = {"kind": "recruit_reply", "speaker": cid, "value": req["value"], "outcome": outcome}
+    return _reply(s, events, reply=reply)
+
+
+def _squad(s: Session, req: dict) -> str:
+    return _reply(s, s.camp.set_squad(list(req["ids"])))
+
+
+def _avoid(s: Session, req: dict) -> str:
+    return _reply(s, s.camp.avoid(req["problem"]))
+
+
+def _start(s: Session, battle, mode: dict) -> str:
+    bridge._battle = battle
+    s.mode = mode
+    return _reply(s)
+
+
+def _face(s: Session, req: dict) -> str:
+    p = s.camp.spec.content.problems[req["problem"]]
+    return _start(s, s.camp.face(p.id), {"mode": "problem", "title": p.name,
+                                         "place": s.world.site.rooms[s.here].name})
+
+
+def _challenge(s: Session, req: dict) -> str:
+    h = s.camp.spec.content.heads[req["head"]]
+    return _start(s, s.camp.challenge(h.id), {"mode": "head", "title": h.name,
+                                              "portrait": h.portrait, "place": h.place})
+
+
+def _agm(s: Session, req: dict) -> str:
+    return _start(s, s.camp.agm(), {"mode": "agm", "title": "The AGM",
+                                    "place": "The boardroom"})
+
+
+def _act(s: Session, req: dict) -> str:
+    pending = s.camp.pending
+    if not pending:
+        raise ValueError("there is no encounter going on")
+    battle = pending["battle"]
+    bridge._battle = battle
+    ptype = battle.problem.type.value
+    turn = json.loads(bridge.act(json.dumps(req)))
+    if turn.get("error"):
+        raise ValueError(turn["error"])
+    learn(s, battle, turn["events"], ptype)
+    extra = {"turn": turn}
+    if not battle.result:
+        return _reply(s, **extra)
+    s.morale = {c.spec.id: c.morale for c in battle.squad}
+    after = s.camp.finish_encounter(battle)
+    s.mode = None
+    world_events = catch_up(s)
+    if s.here in s.camp.spec.rooms and s.here not in s.camp.unlocked:
+        s.here = s.camp.location
+    s.room_lines = [world_line(e) for e in s.world.encounter(s.here)["events"]]
+    extra["result"] = battle.result
+    return _reply(s, after, world_events, **extra)
+
+
+def learn(s: Session, battle, events: list[dict], ptype: str) -> None:
+    """Fill the notebook from what the player saw: how hard each move landed,
+    and which colleagues a problem hit harder."""
+    content = battle.content
+    by_move = {m.name: m.discipline.value for m in content.moves.values()}
+    by_name = {c.spec.name: c.discipline.value for c in battle.squad}
+    for e in events:
+        if e["kind"] == "move" and e["damage"]:
+            s.notebook[f"{by_move[e['move']]}|{ptype}"] = e["effectiveness"]
+        elif e["kind"] == "attack" and e.get("weak"):
+            s.notebook[f"{by_name[e['who']]}|{ptype}"] = 0.5
+        elif e["kind"] == "phase":
+            ptype = e["type"]
+
+
+ACTIONS = {"visit": _visit, "talk": _talk, "pitch": _pitch, "squad": _squad,
+           "face": _face, "avoid": _avoid, "challenge": _challenge, "agm": _agm,
+           "act": _act}
