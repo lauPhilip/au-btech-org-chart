@@ -8,6 +8,7 @@ import { setupSite, showMap, note as toast, say } from "./site.js";
 import { ambience } from "./walker.js";
 import { renderTeam, renderFinal } from "./team.js";
 import { renderMeter } from "./meter.js";
+import { startIntro, introRunning, introSeen, skip as skipIntro } from "./intro.js";
 
 const SAVE_KEY = "oc-campaign";
 const $ = (id) => document.getElementById(id);
@@ -109,6 +110,18 @@ async function newGame() {
   deps.engine.talk.restore(null);
   place = true;
   go("map");
+  if (!introSeen()) beginIntro(); // offered once, on a new game; the Menu can replay it
+}
+
+/** The guided first encounter (web/intro.js). */
+function beginIntro() {
+  startIntro({ engine: deps.engine, state: () => gs, go, save: writeSave, runEncounter: deps.runEncounter,
+    walkToRoom: (id) => document.querySelector(`#rooms .room-row[data-id="${id}"]`)?.click() });
+}
+
+async function replayIntro() {
+  await continueGame();
+  if (screen === "map" && !gs.battle && !gs.talk && !gs.final) beginIntro();
 }
 
 async function continueGame() {
@@ -188,11 +201,12 @@ export function setupGame(d) {
   game = d.engine.game;
   cat = game.catalog();
   siteReady = setupSite({ state: () => gs, cat, more: d.engine.catalog(), act, go, speak: d.speak, talk: d.engine.talk,
-    active: () => screen === "map" && !$("map").hidden, face, challenge, agm });
+    active: () => screen === "map" && !$("map").hidden, quiet: introRunning, face, challenge, agm });
   $("new-game").addEventListener("click", newGame);
   $("continue").addEventListener("click", continueGame);
+  $("replay-intro").addEventListener("click", replayIntro);
   $("quick-battle").addEventListener("click", () => deps.toPicker());
-  $("to-title").addEventListener("click", openTitle);
+  $("to-title").addEventListener("click", () => { if (introRunning()) skipIntro(); openTitle(); });
   $("to-site").addEventListener("click", () => $("result").close());
   // Closing the debrief in any way (the button or Escape) returns to the site.
   $("result").addEventListener("close", () => {
