@@ -36,10 +36,13 @@ function over(el, cls, text, tone) {
   if (!el) return;
   const r = el.getBoundingClientRect();
   if (!r.width) return;
+  // Numbers rise from the right of the card's bar, below the name and clear of the
+  // stamp, which sits on the middle.
+  const bar = cls === "fx-float" ? el.querySelector(".bar")?.getBoundingClientRect() : null;
+  const at = bar?.width ? { left: bar.left + bar.width * 0.85, top: bar.bottom + 6 }
+    : { left: r.left + r.width * (cls === "fx-float" ? 0.7 : 0.5), top: r.top + r.height * (cls === "fx-float" ? 0.6 : 0.55) };
   const node = h(`div.${cls}.tone-${tone || "plain"}`, {
-    // Numbers rise from the upper part of the card; stamps sit on its middle.
-    style: { left: `${r.left + r.width * (cls === "fx-float" ? 0.7 : 0.5)}px`,
-      top: `${r.top + r.height * (cls === "fx-float" ? 0.3 : 0.55)}px` },
+    style: { left: `${at.left}px`, top: `${at.top}px` },
   }, text);
   layer().append(node);
   setTimeout(() => node.remove(), 1600);
