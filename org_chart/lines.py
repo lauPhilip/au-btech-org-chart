@@ -33,6 +33,8 @@ TEMPLATES = {
     "burnout_tick": "{who} is burning out (-{morale} morale).",
     "faint": "{who} has had enough for today.",
     "wait": "Nobody is free to act this turn.",
+    "tired_start": "{who} is still tired from last week and starts on {morale} morale.",
+    "regen": "{helper} checks in on {who} (+{morale} morale).",
 }
 
 
@@ -53,6 +55,11 @@ def line(event: dict) -> str:
                 f"(-{event['morale']} morale). Nobody checked the output.")
     if kind == "heal" and not event["morale"]:
         return f"{event['who']} is already fully rested."
+    if kind == "regen" and event["helper"] == event["who"]:
+        return f"{event['who']} takes a moment to breathe (+{event['morale']} morale)."
+    if kind == "pair":
+        how = "rub each other up the wrong way" if event["friction"] else "work well together"
+        return f"{event['who']} {how}: {event['effect']}."
     if kind == "swap" and event.get("forced"):
         return f"{event['who']} has to step in."
     template = TEMPLATES.get(kind)
