@@ -1,0 +1,149 @@
+"""Tests for the browser bridges: the pass action, the campaign session in
+web/play.py and the chatty opener. The other test files are close to 300
+lines, so these live here."""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "web"))
+
+import bridge  # noqa: E402
+import play  # noqa: E402
+from org_chart.campaign import Campaign  # noqa: E402
+from org_chart.campaign_lines import line  # noqa: E402
+
+
+def do(**req):
+    return json.loads(play.do(json.dumps(req)))
+
+
+def new(starter="mette", seed=1):
+    return json.loads(play.new(json.dumps({"starter": starter, "seed": seed})))
+
+
+# -- the battle bridge ------------------------------------------------------------
+
+def test_bridge_offers_wait_only_when_nobody_can_act():
+    bridge.start(json.dumps({"squad": [{"id": "jonas", "level": 1}],
+                             "problem": "legacy_erp", "seed": 2}))
+    assert not bridge.state()["can_wait"]
+    bridge._battle.current.out_turns = 2
+    state = bridge.state()
+    assert state["can_wait"] and not any(m["available"] for m in state["moves"])
+    stuck = json.loads(bridge.act(json.dumps({"move": "root_cause"})))
+    assert stuck["error"]
+    out = json.loads(bridge.act(json.dumps({"wait": True})))
+    assert any(e["kind"] == "wait" for e in out["events"])
+
+
+# -- recruiting ------------------------------------------------------------------
+
+def test_a_chatty_colleague_opens_with_a_hint():
+    camp, _ = Campaign.new("mette", seed=1)
+    events = camp.meet("nadia", chatty=True)
+    opener = [e for e in events if e["kind"] == "opener"]
+    values = camp.spec.content.colleagues["nadia"].values
+    assert opener and opener[0]["hint"] == camp.spec.hints[values][-1]
+    assert "chatty" in line(opener[0])
+    quiet, _ = Campaign.new("mette", seed=1)
+    assert not any(e["kind"] == "opener" for e in quiet.meet("nadia"))
+
+
+def test_one_week_left_reads_well():
+    assert line({"kind": "time", "week": 12, "left": 1}).endswith("One week to the trade fair.")
+
+
+# -- the campaign session --------------------------------------------------------
+
+def test_new_game_starts_in_an_open_room():
+    out = new()
+    state = out["state"]
+    assert state["header"]["week"] == 1 and state["header"]["left"] == 13
+    assert state["room"]["id"] == "reception"
+    assert [c["id"] for c in state["header"]["squad"]] == ["mette"]
+    assert out["save"]["version"] == play.SAVE_VERSION
+
+
+def test_walking_moves_the_world_one_slot():
+    new()
+    before = play._s.world.slot
+    out = do(action="visit", room="canteen")
+    assert play._s.world.slot == before + 1
+    assert out["state"]["room"]["id"] == "canteen"
+
+
+def test_locked_rooms_and_unknown_actions_are_errors_not_crashes():
+    new()
+    assert "locked" in do(action="visit", room="boardroom")["error"]
+    assert do(action="dance")["error"]
+
+
+def test_an_encounter_moves_both_clocks_to_the_same_week():
+    new()
+    out = do(action="face", problem="surprise_audit")
+    assert out["state"]["battle"]["state"]["problem"]["id"] == "surprise_audit"
+    battle = play._s.camp.pending["battle"]
+    while not battle.result:
+        moves = [m for m in battle.available_moves()]
+        out = do(action="act", move=moves[0].id) if battle.current.can_act \
+            else do(action="act", wait=True)
+    assert out["result"] in ("won", "lost") and out["state"]["battle"] is None
+    assert play._s.world.week == play._s.camp.week + 1 == 2
+    assert play._s.world.slot == 0 and play._s.world.day == 0
+    assert any(e["kind"] == "debrief" for e in out["events"])
+
+
+def test_the_notebook_only_holds_what_was_seen():
+    new()
+    do(action="face", problem="surprise_audit")
+    do(action="act", move="audit_trail")
+    cells = play._s.notebook
+    assert cells.get("compliance|audit") == 2.0
+    view = do(action="act", move="audit_trail")["state"]["squad"]["notebook"]
+    assert set(view["cells"]) <= set(cells) and view["total"] == 49
+
+
+def test_talking_and_pitching():
+    new()
+    play._s.world.positions["nadia"] = "reception"
+    assert "not here" in do(action="talk", who="freja")["error"]
+    out = do(action="talk", who="nadia")
+    assert out["state"]["talk"]["name"] == "Nadia"
+    out = do(action="pitch", value="pay")
+    assert out["reply"] == {"kind": "recruit_reply", "speaker": "nadia",
+                            "value": "pay", "outcome": "maybe"}
+    out = do(action="pitch", value="purpose")
+    assert out["reply"]["outcome"] == "yes" and out["state"]["talk"] is None
+    assert "nadia" in out["state"]["squad"]["squad"]
+
+
+def test_save_and_continue_give_the_same_game():
+    new(seed=4)
+    do(action="visit", room="open_office")
+    saved = do(action="visit", room="canteen")
+    first = do(action="visit", room="reception")["state"]
+    out = json.loads(play.load(json.dumps(saved["save"])))
+    assert not out.get("error")
+    again = do(action="visit", room="reception")["state"]
+    assert again == first
+
+
+def test_a_bad_save_is_refused():
+    assert json.loads(play.load(json.dumps({"version": 0})))["error"]
+
+
+@pytest.mark.parametrize("seed", [1, 2])
+def test_flags_follow_the_campaign(seed):
+    new(seed=seed)
+    assert "audit_week" in play.flags(play._s)
+    do(action="avoid", problem="surprise_audit")
+    assert "backlog" in play.flags(play._s)
+
+
+def test_the_catalog_lists_every_room_and_starter():
+    cat = json.loads(play.catalog())
+    assert len(cat["rooms"]) == 10 and len(cat["starters"]) == 4
+    assert {r["opens"] for r in cat["rooms"]} >= {"start", "cto"}

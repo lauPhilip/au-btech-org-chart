@@ -29,7 +29,9 @@ jobs:
           pip install -e ".[dev]"
           pytest -q
       - name: Check the browser bridge
-        run: python -c "import sys; sys.path.insert(0, 'web'); import bridge, json; assert len(json.loads(bridge.catalog())['colleagues']) == 12"
+        run: |
+          python -c "import sys; sys.path.insert(0, 'web'); import bridge, json; assert len(json.loads(bridge.catalog())['colleagues']) == 12"
+          python -c "import sys; sys.path.insert(0, 'web'); import play, json; assert len(json.loads(play.catalog())['rooms']) == 10; assert 'state' in json.loads(play.new('{\"starter\": \"mette\"}'))"
       - name: Assemble the site
         run: bash web/build.sh _site
       - uses: actions/configure-pages@v5
