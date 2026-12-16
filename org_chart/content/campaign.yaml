@@ -1,0 +1,100 @@
+# The campaign: one quarter at Klods & Co. to get a product to the spring
+# trade fair. Walk the site, win colleagues over, face problems, beat the
+# department heads and survive the AGM.
+
+quarter_weeks: 13
+max_squad: 4
+
+# What each action costs in weeks. Walking between rooms, pitching and the
+# AGM are free.
+costs:
+  meet: 1         # a conversation to win someone over (up to three pitches)
+  encounter: 1    # facing a problem, won or lost
+  head: 2         # a department head fight
+
+# The player picks one starter. Starters begin at this level.
+starters: [jonas, amira, mette, nadia]
+starter_level: 4
+
+# Recruits join at a level that grows with the number of heads beaten,
+# so late hires can keep up with the team.
+join_level_by_heads: [4, 6, 8, 9]
+
+# Experience. "levels" is the total xp needed to reach each level.
+# Promotions happen at level 5 (Specialist) and level 10 (Lead).
+xp:
+  problem_won: 30
+  problem_lost: 10
+  head_won: 60
+  head_lost: 15
+levels: {2: 10, 3: 20, 4: 35, 5: 50, 6: 70, 7: 90, 8: 115, 9: 140, 10: 170, 11: 205, 12: 245}
+
+# Weeks before someone who said "not now" will talk to you again.
+not_now_weeks: 2
+pitches_per_talk: 3
+
+# Hints a colleague gives after a wrong pitch, one per miss, about the value
+# they actually care about. Each completes the sentence "<Name> ...".
+hints:
+  purpose:
+    - asks what the product is actually for, and who it helps
+    - mentions the school kids who visited the factory last spring
+    - says they would rather build one thing that matters than ten that ship
+  pay:
+    - asks whether the project comes with a bonus if it reaches the fair
+    - mentions that the mortgage on the new house went up again
+    - wonders aloud what Brickworks Nord pays for the same role
+  flexibility:
+    - asks whether the stand-up really has to be at eight
+    - mentions picking the kids up from daycare at three
+    - says they do their best work from home on Fridays
+  growth:
+    - asks what the next step after this project would be
+    - mentions a course in Aarhus they have wanted to take for a year
+    - wonders who would mentor them if they joined
+
+# The site. Rooms open at the start or when a department head is beaten.
+# The heads come in order of difficulty: plant manager, CTO, sales director.
+rooms:
+  reception: {name: Reception, opens: start}
+  open_office: {name: Open office, opens: start}
+  meeting_room: {name: Meeting room, opens: start}
+  factory_floor: {name: Factory floor, opens: start}
+  server_room: {name: Server room, opens: plant_manager}
+  data_corner: {name: Data corner, opens: plant_manager}
+  sales_floor: {name: Sales floor, opens: cto}
+  finance_office: {name: Finance office, opens: cto}
+  boardroom: {name: Boardroom, opens: sales_director}
+
+# Where each colleague can be found when you want to win them over.
+colleague_rooms:
+  nadia: reception
+  birgitte: reception
+  freja: open_office
+  lin: open_office
+  mette: meeting_room
+  amira: sales_floor
+  mikkel: sales_floor
+  soren: finance_office
+  jonas: factory_floor
+  rasmus: factory_floor
+  kasper: data_corner
+  priya: data_corner
+
+# The problem waiting in each room.
+problem_rooms:
+  surprise_audit: meeting_room
+  rival_pitch: sales_floor
+  crunch_week: open_office
+  quarterly_forecast: finance_office
+  late_granulate: factory_floor
+  legacy_erp: server_room
+  shadow_chatbot: data_corner
+
+# Where each department head sits.
+head_rooms:
+  sales_director: sales_floor
+  plant_manager: factory_floor
+  cto: server_room
+
+agm_room: boardroom
