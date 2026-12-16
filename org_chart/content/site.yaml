@@ -1,0 +1,163 @@
+# The Klods & Co. site: the rooms you can walk, and how every colleague
+# spends the day. Colleagues are agents with a routine and a few drives.
+# Each slot they pick a target by weighted chance (routine, drives or a
+# short wander) and walk at most `stride` rooms toward it along "next".
+# All of this is ordinary seeded code; an AI only voices what they say.
+
+slots: [morning, midday, afternoon, evening]
+days: [Monday, Tuesday, Wednesday, Thursday, Friday]
+stride: 2            # rooms a colleague can walk in one slot
+routine_weight: 3    # pull of the routine, against each drive's weight
+wander_weight: 1     # pull of a random neighbouring room
+low_morale: 40       # below this, a colleague is easily stressed
+mood_stickiness: 3   # a mood is this many times likelier to carry on
+
+# "next" lists the rooms you can walk to directly. The map is checked to be
+# two-way when it loads. "at" is how a sentence says someone is there.
+rooms:
+  reception:
+    name: Reception
+    at: at reception
+    scene: art/scenes/reception.jpg
+    next: [open_office, sales_floor, canteen]
+  sales_floor:
+    name: Sales floor
+    at: on the sales floor
+    scene: art/scenes/trade-fair.jpg
+    next: [reception, meeting_room]
+  open_office:
+    name: Open office
+    at: in the open office
+    scenes: {evening: art/scenes/office-night.jpg}
+    next: [reception, meeting_room, finance_office, data_corner, canteen]
+  meeting_room:
+    name: Meeting room
+    at: in the meeting room
+    scene: art/scenes/audit-meeting-room.jpg
+    next: [open_office, sales_floor, boardroom]
+  boardroom:
+    name: Boardroom
+    at: in the boardroom
+    scene: art/scenes/agm-board.jpg
+    next: [meeting_room, finance_office]
+  finance_office:
+    name: Finance office
+    at: in the finance office
+    scene: art/scenes/finance-office.jpg
+    next: [open_office, boardroom]
+  data_corner:
+    name: Data corner
+    at: in the data corner
+    scene: art/scenes/data-corner.jpg
+    next: [open_office, server_room]
+  server_room:
+    name: Server room
+    at: in the server room
+    scene: art/scenes/server-room.jpg
+    next: [data_corner, factory_floor]
+  factory_floor:
+    name: Factory floor
+    at: on the factory floor
+    scene: art/scenes/factory-floor.jpg
+    next: [server_room, canteen]
+  canteen:
+    name: Canteen
+    at: in the canteen
+    next: [reception, open_office, factory_floor]
+
+# How a colleague feels when you find them. Each slot a mood is drawn from
+# `base`, multiplied by the room, the time of day, `driven` when a drive
+# moved them, and `low_morale` when their morale is below the line above.
+# recruit_bonus is read by the campaign: a chatty colleague is easier to win.
+moods:
+  focused: {base: 3, recruit_bonus: 0.0}
+  chatty: {base: 2, recruit_bonus: 0.15, rooms: {canteen: 4, reception: 1.5}, slots: {evening: 2}}
+  busy: {base: 2, recruit_bonus: -0.1, driven: 3, slots: {morning: 1.5}}
+  stressed: {base: 0.5, recruit_bonus: -0.2, low_morale: 12}
+
+# Drives, by kind:
+#   linger     rooms they keep returning to
+#   avoid      rooms they never walk into or through if there is another way
+#   on_flag    rooms they head for when the campaign raises a flag
+#              (backlog, visitors, budget_meeting, audit_week)
+#   seek_lowest_morale  the room of the colleague with the lowest morale,
+#              if it is below `below`
+#   shadow     a room where someone of `discipline` works with nobody of
+#              `unless` there
+# Colleagues act in the order listed, so the ones who react to others
+# (Nadia, Mette) come last and see where everyone has just gone.
+colleagues:
+  jonas:
+    home: factory_floor
+    routine: {morning: factory_floor, midday: canteen, afternoon: factory_floor, evening: open_office}
+  freja:
+    home: open_office
+    routine: {morning: open_office, midday: canteen, afternoon: server_room, evening: open_office}
+    drives:
+      - {kind: avoid, rooms: [meeting_room]}
+  amira:
+    home: sales_floor
+    routine: {morning: sales_floor, midday: canteen, afternoon: meeting_room, evening: canteen}
+    temper: {chatty: 1.5}
+    drives:
+      - {kind: on_flag, flag: visitors, rooms: [reception, sales_floor], weight: 5}
+  mikkel:
+    home: sales_floor
+    routine: {morning: sales_floor, midday: canteen, afternoon: open_office, evening: canteen}
+    temper: {chatty: 2}
+    drives:
+      - {kind: on_flag, flag: visitors, rooms: [reception, sales_floor], weight: 5}
+  soren:
+    home: finance_office
+    routine: {morning: finance_office, midday: canteen, afternoon: meeting_room, evening: open_office}
+    drives:
+      - {kind: on_flag, flag: budget_meeting, rooms: [finance_office], weight: 6}
+  lin:
+    home: finance_office
+    routine: {morning: finance_office, midday: canteen, afternoon: data_corner, evening: finance_office}
+  birgitte:
+    home: meeting_room
+    routine: {morning: meeting_room, midday: canteen, afternoon: boardroom, evening: open_office}
+  rasmus:
+    home: open_office
+    routine: {morning: factory_floor, midday: canteen, afternoon: open_office, evening: open_office}
+    drives:
+      - {kind: on_flag, flag: backlog, rooms: [factory_floor], weight: 6}
+  kasper:
+    home: data_corner
+    routine: {morning: data_corner, midday: server_room, afternoon: data_corner, evening: server_room}
+    temper: {focused: 1.5}
+    drives:
+      - {kind: linger, rooms: [server_room, data_corner], weight: 3}
+  priya:
+    home: data_corner
+    routine: {morning: server_room, midday: canteen, afternoon: data_corner, evening: data_corner}
+  nadia:
+    home: open_office
+    routine: {morning: open_office, midday: canteen, afternoon: reception, evening: open_office}
+    temper: {chatty: 1.5}
+    drives:
+      - {kind: seek_lowest_morale, below: 70, weight: 6}
+  mette:
+    home: open_office
+    routine: {morning: open_office, midday: canteen, afternoon: meeting_room, evening: open_office}
+    drives:
+      - {kind: shadow, discipline: data_ai, unless: compliance, weight: 5}
+
+# Problem characters who walk the site. They come in on a campaign flag, or
+# on a daily chance. Present visitors raise the "visitors" flag themselves.
+# Walking into a room with one of them can start its encounter.
+roamers:
+  ingrid:
+    name: Ingrid
+    problem: surprise_audit
+    portrait: art/portraits/ingrid.jpg
+    flag: audit_week
+    rooms: {morning: meeting_room, midday: meeting_room, afternoon: finance_office}
+  rival_rep:
+    name: The Brickworks Nord rep
+    problem: rival_pitch
+    portrait: art/portraits/rival-rep.jpg
+    chance: 0.3
+    visitor: true
+    rooms: {morning: reception, midday: reception, afternoon: sales_floor}
