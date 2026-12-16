@@ -1,0 +1,101 @@
+// The team screen (roster, squad of four, the type-chart notebook) and the
+// final screen at the end of the quarter.
+
+import { h, img, fill, chip, bar } from "./ui.js";
+
+let picked = null;
+let pickedFrom = "";
+
+function card(c, on, full, toggle) {
+  const span = c.to ? c.to - c.from : 0;
+  const into = c.to ? c.xp - c.from : 0;
+  return h("button.person.rcard", {
+    type: "button", dataset: { id: c.id, disc: c.discipline.id },
+    "aria-pressed": String(on), "aria-disabled": String(full && !on),
+    "aria-label": `${c.name}, ${c.discipline.label}, level ${c.level} ${c.rank}.${on ? " In the squad." : ""}`,
+    onclick: () => toggle(c.id),
+  },
+  h("span.person-photo", {}, img(c.portrait, ""),
+    on ? h("span.person-slot", { "aria-hidden": "true" }, "✓") : null),
+  h("span.person-text", {},
+    h("span.person-head", {}, h("span.person-name", {}, c.name), chip(c.discipline.id, c.discipline.label)),
+    h("span.person-role", {}, `Level ${c.level} · ${c.rank}`),
+    c.to ? bar(`${c.name}'s experience to level ${c.level + 1}`, into, span, "xp") : null,
+    h("span.person-quirk", {}, c.to ? `${into} of ${span} xp to level ${c.level + 1}` : "Top level"),
+    c.next_rank ? h("span.person-quirk", {}, `${c.next_rank} at level ${c.next_rank_level}: a new move`) : null,
+    h("span.rc-moves", {}, c.moves.join(" · "))));
+}
+
+const CELL = { 2: ["Strong", "×2", "strong"], 1: ["Even", "×1", "even"], 0.5: ["Weak", "×½", "weak"] };
+
+function notebook(nb, cat) {
+  return h("section.notebook", { "aria-labelledby": "nb-title" },
+    h("h2", { id: "nb-title" }, "Type chart notebook ", h("span.count", {}, `${nb.found} of ${nb.total} found`)),
+    h("p.fine", {}, "Rows are your disciplines, columns are problem types. A cell fills in once you have seen it in an encounter."),
+    h("div.nb-scroll", { tabindex: "0", role: "region", "aria-label": "Type chart notebook" },
+      h("table.nb", {},
+        h("thead", {}, h("tr", {}, h("th", { scope: "col" }, h("span.sr", {}, "Discipline")),
+          cat.types.map((t) => h("th", { scope: "col" }, t.label)))),
+        h("tbody", {}, cat.disciplines.map((d) => h("tr", {},
+          h("th", { scope: "row" }, chip(d.id, d.label, "small")),
+          cat.types.map((t) => {
+            const v = nb.cells[`${d.id}|${t.id}`];
+            const [word, sign, cls] = v === undefined ? ["Not seen yet", "?", "unknown"] : CELL[v];
+            return h(`td.${cls}`, { "aria-label": `${d.label} against ${t.label}: ${word}` }, sign);
+          })))))));
+}
+
+/** The team: tap colleagues to choose up to four, then use the squad. */
+export function renderTeam(sq, cat, { save }) {
+  const key = sq.squad.join(",");
+  if (pickedFrom !== key || !picked) { picked = [...sq.squad]; pickedFrom = key; }
+  const draw = () => renderTeam(sq, cat, { save });
+  const toggle = (id) => {
+    const at = picked.indexOf(id);
+    if (at >= 0) picked.splice(at, 1);
+    else if (picked.length < sq.max) picked.push(id);
+    draw();
+    document.querySelector(`.rcard[data-id="${id}"]`)?.focus();
+  };
+  const full = picked.length >= sq.max;
+  const covered = new Set(picked.map((id) => sq.roster.find((c) => c.id === id).discipline.id));
+  const changed = picked.join(",") !== key;
+  fill(document.getElementById("team-body"),
+    h("div.team-roster", { role: "group", "aria-label": "Your colleagues" },
+      sq.roster.map((c) => card(c, picked.includes(c.id), full, toggle))),
+    h("aside.team-side", {},
+      h("h2", {}, "Squad ", h("span.count", {}, `${picked.length} of ${sq.max}`)),
+      h("p.fine", {}, "Disciplines covered"),
+      h("div.covered", {}, cat.disciplines.map((d) =>
+        h(`span.cov${covered.has(d.id) ? ".on" : ""}`, { dataset: { disc: d.id } },
+          covered.has(d.id) ? "✓ " : "", d.label))),
+      h("button.primary.start", { type: "button", disabled: !picked.length || !changed,
+        onclick: () => save([...picked]) },
+      !picked.length ? "Pick at least one" : changed ? "Use this squad" : "This is your squad"),
+      sq.roster.length < 2 ? h("p.fine", {}, "Win colleagues over in the rooms to grow the team.") : null),
+    notebook(sq.notebook, cat));
+}
+
+/** The end of the quarter. */
+export function renderFinal(f, { newGame }) {
+  const won = f.result === "won";
+  fill(document.getElementById("final-body"),
+    h("div.final-hero", { dataset: { result: f.result } },
+      img(won ? "art/scenes/trade-fair.jpg" : "art/scenes/office-night.jpg", "", "final-art"),
+      h("div.final-card", {},
+        h("p.eyebrow", {}, "The AGM has spoken"),
+        h("h1", { id: "final-title", tabindex: "-1", "data-focus": "" },
+          won ? "Your product is going to the spring trade fair" : "The product misses the fair this year"),
+        h("p", {}, won ? "The board signs off. The squad you built made the difference."
+          : "The board is not convinced. Try a squad that covers more of the type chart."))),
+    h("dl.stats", {},
+      [["Department heads won over", `${f.heads} of ${f.heads_total}`],
+        ["Weeks used", `${f.weeks} of ${f.weeks_total}`],
+        ["Encounters won", String(f.wins)],
+        ["Colleagues on the team", String(f.team)]].map(([k, v]) =>
+        h("div.stat", {}, h("dt", {}, k), h("dd", {}, v)))),
+    h("h2", {}, "The squad at the AGM"),
+    h("div.final-squad", {}, f.squad.map((c) => h("div.fs", { dataset: { disc: c.discipline.id } },
+      img(c.portrait, ""), h("span.fs-name", {}, c.name), h("span.fine", {}, `Level ${c.level}`)))),
+    h("div.wcard-actions", {}, h("button.primary", { type: "button", onclick: newGame }, "Play a new quarter")));
+}
