@@ -1,50 +1,31 @@
 # Org Chart
 
-Org Chart is a turn-based company game about building cross-functional teams. You are the new project lead at Klods & Co., a fictional brick maker on the Jutland heath. To get a product to the spring trade fair, you walk the site, win colleagues over, and take on the problems a real company throws at a project: a surprise audit, a legacy ERP that goes down mid-sprint, a rival's cheaper pitch, a budget freeze, a late granulate shipment, a crunch week and an unofficial chatbot nobody approved.
+A turn-based company game for the classroom. You are the new project lead at Klods & Co., a brick factory on the Jutland heath. You have one quarter to build a team and get a product to the spring trade fair.
 
-The game is built for teaching. It sits next to [Open Door](https://github.com/lauPhilip/au-btech-open-door) in the same illustrated world and is played by MSc engineering students in teams of three to five, or alone in the browser in about thirty minutes.
+**[Play it in your browser](https://lauphilip.github.io/au-btech-org-chart/)**. It works on laptops, iPads and projectors, with no install and no account.
 
-## What it teaches
+![A battle against the external auditor](docs/demo.gif)
 
-Every colleague belongs to one of seven disciplines, and every problem belongs to one of seven types. The type chart decides how well a move lands. No discipline beats everything, so a squad of four that covers the chart beats four stars from the same department. The chart starts blank and fills in as players discover what works.
+## How it plays
 
-| Your discipline | Strong against | Weak against |
-|---|---|---|
-| Engineering | Tech debt | Rival pitch |
-| Sales | Rival pitch | Audit |
-| Finance | Rival pitch, Budget freeze | Tech debt, Burnout wave |
-| Compliance | Audit, Shadow AI | Rival pitch |
-| Operations | Supply crisis | Burnout wave |
-| People | Burnout wave, Shadow AI | Budget freeze |
-| Data & AI | Tech debt, Supply crisis | Audit, Shadow AI |
+Walk around the site, talk colleagues into joining, and pick a squad of four. Then take on what the company throws at you: a surprise audit, a server outage, a rival's cheaper pitch, a budget freeze, a late shipment, a crunch week and an unapproved chatbot. Beat the three department heads to open the rest of the site, then face the board at the AGM.
 
-Data & AI moves hit hardest in the game, but each has a one-in-three chance to misfire on your own squad. With a Compliance colleague in the squad, or after Priya's Model Audit, the chance drops to zero. Players learn governance by losing to its absence.
+Every colleague belongs to one of seven disciplines, and every problem has a type. No discipline beats everything, so a mixed team wins where four stars from one department lose. Data & AI colleagues hit hardest but can misfire on your own team, unless someone from Compliance is with them.
 
-## Play it
+![The site map](docs/site-map.png)
 
-The engine is pure Python with one dependency. To try an encounter in the terminal:
+## Run it yourself
 
 ```bash
 pip install -e ".[dev]"
-org-chart                                   # the surprise audit
-org-chart --problem crunch_week --seed 7
-org-chart --head cto --squad mette:6 kasper:6 nadia:5 jonas:5
+pytest              # the tests
+org-chart           # one battle in the terminal
 ```
+
+To run the browser version locally, run `web/build.sh` and serve the `_site` folder.
 
 ## How it is built
 
-The battle engine has no I/O. Each turn returns a list of events, and the terminal, the coming browser version and the AI voices all read the same events, so the numbers never depend on how the game is shown. Every encounter takes a seed and can be replayed exactly. All content (colleagues, moves, problems, department heads) lives in YAML under `org_chart/content`, so a teacher can add a ransomware problem for a security course without touching Python.
+The game is plain Python that runs in the browser with Pyodide and is hosted free on GitHub Pages. All characters, moves and problems are YAML files in `org_chart/content`, so teachers can add their own. Characters can speak AI-written lines through an optional free Cloudflare Worker (see `worker/README.md`). Every line also has a written version, so the game works without it.
 
-Live character lines will come from a small Cloudflare Worker on the free Workers AI plan. Every moment that can use AI already has a written line in `org_chart/lines.py`, which the game shows whenever the AI is slow, over its daily allowance or gives a bad answer. The game never costs money to run.
-
-## Run the tests
-
-```bash
-pytest
-```
-
-The tests cover the type chart, the content files and the battle rules, and include a balance check: a squad that covers the problem should win, and one that does not should lose.
-
-## Licence
-
-MIT. Illustrations are made for this project in the style of Open Door.
+Made at Aarhus University, BTECH, alongside [Open Door](https://github.com/lauPhilip/au-btech-open-door). MIT licence.
