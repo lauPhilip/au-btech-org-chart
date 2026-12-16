@@ -7,7 +7,8 @@ encounter screen reads the same state in both modes.
 
 Time: the campaign counts weeks and the world counts slots (four a day, five
 days a week). Walking into a room moves the world on one slot, so people come
-and go as you walk, but never past Friday evening. Spending weeks (an
+and go as you walk, but never past Friday evening. On the walkable map that
+is every room the player's token walks into, including rooms on the way. Spending weeks (an
 encounter, a department head) moves the world to Monday morning of the
 campaign's new week, so the two clocks always show the same week.
 """
@@ -18,14 +19,18 @@ import json
 from dataclasses import dataclass, field
 
 import bridge
+import effects
 import play_state as view
+from org_chart import office_events
+from org_chart import approach
+from org_chart.approach import Approaches
 from org_chart.campaign import Campaign
 from org_chart.campaign_lines import line as camp_line
 from org_chart.world import World
 from org_chart.world_lines import line as world_line
 
 SAVE_VERSION = 1
-NEWS_KINDS = {"noticed", "appeared", "left", "met"}
+NEWS_KINDS = {"noticed", "appeared", "left", "met", "office_event", "office_event_over"}
 
 
 @dataclass
@@ -39,6 +44,8 @@ class Session:
     said: list = field(default_factory=list)  # lines heard in the current talk
     room_lines: list = field(default_factory=list)
     mode: dict | None = None  # the encounter in progress: mode, id, title, portrait
+    approach: Approaches = field(default_factory=Approaches)  # who comes over on the map
+    extras: effects.Extras = field(default_factory=effects.Extras)  # what conversations gave
 
 
 _s: Session | None = None
@@ -59,7 +66,8 @@ def flags(s: Session) -> list[str]:
 
 
 def _tick(s: Session) -> list[dict]:
-    return s.world.tick(s.morale, flags(s))
+    events = s.world.tick(s.morale, flags(s) + office_events.upcoming_flags(s.world))
+    return events + office_events.apply(s.world)  # cake, fire drills and the like
 
 
 def catch_up(s: Session) -> list[dict]:
@@ -81,14 +89,14 @@ def save_data(s: Session) -> dict:
     return {"version": SAVE_VERSION, "campaign": s.camp.to_dict(), "world": s.world.to_dict(),
             "here": s.here, "notebook": dict(s.notebook), "morale": dict(s.morale),
             "tried": list(s.tried), "said": list(s.said), "room_lines": list(s.room_lines),
-            "mode": dict(s.mode) if s.mode else None}
+            "mode": dict(s.mode) if s.mode else None, "approach": s.approach.to_dict(), "extras": s.extras.to_dict()}
 
 
 def snapshot(s: Session) -> dict:
     camp = s.camp
     out = {"header": view.header(s), "here": s.here, "room": view.room(s, s.here),
            "map": view.site_map(s), "talk": view.talk(s), "squad": view.squad(s),
-           "final": view.final(s),
+           "final": view.final(s), "approach": view.approach(s),
            "battle": None}
     if camp.pending:
         out["battle"] = {"state": bridge.state(), "context": dict(s.mode or {})}
@@ -96,9 +104,10 @@ def snapshot(s: Session) -> dict:
 
 
 def _reply(s: Session, events=(), world_events=(), **extra) -> str:
-    news = [world_line(e) for e in world_events if e["kind"] in NEWS_KINDS]
+    news = [view.say(e) for e in world_events if e["kind"] in NEWS_KINDS | approach.KINDS]
     body = {"state": snapshot(s), "events": list(events),
             "lines": [camp_line(e) for e in events], "news": [n for n in news if n][-4:],
+            "bubbles": view.bubbles(world_events),
             "save": save_data(s), **extra}
     return json.dumps(body)
 
@@ -142,7 +151,8 @@ def load(data: str) -> str:
         camp, world = Campaign.from_dict(raw["campaign"]), World.from_dict(raw["world"])
         _s = Session(camp, world, raw["here"], dict(raw["notebook"]), dict(raw["morale"]),
                      list(raw["tried"]), list(raw["said"]), list(raw["room_lines"]),
-                     raw.get("mode"))
+                     raw.get("mode"), Approaches.from_dict(raw.get("approach")),
+                     effects.Extras.from_dict(raw.get("extras")))
         if camp.pending:
             bridge._battle = camp.pending["battle"]
             _s.mode = _s.mode or {"mode": camp.pending["mode"], "title": "", "place": ""}
@@ -176,8 +186,26 @@ def _visit(s: Session, req: dict) -> str:
         raise ValueError(f"unknown room {rid!r}")
     world_events = [] if _end_of_week(s.world) else _tick(s)
     s.here = rid
+    if world_events:
+        world_events += s.approach.after_slot(camp, s.world, rid, s.morale)
     s.room_lines = [world_line(e) for e in s.world.encounter(rid)["events"]]
     return _reply(s, events, world_events)
+
+
+def _approach(s: Session, req: dict) -> str:
+    """Someone noticed the player on the map and comes over."""
+    if s.world.where(req["who"]) != s.here:
+        raise ValueError("they are not in this room")
+    if req.get("met"):  # the player walked up to them instead
+        s.approach.met(s.world, req["who"])
+        return _reply(s)
+    event = s.approach.approach(s.camp, s.world, req["who"])[0]
+    return _reply(s, approach={"event": event, "line": view.say(event)})
+
+
+def _effects(s: Session, req: dict) -> str:
+    """Apply what a conversation on the map handed back (web/effects.py)."""
+    return _reply(s, notes=effects.apply(s, list(req["effects"])))
 
 
 def _talk(s: Session, req: dict) -> str:
@@ -211,6 +239,7 @@ def _avoid(s: Session, req: dict) -> str:
 
 def _start(s: Session, battle, mode: dict) -> str:
     bridge._battle = battle
+    effects.boost(s, battle)
     s.mode = mode
     return _reply(s)
 
@@ -242,7 +271,7 @@ def _act(s: Session, req: dict) -> str:
     turn = json.loads(bridge.act(json.dumps(req)))
     if turn.get("error"):
         raise ValueError(turn["error"])
-    learn(s, battle, turn["events"], ptype)
+    effects.learn(s, battle, turn["events"], ptype)
     extra = {"turn": turn}
     if not battle.result:
         return _reply(s, **extra)
@@ -250,6 +279,7 @@ def _act(s: Session, req: dict) -> str:
     after = s.camp.finish_encounter(battle)
     s.mode = None
     world_events = catch_up(s)
+    s.approach.drop_seeker()
     if s.here in s.camp.spec.rooms and s.here not in s.camp.unlocked:
         s.here = s.camp.location
     s.room_lines = [world_line(e) for e in s.world.encounter(s.here)["events"]]
@@ -257,21 +287,6 @@ def _act(s: Session, req: dict) -> str:
     return _reply(s, after, world_events, **extra)
 
 
-def learn(s: Session, battle, events: list[dict], ptype: str) -> None:
-    """Fill the notebook from what the player saw: how hard each move landed,
-    and which colleagues a problem hit harder."""
-    content = battle.content
-    by_move = {m.name: m.discipline.value for m in content.moves.values()}
-    by_name = {c.spec.name: c.discipline.value for c in battle.squad}
-    for e in events:
-        if e["kind"] == "move" and e["damage"]:
-            s.notebook[f"{by_move[e['move']]}|{ptype}"] = e["effectiveness"]
-        elif e["kind"] == "attack" and e.get("weak"):
-            s.notebook[f"{by_name[e['who']]}|{ptype}"] = 0.5
-        elif e["kind"] == "phase":
-            ptype = e["type"]
-
-
-ACTIONS = {"visit": _visit, "talk": _talk, "pitch": _pitch, "squad": _squad,
-           "face": _face, "avoid": _avoid, "challenge": _challenge, "agm": _agm,
+ACTIONS = {"visit": _visit, "approach": _approach, "effects": _effects, "talk": _talk,
+           "pitch": _pitch, "squad": _squad, "face": _face, "avoid": _avoid, "challenge": _challenge, "agm": _agm,
            "act": _act}
