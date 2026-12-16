@@ -61,6 +61,7 @@ class Battle:
     squad: list[Colleague]
     phases: list[ProblemSpec]
     seed: int = 0
+    scale: float = 1.0
     rng: random.Random = field(init=False)
     phase: int = 0
     scepticism: int = 0
@@ -79,16 +80,18 @@ class Battle:
         if not 1 <= len(self.squad) <= 4:
             raise ValueError("a squad has one to four colleagues")
         self.rng = random.Random(self.seed)
-        self.scepticism = self.problem.scepticism
+        self.scepticism = self._full_scepticism()
         self.safeguard = self.has(Discipline.COMPLIANCE)
 
     @classmethod
     def start(cls, content: Content, squad: list[tuple[str, int]],
-              problems: list[str] | str, seed: int = 0) -> "Battle":
-        """Start an encounter from colleague ids with levels and problem ids."""
+              problems: list[str] | str, seed: int = 0,
+              scale: float = 1.0) -> "Battle":
+        """Start an encounter from colleague ids with levels and problem ids.
+        ``scale`` shrinks or grows every phase's scepticism (heads, the AGM)."""
         ids = [problems] if isinstance(problems, str) else list(problems)
         members = [Colleague(content.colleagues[cid], level) for cid, level in squad]
-        return cls(content, members, [content.problems[p] for p in ids], seed)
+        return cls(content, members, [content.problems[p] for p in ids], seed, scale)
 
     # -- reading the state -------------------------------------------------
 
@@ -103,9 +106,16 @@ class Battle:
     def has(self, discipline: Discipline) -> bool:
         return any(c.discipline == discipline and not c.fainted for c in self.squad)
 
+    def _full_scepticism(self) -> int:
+        return max(1, round(self.problem.scepticism * self.scale))
+
     def available_moves(self) -> list[Move]:
-        moves = [self.content.moves[m] for m in self.current.moves]
-        return [m for m in moves if m.id != self.frozen_move and not self._spent(m)]
+        moves = [m for m in (self.content.moves[i] for i in self.current.moves)
+                 if not self._spent(m)]
+        usable = [m for m in moves if m.id != self.frozen_move]
+        # A colleague whose only move is frozen can still use it, so a
+        # battle never stalls with no legal action.
+        return usable or moves
 
     def _spent(self, move: Move) -> bool:
         return bool(move.uses) and self.current.used.get(move.id, 0) >= move.uses
@@ -127,7 +137,11 @@ class Battle:
             self.active = swap
             events.append({"kind": "swap", "who": self.current.name})
         elif move is not None:
+            if not self.current.can_act:
+                raise ValueError(f"{self.current.name} cannot act this turn")
             events += self._use_move(move)
+        elif not any(c.can_act for c in self.squad):
+            events.append({"kind": "wait"})  # everyone is out: the turn passes
         else:
             raise ValueError("choose a move or a colleague to swap in")
 
@@ -142,7 +156,8 @@ class Battle:
     def _use_move(self, move_id: str) -> list[dict]:
         if move_id not in self.current.moves:
             raise ValueError(f"{self.current.name} does not know {move_id}")
-        if move_id == self.frozen_move:
+        if move_id == self.frozen_move and move_id not in [
+                m.id for m in self.available_moves()]:
             raise ValueError(f"{move_id} is frozen")
         move = self.content.moves[move_id]
         if self._spent(move):
@@ -213,7 +228,7 @@ class Battle:
         events = [{"kind": "solved", "problem": self.problem.name}]
         if self.phase + 1 < len(self.phases):
             self.phase += 1
-            self.scepticism = self.problem.scepticism
+            self.scepticism = self._full_scepticism()
             self.backlog, self.frozen_move, self.credibility = 0, None, 1.0
             events.append({"kind": "phase", "problem": self.problem.name,
                            "type": self.problem.type.value})

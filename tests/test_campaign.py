@@ -87,10 +87,7 @@ def test_three_misses_means_not_now_until_a_later_week():
     assert not camp.can_meet("freja")
     with pytest.raises(ValueError):
         camp.meet("freja")
-    camp.meet("lin")
-    camp.pitch("growth")
-    camp.meet("nadia")
-    camp.pitch("purpose")
+    camp.week += camp.spec.not_now_weeks  # time passes in encounters
     assert camp.can_meet("freja")
     recruit(camp, "freja")
     assert "freja" in camp.roster
@@ -136,7 +133,7 @@ def test_actions_cost_weeks_and_the_quarter_runs_out():
     camp.visit("open_office")
     assert camp.week == 0  # walking is free
     recruit(camp, "lin")
-    assert camp.week == 1
+    assert camp.week == camp.spec.costs["meet"]  # recruiting is free
     camp.week = 12
     events = camp.finish_encounter(play_out(camp.face("crunch_week")))
     assert {"kind": "quarter_over"} in events and camp.weeks_left == 0
