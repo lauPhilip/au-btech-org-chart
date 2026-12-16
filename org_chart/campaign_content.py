@@ -6,7 +6,7 @@ battle content. Every reference is checked against the battle content.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from importlib import resources
 
@@ -43,6 +43,7 @@ class CampaignSpec:
     problem_rooms: dict[str, str]
     head_rooms: dict[str, str]
     agm_room: str
+    scale: dict[str, float] = field(default_factory=dict)
 
     def level_for(self, xp: int) -> int:
         """The level a colleague with ``xp`` total experience has reached."""
@@ -89,6 +90,7 @@ def load_campaign() -> CampaignSpec:
         problem_rooms=dict(raw["problem_rooms"]),
         head_rooms=dict(raw["head_rooms"]),
         agm_room=raw["agm_room"],
+        scale={k: float(v) for k, v in (raw.get("scale") or {}).items()},
     )
     validate_campaign(spec)
     return spec

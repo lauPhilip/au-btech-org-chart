@@ -181,7 +181,8 @@ class Campaign(RecruitMixin):
 
     def _begin(self, pending: dict, phases: list[str]) -> Battle:
         battle = Battle.start(self.spec.content, self.squad_levels(), phases,
-                              seed=self.rng.randrange(2**31))
+                              seed=self.rng.randrange(2**31),
+                              scale=self.spec.scale.get(pending["mode"], 1.0))
         self.pending = {**pending, "battle": battle}
         return battle
 
