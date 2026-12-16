@@ -13,6 +13,7 @@ from importlib import resources
 import yaml
 
 from .content import Content, load
+from .types import ProblemType
 
 VALUES = ("purpose", "pay", "flexibility", "growth")
 
@@ -44,6 +45,8 @@ class CampaignSpec:
     head_rooms: dict[str, str]
     agm_room: str
     scale: dict[str, float] = field(default_factory=dict)
+    fatigue: dict = field(default_factory=dict)  # tuning for fatigue.py
+    readiness: dict = field(default_factory=dict)  # tuning for readiness.py
 
     def level_for(self, xp: int) -> int:
         """The level a colleague with ``xp`` total experience has reached."""
@@ -96,6 +99,8 @@ def load_campaign() -> CampaignSpec:
         head_rooms=dict(raw["head_rooms"]),
         agm_room=raw["agm_room"],
         scale={k: float(v) for k, v in (raw.get("scale") or {}).items()},
+        fatigue=dict(raw["fatigue"]),
+        readiness=dict(raw["readiness"]),
     )
     validate_campaign(spec)
     return spec
@@ -128,6 +133,10 @@ def validate_campaign(spec: CampaignSpec) -> None:
             raise ValueError(f"{col.id}: value {col.values!r} needs a hint per pitch")
     if bad := set(spec.scale) - {"problem", "head", "agm"} - set(c.heads):
         raise ValueError(f"scale: unknown keys {sorted(bad)}")
+    if bad := set(spec.fatigue.get("rest_moves", {})) - set(c.moves):
+        raise ValueError(f"fatigue: unknown rest moves {sorted(bad)}")
+    if set(spec.readiness["solved"]) != {t.value for t in ProblemType}:
+        raise ValueError("readiness: every problem type needs a 'solved' amount")
     needs = list(spec.levels.values())
     if needs != sorted(needs) or spec.starter_level not in spec.levels:
         raise ValueError("levels must rise and include the starter level")
