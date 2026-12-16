@@ -31,7 +31,7 @@ governance:
   members: [mette]
   partner: {discipline: data_ai}
   effects: {safeguard: true, power: 0.1, discipline: data_ai}
-  effect: Mette signs off every model, so AI moves cannot misfire and hit 10% harder
+  effect: every model is signed off before it ships, so AI moves cannot misfire and hit 10% harder
 
 shop_floor:
   name: Shop-floor know-how
