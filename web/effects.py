@@ -20,14 +20,16 @@ from org_chart.types import CHART, Discipline, ProblemType
 class Extras:
     boosts: dict = field(default_factory=dict)  # colleague id -> morale for the next encounter
     values: dict = field(default_factory=dict)  # colleague id -> the value the player heard
+    intro: str = ""  # the guided first encounter: "", "done" or "skipped" (web/intro.py)
 
     def to_dict(self) -> dict:
-        return {"boosts": dict(self.boosts), "values": dict(self.values)}
+        return {"boosts": dict(self.boosts), "values": dict(self.values), "intro": self.intro}
 
     @classmethod
     def from_dict(cls, data: dict | None) -> "Extras":
         data = data or {}
-        return cls(dict(data.get("boosts", {})), dict(data.get("values", {})))
+        return cls(dict(data.get("boosts", {})), dict(data.get("values", {})),
+                   str(data.get("intro", "")))
 
 
 def apply(s, effects: list[dict]) -> list[str]:
