@@ -102,6 +102,11 @@ function toPicker() {
 function onKey(e) {
   if (!state || state.result || $("encounter").hidden) return;
   if (e.target.closest("input, textarea, select")) return;
+  if (e.code === "KeyW" && state.can_wait && !e.altKey && !e.ctrlKey && !e.metaKey) {
+    e.preventDefault();
+    play({ wait: true });
+    return;
+  }
   const m = /^Digit([1-4])$/.exec(e.code);
   if (!m || e.altKey || e.ctrlKey || e.metaKey) return;
   const i = Number(m[1]) - 1;
@@ -130,7 +135,8 @@ function setupProjector() {
 async function main() {
   setupProjector();
   show("boot");
-  setHandlers({ move: (id) => play({ move: id }), swap: (i) => play({ swap: i }) });
+  setHandlers({ move: (id) => play({ move: id }), swap: (i) => play({ swap: i }),
+    wait: () => play({ wait: true }) });
   document.addEventListener("keydown", onKey);
   $("to-picker").addEventListener("click", toPicker);
   $("new-squad").addEventListener("click", toPicker);

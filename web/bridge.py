@@ -49,10 +49,10 @@ def state() -> dict:
     p = b.problem
     moves = {m.id for m in b.available_moves()}
     cur = b.current
-    # An outage with nobody free to step in would leave the player stuck, and
-    # the engine still accepts a move then, so the active colleague may act.
-    stuck = not any(b.can_swap_to(i) for i in range(len(b.squad)))
-    ready = cur.can_act or (stuck and not cur.fainted)
+    # When nobody can act (an outage with the rest out of morale), the only
+    # legal action is to pass: the screen shows a "Wait a turn" button.
+    ready = cur.can_act
+    can_wait = not b.result and not any(c.can_act for c in b.squad)
     return {
         "turn": b.turn,
         "result": b.result,
@@ -63,6 +63,7 @@ def state() -> dict:
                     "portrait": p.portrait, "scene": p.scene,
                     "scepticism": b.scepticism, "max": p.scepticism},
         "active": b.active,
+        "can_wait": can_wait,
         "status": {"credibility": b.credibility, "backlog": b.backlog,
                    "safeguard": b.safeguard, "shield": b.shield,
                    "frozen": b.content.moves[b.frozen_move].name if b.frozen_move else None},
@@ -102,10 +103,14 @@ def start(request: str) -> str:
 
 
 def act(request: str) -> str:
-    """Play one turn. ``request`` is JSON with either ``move`` or ``swap``."""
+    """Play one turn. ``request`` is JSON with ``move``, ``swap`` or ``wait``.
+    ``wait`` passes the turn, which the engine allows only when nobody can act."""
     req = json.loads(request)
     try:
-        events = _battle.act(move=req.get("move"), swap=req.get("swap"))
+        if req.get("wait"):
+            events = _battle.act()
+        else:
+            events = _battle.act(move=req.get("move"), swap=req.get("swap"))
     except (ValueError, RuntimeError) as err:
         return json.dumps({"state": state(), "events": [], "lines": [], "error": str(err)})
     # One line per event, in order and possibly empty, so the browser can swap
