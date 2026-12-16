@@ -6,6 +6,7 @@ import { h, img, fill, show } from "./ui.js";
 import { renderMap, renderGamebar, renderNews } from "./map.js";
 import { renderRoom, renderTalk } from "./room.js";
 import { renderTeam, renderFinal } from "./team.js";
+import { renderMeter } from "./meter.js";
 
 const SAVE_KEY = "oc-campaign";
 const $ = (id) => document.getElementById(id);
@@ -55,7 +56,7 @@ export function go(next) {
   $("gamebar").hidden = next === "title" || next === "final";
   $("to-title").hidden = next === "title";
   $("to-picker").hidden = true;
-  if (!$("gamebar").hidden) renderGamebar(gs.header, next, { go });
+  if (!$("gamebar").hidden) { renderGamebar(gs.header, next, { go }); renderMeter(gs.header); }
   if (next === "map") renderMap(gs, cat, { visit, agm });
   if (next === "room") renderRoom(gs, { talk: startTalk, face, avoid, challenge, agm, go });
   if (next === "talk") renderTalk(talk, { pitch, go });

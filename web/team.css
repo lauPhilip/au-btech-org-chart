@@ -98,3 +98,42 @@
 .projector .badge, .projector .cov { border-width: 2px; }
 .projector .mood, .projector .person-note, .projector .screen-sub, .projector .gb-sub { color: var(--ink); }
 #result .result-art img { max-height: 32vh; }
+
+/* Tiredness on the roster cards */
+.tired { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.35rem; font-size: 0.8rem;
+  color: var(--muted); }
+.tired strong { color: var(--finance); }
+.tired[data-tired="true"] strong { color: var(--operations); }
+.tired-dots { display: inline-flex; gap: 0.15rem; }
+.tired-note { flex-basis: 100%; }
+.tired-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; border: 1.5px solid var(--muted); }
+.tired-dot.on { background: var(--operations); border-color: var(--operations); }
+
+/* Pairs on the squad panel */
+.pairs { display: grid; gap: 0.4rem; }
+.pairs h3 { font-size: 1rem; }
+.pair-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.pair { display: grid; gap: 0.15rem; padding: 0.45rem 0.6rem; border-radius: var(--radius);
+  border: 1px solid var(--line); border-left: 4px solid var(--finance); background: #fff; font-size: 0.85rem; }
+.pair.friction { border-left-color: var(--operations); }
+.pair:not(.on) { opacity: 0.75; background: transparent; }
+.pair-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem; }
+.pair-who { color: var(--muted); font-weight: 600; }
+.pair-more summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; min-height: 2rem; }
+
+/* The product readiness meter in the campaign bar */
+.gb-ready { display: grid; grid-template-columns: auto minmax(6rem, 9rem) auto; align-items: center;
+  gap: 0.1rem 0.5rem; }
+.gb-rtrack { position: relative; height: 0.6rem; border-radius: 999px; background: rgba(28, 39, 64, 0.14); overflow: hidden; }
+.gb-rfill { display: block; height: 100%; background: var(--finance); transition: width 0.6s ease; }
+.gb-rmark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--paper-2); }
+.gb-rvalue { font-weight: 700; font-variant-numeric: tabular-nums; }
+.gb-rdelta { font-size: 0.8rem; color: var(--finance); }
+.gb-ready[data-moved="down"] .gb-rdelta { color: var(--operations); }
+.gb-rlabel { grid-column: 2 / -1; }
+@media (prefers-reduced-motion: reduce) { .gb-rfill { transition: none; } }
+
+/* The closing debrief on the final screen */
+.final-ready { font-weight: 650; }
+.final-debrief { display: grid; gap: 0.4rem; padding: 1rem 1.2rem; border-radius: var(--radius);
+  background: #FBF8F1; border: 1px solid var(--line); border-left: 6px solid var(--blue); }

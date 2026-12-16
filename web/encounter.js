@@ -164,7 +164,7 @@ export function renderLog(turn, entries, error) {
     log.append(h("p.log-line.hint", {}, "Choose a move, or swap in a colleague whose discipline suits this problem."));
     return;
   }
-  log.append(h("p.log-turn", {}, `Turn ${turn}`));
+  log.append(h("p.log-turn", {}, turn ? `Turn ${turn}` : "Before the first turn"));
   for (const e of entries) {
     const side = PROBLEM_SIDE.has(e.kind) ? "them" : GOOD.has(e.kind) ? "good" : "us";
     log.append(h(`p.log-line.${side}`, {}, e.text));

@@ -23,7 +23,55 @@ function card(c, on, full, toggle) {
     c.to ? bar(`${c.name}'s experience to level ${c.level + 1}`, into, span, "xp") : null,
     h("span.person-quirk", {}, c.to ? `${into} of ${span} xp to level ${c.level + 1}` : "Top level"),
     c.next_rank ? h("span.person-quirk", {}, `${c.next_rank} at level ${c.next_rank_level}: a new move`) : null,
-    h("span.rc-moves", {}, c.moves.join(" · "))));
+    h("span.rc-moves", {}, c.moves.join(" · ")),
+    tiredTag(c.fatigue)));
+}
+
+/** "Rested", "Tired" and so on, with dots for how tired and what it costs. */
+function tiredTag(f) {
+  if (!f) return null;
+  return h("span.tired", { dataset: { tired: String(f.tired), points: String(f.points) } },
+    h("span.tired-dots", { "aria-hidden": "true" },
+      Array.from({ length: f.max }, (_, i) => h(`span.tired-dot${i < f.points ? ".on" : ""}`))),
+    h("strong", {}, f.label), h("span.tired-note", {}, f.note));
+}
+
+/** The pairs that apply to a squad of ids, as the engine works them out. */
+export function activePairs(sq, ids) {
+  const disc = Object.fromEntries(sq.roster.map((c) => [c.id, c.discipline.id]));
+  return (sq.pairs || []).filter((p) => {
+    if (!p.members.every((m) => ids.includes(m))) return false;
+    if (!p.partner) return true;
+    const others = ids.filter((id) => !p.members.includes(id));
+    return p.partner === "any" ? others.length > 0
+      : others.some((id) => disc[id] === p.partner.discipline);
+  });
+}
+
+function pairWho(p, sq, cat) {
+  const name = (id) => sq.roster.find((c) => c.id === id)?.name || id;
+  const who = p.members.map(name);
+  if (p.partner === "any") who.push("anyone");
+  else if (p.partner) {
+    const d = cat.disciplines.find((x) => x.id === p.partner.discipline);
+    who.push(`a ${d ? d.label : p.partner.discipline} colleague`);
+  }
+  return who.length === 1 ? who[0] : `${who.slice(0, -1).join(", ")} + ${who[who.length - 1]}`;
+}
+
+function pairsPanel(sq, picked, cat) {
+  const on = activePairs(sq, picked);
+  const ids = new Set(on.map((p) => p.id));
+  const off = (sq.pairs || []).filter((p) => !ids.has(p.id));
+  const item = (p, live) => h(`li.pair.${p.kind}${live ? ".on" : ""}`, {},
+    h("span.pair-head", {}, h("strong", {}, p.name), h("span.pair-who", {}, pairWho(p, sq, cat))),
+    h("span.pair-effect", {}, `${p.kind === "friction" ? "Friction" : "Works well"}: ${p.effect}.`));
+  return h("div.pairs", {},
+    h("h3", {}, "Pairs in this squad"),
+    on.length ? h("ul.pair-list", {}, on.map((p) => item(p, true)))
+      : h("p.fine", {}, "No pairs yet. Some colleagues work better together, and some clash."),
+    off.length ? h("details.pair-more", {}, h("summary", {}, `Other pairs on your team (${off.length})`),
+      h("ul.pair-list", {}, off.map((p) => item(p, false)))) : null);
 }
 
 const CELL = { 2: ["Strong", "×2", "strong"], 1: ["Even", "×1", "even"], 0.5: ["Weak", "×½", "weak"] };
@@ -72,13 +120,16 @@ export function renderTeam(sq, cat, { save }) {
       h("button.primary.start", { type: "button", disabled: !picked.length || !changed,
         onclick: () => save([...picked]) },
       !picked.length ? "Pick at least one" : changed ? "Use this squad" : "This is your squad"),
-      sq.roster.length < 2 ? h("p.fine", {}, "Win colleagues over in the rooms to grow the team.") : null),
+      sq.roster.length < 2 ? h("p.fine", {}, "Win colleagues over in the rooms to grow the team.") : null,
+      pairsPanel(sq, picked, cat),
+      sq.fatigue_help ? h("p.fine.tired-help", {}, sq.fatigue_help) : null),
     notebook(sq.notebook, cat));
 }
 
 /** The end of the quarter. */
 export function renderFinal(f, { newGame }) {
   const won = f.result === "won";
+  const r = f.readiness;
   fill(document.getElementById("final-body"),
     h("div.final-hero", { dataset: { result: f.result } },
       img(won ? "art/scenes/trade-fair.jpg" : "art/scenes/office-night.jpg", "", "final-art"),
@@ -87,13 +138,18 @@ export function renderFinal(f, { newGame }) {
         h("h1", { id: "final-title", tabindex: "-1", "data-focus": "" },
           won ? "Your product is going to the spring trade fair" : "The product misses the fair this year"),
         h("p", {}, won ? "The board signs off. The squad you built made the difference."
-          : "The board is not convinced. Try a squad that covers more of the type chart."))),
+          : "The board is not convinced. Try a squad that covers more of the type chart."),
+        r ? h("p.final-ready", {}, won ? `The product made the fair at ${r.value}% ready.`
+          : `The product stalled at ${r.value}% ready.`) : null)),
     h("dl.stats", {},
       [["Department heads won over", `${f.heads} of ${f.heads_total}`],
         ["Weeks used", `${f.weeks} of ${f.weeks_total}`],
         ["Encounters won", String(f.wins)],
-        ["Colleagues on the team", String(f.team)]].map(([k, v]) =>
+        ["Colleagues on the team", String(f.team)],
+        ...(r ? [["Product readiness", `${r.value}%`]] : [])].map(([k, v]) =>
         h("div.stat", {}, h("dt", {}, k), h("dd", {}, v)))),
+    f.debrief?.length ? h("section.final-debrief", {}, h("h2", {}, "How the team held up"),
+      f.debrief.map((t) => h("p", {}, t))) : null,
     h("h2", {}, "The squad at the AGM"),
     h("div.final-squad", {}, f.squad.map((c) => h("div.fs", { dataset: { disc: c.discipline.id } },
       img(c.portrait, ""), h("span.fs-name", {}, c.name), h("span.fine", {}, `Level ${c.level}`)))),

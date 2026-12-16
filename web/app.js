@@ -57,7 +57,7 @@ export function runEncounter(d) {
   beginHints(d.known);
   state = d.state;
   renderEncounter(state, d.ctx);
-  renderLog(0, []);
+  renderLog(0, state.opening || []); // pairs and tired colleagues, before the first turn
   show("encounter");
 }
 

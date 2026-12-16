@@ -68,6 +68,8 @@ def state() -> dict:
                     # shows a cell only once the player has seen it.
                     "chart": {d.value: CHART[d][p.type] for d in Discipline}},
         "active": b.active,
+        # What happened before the first turn: pairs and tired colleagues.
+        "opening": [{"kind": e["kind"], "text": line(e)} for e in b.opening],
         "can_wait": can_wait,
         "status": {"credibility": b.credibility, "backlog": b.backlog,
                    "safeguard": b.safeguard, "shield": b.shield,
