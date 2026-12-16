@@ -1,0 +1,25 @@
+# org-chart-voice runs on the Cloudflare Workers Free plan. Nothing here needs
+# a paid plan or a card on file: Workers AI calls fail once the free daily
+# Neuron allowance is used, and the game falls back to its written lines.
+name = "org-chart-voice"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[vars]
+MODEL = "@cf/ibm-granite/granite-4.0-h-micro"
+ALLOWED_ORIGINS = "https://lauphilip.github.io"
+ALLOW_LOCALHOST = "true"
+SESSION_CAP = "12"
+TIMEOUT_MS = "2000"
+
+# Optional: keep the per-game count in KV as well as in memory. The free KV
+# tier allows 1,000 writes a day, which then becomes the daily ceiling for live
+# lines. Create it with `npx wrangler kv namespace create VOICE_KV` and paste
+# the id below, then remove the comment marks.
+# [[kv_namespaces]]
+# binding = "VOICE_KV"
+# id = "<your-kv-namespace-id>"
