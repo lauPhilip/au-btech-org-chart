@@ -1,121 +1,128 @@
-// A room: who is there right now, the problem waiting, the department head,
-// and the recruiting talk with a colleague.
+// What you can do where you stand. Reaching a person or a thing on the map
+// opens a dialogue panel in the Open Door style: a portrait, a name and role,
+// a few lines of text and choice buttons. This module turns a spot and the
+// campaign state into that panel's content; ``renderDialogue`` draws any
+// content of that shape, so other sources of lines can feed the same panel.
 
 import { h, img, fill, chip } from "./ui.js";
 import { sceneFor } from "./map.js";
 
 const MOODS = { focused: "Focused", chatty: "Chatty", busy: "Busy", stressed: "Stressed" };
 
-function personCard(p, open, onTalk) {
-  let action;
-  if (p.can_talk && open) {
-    action = h("button.primary", { type: "button", onclick: () => onTalk(p.id) }, `Talk to ${p.name}`);
-  } else {
-    action = h("p.person-note", {}, p.note || "The quarter is over");
+/**
+ * The panel. ``d`` is plain data:
+ *   { portrait, art, name, role, chip: {kind, label}, eyebrow, lines: [{text, quote}],
+ *     choices: [{label, cost, primary, disabled, onclick}], note, closable }
+ */
+export function renderDialogue(el, d, onClose) {
+  el.hidden = !d;
+  if (!d) { el.replaceChildren(); return; }
+  fill(el,
+    h("div.dlg-art", { dataset: { disc: d.disc ?? "" } },
+      d.portrait ? img(d.portrait, "", "dlg-portrait") : img(d.art, "", "dlg-scene")),
+    h("div.dlg-main", {},
+      h("div.dlg-head", {},
+        h("div.dlg-who", {},
+          d.eyebrow ? h("p.eyebrow", {}, d.eyebrow) : null,
+          h("h2", { id: "dlg-title", tabindex: "-1" }, d.name),
+          d.role || d.chip ? h("p.dlg-role", {}, d.chip ? chip(d.chip.kind, d.chip.label, "small") : null, d.role ? ` ${d.role}` : "") : null),
+        d.closable === false ? null
+          : h("button.secondary.dlg-close", { type: "button", onclick: onClose }, "Keep walking", h("kbd", {}, "Esc"))),
+      h("div.dlg-lines", { "aria-live": "polite" },
+        (d.lines || []).map((l, i, all) => h(`p.dlg-line${l.quote ? ".quote" : ""}${i === all.length - 1 ? ".last" : ""}`, {}, l.text))),
+      d.note ? h("p.fine.dlg-note", {}, d.note) : null,
+      d.choices?.length ? h("div.dlg-choices", { role: "group", "aria-label": "What do you do?" },
+        d.choices.map((c) => h(`button.${c.primary ? "primary" : "choice"}`, {
+          type: "button", disabled: Boolean(c.disabled), onclick: c.onclick },
+        c.label, c.cost ? h("span.cost", {}, ` · ${c.cost}`) : null))) : null));
+}
+
+function personPanel(p, ctx) {
+  const base = { portrait: p.portrait, name: p.name, role: p.role, disc: p.discipline.id,
+    chip: { kind: p.discipline.id, label: p.discipline.label }, eyebrow: MOODS[p.mood] || "" };
+  if (p.recruited) {
+    return { ...base, lines: [{ text: ctx.chat(p), quote: true }],
+      choices: [{ label: "See your team", onclick: () => ctx.go("team") }] };
   }
-  return h("article.pcard", { dataset: { disc: p.discipline.id } },
-    img(p.portrait, "", "pcard-photo"),
-    h("div.pcard-text", {},
-      h("div.pcard-head", {}, h("h3", {}, p.name), chip(p.discipline.id, p.discipline.label, "small")),
-      h("p.pcard-role", {}, p.role),
-      h("p.mood", { dataset: { mood: p.mood } }, MOODS[p.mood] || p.mood,
-        p.chatty && p.can_talk ? " · will drop a hint up front" : ""),
-      action));
+  if (!p.can_talk) return { ...base, lines: [{ text: p.quirk }], note: p.note || "The quarter is over." };
+  if (p.known) base.eyebrow += ` · cares about ${p.known}`;
+  return { ...base, lines: [{ text: p.quirk }],
+    note: p.chatty ? "In a chatty mood: they will drop a hint up front." : "You get three pitches. Listen for what they care about.",
+    choices: [{ label: `Ask ${p.name} to join the team`, primary: true, onclick: () => ctx.talk(p.id) }] };
 }
 
-function problemCard(p, hd, { face, avoid }) {
-  const time = hd.left > 0;
-  return h("article.wcard.problem", {},
-    img(p.portrait, "", "wcard-photo"),
-    h("div.wcard-text", {},
-      h("p.eyebrow", {}, p.solved ? "A problem you have solved before" : "A problem waits here"),
-      h("h3", {}, p.name),
-      chip(p.type.id, p.type.label, "small"),
-      h("div.wcard-actions", {},
-        h("button.primary", { type: "button", disabled: !time, onclick: () => face(p.id) },
-          "Face it", h("span.cost", {}, " · 1 week")),
-        h("button.secondary", { type: "button", onclick: () => avoid(p.id) }, "Avoid it")),
-      p.solved ? null : h("p.fine", {}, "Avoiding is free, but the board remembers at the AGM.")));
-}
-
-function headCard(hd0, hd, challenge) {
-  return h("article.wcard.head", {},
-    img(hd0.portrait, "", "wcard-photo"),
-    h("div.wcard-text", {},
-      h("p.eyebrow", {}, "Department head"),
-      h("h3", {}, hd0.name),
-      h("p", {}, `${hd0.phases.length} rounds in a row: ${hd0.phases.join(", then ")}.`),
-      h("div.wcard-actions", {},
-        h("button.primary", { type: "button", disabled: hd.left <= 0, onclick: () => challenge(hd0.id) },
-          "Challenge", h("span.cost", {}, " · 2 weeks")))));
-}
-
-function agmCard(hd, agm) {
-  return h("article.wcard.agm", {},
-    img("art/scenes/agm-board.jpg", "", "wcard-photo"),
-    h("div.wcard-text", {},
-      h("p.eyebrow", {}, hd.agm_due ? "The quarter is over" : "The end of the quarter"),
-      h("h3", {}, "The AGM"),
-      h("p", {}, "The board asks about everything you avoided or never met. Win and the product goes to the fair."),
-      h("div.wcard-actions", {},
-        h("button.primary", { type: "button", onclick: () => agm() }, "Call the AGM"))));
-}
-
-/** The room screen. */
-export function renderRoom(gs, handlers) {
-  const r = gs.room;
-  const hd = gs.header;
-  const open = !hd.agm_due;
-  const scene = document.getElementById("room-scene");
-  scene.src = sceneFor(r.id, r.scene);
-  document.getElementById("room-title").textContent = r.name;
-  fill(document.getElementById("room-lines"), r.lines.map((t) => h("p", {}, t)));
-  const waiting = [
-    ...(hd.agm_due || (r.agm && hd.agm_open) ? [agmCard(hd, handlers.agm)] : []),
-    ...r.heads.map((x) => headCard(x, hd, handlers.challenge)),
-    ...r.problems.map((p) => problemCard(p, hd, handlers)),
-  ];
-  const usual = r.usual.length
-    ? h("p.fine", {}, `${r.usual.map((c) => c.name).join(" and ")} usually ${r.usual.length > 1 ? "work" : "works"} here, but ${r.usual.length > 1 ? "are" : "is"} somewhere else right now.`)
-    : null;
-  fill(document.getElementById("room-body"),
-    h("section.room-col", { "aria-labelledby": "who-here" },
-      h("h2", { id: "who-here" }, "Who is here"),
-      r.people.length ? h("div.pcards", {}, r.people.map((p) => personCard(p, open, handlers.talk)))
-        : h("p.empty", {}, "Nobody is here right now. People move around as you walk the site."),
-      r.roamer ? h("p.visitor-note", {}, `${r.roamer.name} is here too.`) : null,
-      usual),
-    h("section.room-col", { "aria-labelledby": "waits-here" },
-      h("h2", { id: "waits-here" }, "What waits here"),
-      waiting.length ? h("div.wcards", {}, waiting) : h("p.empty", {}, "Nothing needs you in this room right now.")));
-}
-
-/** The recruiting talk. ``t`` is the talk view, with ``outcome`` once it ends. */
-export function renderTalk(t, { pitch, go }) {
+/** The recruiting talk, with ``outcome`` once it ends. */
+export function talkPanel(t, ctx) {
   const done = Boolean(t.outcome);
-  const pitches = h("div.pitches", { role: "group", "aria-label": "What do you talk about?" },
-    t.pitches.map((p) => h("button.pitch", {
-      type: "button", disabled: done || t.tried.includes(p.value),
-      onclick: () => pitch(p.value) }, p.label)));
-  const outcome = !done ? null : h(`div.outcome.${t.outcome}`, { role: "status" },
-    h("h2", {}, t.outcome === "yes" ? `${t.name} is in` : `${t.name} says not now`),
-    h("p", {}, t.outcome === "yes"
-      ? "They join the team. Set your squad of four on the Team screen."
-      : "Try again in a couple of weeks. Listen for what they care about."),
-    h("div.wcard-actions", {},
-      h("button.primary", { type: "button", onclick: () => go("room") }, "Back to the room"),
-      h("button.secondary", { type: "button", onclick: () => go("team") }, "See your team")));
-  fill(document.getElementById("talk-body"),
-    h("aside.talk-who", { dataset: { disc: t.discipline.id } },
-      img(t.portrait, "", "talk-photo"),
-      h("div.talk-id", {},
-        h("h1", { id: "talk-title", tabindex: "-1", "data-focus": "" }, t.name),
-        h("p", {}, chip(t.discipline.id, t.discipline.label), " ", t.role),
-        h("p.talk-quirk", {}, t.quirk))),
-    h("div.talk-main", {},
-      h("div.talk-log", { "aria-live": "polite" }, t.said.map((line, i) =>
-        h(`p.talk-line${line.startsWith("“") ? ".quote" : ""}${i === t.said.length - 1 ? ".last" : ""}`, {}, line))),
-      done ? outcome : h("div.talk-ask", {},
-        h("p.talk-left", {}, `Pitches left: ${t.left} of ${t.left + t.misses}`),
-        pitches)));
+  const base = { portrait: t.portrait, name: t.name, role: t.role, disc: t.discipline.id,
+    chip: { kind: t.discipline.id, label: t.discipline.label },
+    lines: t.said.map((text) => ({ text, quote: text.startsWith("“") })) };
+  if (!done) {
+    return { ...base, closable: false, eyebrow: `Pitches left: ${t.left} of ${t.left + t.misses}`,
+      note: t.known ? `You have heard ${t.name} cares about ${t.known}.` : "",
+      choices: t.pitches.map((p) => ({ label: p.value === t.known ? `${p.label} ★` : p.label, disabled: t.tried.includes(p.value),
+        onclick: () => ctx.pitch(p.value) })) };
+  }
+  const yes = t.outcome === "yes";
+  return { ...base, eyebrow: yes ? `${t.name} is in` : `${t.name} says not now`,
+    note: yes ? "They join the team. Set your squad of four on the Team screen."
+      : "Try again in a couple of weeks. Listen for what they care about.",
+    choices: yes ? [{ label: "See your team", primary: true, onclick: () => ctx.go("team") }] : [] };
 }
+
+function problemPanel(p, ctx, who = null) {
+  const time = ctx.gs.header.left > 0;
+  const scene = ctx.more?.problems.find((x) => x.id === p.id)?.scene;
+  return { portrait: who?.portrait || p.portrait, art: scene, name: who?.name || p.name, role: who ? p.name : "",
+    eyebrow: p.solved ? "A problem you have solved before" : "A problem waits here",
+    chip: { kind: p.type.id, label: p.type.label },
+    lines: [{ text: ctx.P.problems[p.id] || "" }],
+    note: p.solved ? "" : "Avoiding is free, but the board remembers at the AGM.",
+    choices: [{ label: "Face it", cost: "1 week", primary: true, disabled: !time, onclick: () => ctx.face(p.id) },
+      { label: "Avoid it", onclick: () => ctx.avoid(p.id) }] };
+}
+
+function headPanel(x, ctx) {
+  return { portrait: x.portrait, name: x.name, eyebrow: "Department head",
+    lines: [{ text: `${x.phases.length} rounds in a row: ${x.phases.join(", then ")}.` },
+      { text: "Win them over and the rooms behind them open." }],
+    choices: [{ label: "Challenge", cost: "2 weeks", primary: true, disabled: ctx.gs.header.left <= 0,
+      onclick: () => ctx.challenge(x.id) }] };
+}
+
+function thingPanel(t, ctx) {
+  const hd = ctx.gs.header;
+  const room = ctx.cat.rooms.find((r) => r.id === t.room);
+  const agm = t.agm && (hd.agm_open || hd.agm_due);
+  return { art: sceneFor(t.room, room?.scene), name: t.name, role: room?.name ?? "",
+    eyebrow: agm ? "The end of the quarter" : "You take a closer look",
+    lines: [{ text: t.text }, ...(agm ? [{ text: "The board asks about everything you avoided or never met. Win and the product goes to the fair." }] : [])],
+    choices: agm ? [{ label: "Call the AGM", primary: true, onclick: () => ctx.agm() }] : [] };
+}
+
+/** The panel for a spot on the map, or null if there is nothing to show. */
+export function dialogueFor(spot, ctx) {
+  const r = ctx.gs.room;
+  if (spot.kind === "person") {
+    const p = r.people.find((x) => x.id === spot.id);
+    return p ? personPanel(p, ctx) : null;
+  }
+  if (spot.kind === "problem") {
+    const p = r.problems.find((x) => x.id === spot.id);
+    return p ? problemPanel(p, ctx) : null;
+  }
+  if (spot.kind === "roamer") {
+    const p = r.problems.find((x) => x.id === spot.problem);
+    if (p) return problemPanel(p, ctx, spot);
+    return { portrait: spot.portrait, name: spot.name, eyebrow: "A visitor", lines: [{ text: `${spot.name} is here, looking around.` }] };
+  }
+  if (spot.kind === "head") {
+    const x = r.heads.find((y) => y.id === spot.id);
+    return x ? headPanel(x, ctx) : null;
+  }
+  const t = ctx.P.things.find((x) => x.id === spot.id);
+  return t ? thingPanel(t, ctx) : null;
+}
+
+/** The written line a recruited colleague says, by mood. */
+export const chatLine = (P, p) => P.chat[p.mood] || P.chat.focused;
