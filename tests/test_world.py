@@ -216,3 +216,31 @@ def test_every_world_event_has_a_line():
     assert {e["kind"] for e in events} == KINDS
     assert all(line(e) for e in events), [e for e in events if not line(e)]
     assert len(lines(events)) == len(events)
+
+
+def test_doors_match_the_site_illustration():
+    drawn = {("reception", "open_office"), ("open_office", "finance_office"),
+             ("open_office", "factory_floor"), ("factory_floor", "server_room"),
+             ("factory_floor", "canteen"), ("server_room", "boardroom"),
+             ("canteen", "boardroom")}
+    shown = {r for pair in drawn for r in pair}
+    doors = {tuple(sorted((a, b))) for a in shown for b in SITE.rooms[a].next if b in shown}
+    assert doors == {tuple(sorted(d)) for d in drawn}
+
+
+def test_open_rooms_connect_without_crossing_locked_ones():
+    from org_chart.campaign_content import load_campaign
+    camp = load_campaign()
+    gates = ["start", "plant_manager", "cto", "sales_director"]
+    for i in range(len(gates)):
+        locked = {r.id for r in camp.rooms.values() if r.opens not in gates[: i + 1]}
+        open_rooms = set(SITE.rooms) - locked
+        assert set(distances(SITE, "reception", avoid=locked)) == open_rooms, gates[i]
+
+
+def test_colleagues_live_where_the_campaign_looks_for_them():
+    from org_chart.campaign_content import load_campaign
+    rooms = load_campaign().colleague_rooms
+    assert {cid: r.home for cid, r in SITE.routines.items()} == rooms
+    for cid, routine in SITE.routines.items():
+        assert rooms[cid] in routine.plan.values(), cid
