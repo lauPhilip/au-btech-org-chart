@@ -1,0 +1,174 @@
+/* Org Chart: the encounter screen, the result overlay, projector mode and
+   reduced motion. Wide screens put the move panel beside the scene; portrait
+   tablets and narrow windows stack it under the scene and the squad. */
+
+#encounter { display: grid; gap: 0.6rem; }
+
+.arena {
+  display: grid; gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr) clamp(19rem, 28vw, 30rem);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "stage panel" "bench panel";
+  height: calc(100dvh - var(--masthead) - 2 * var(--gap) - 2.2rem);
+  min-height: 30rem;
+}
+
+/* The scene fills the stage; the problem card and log sit on top of it. */
+.stage {
+  grid-area: stage; position: relative; overflow: hidden; min-height: 0;
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--gap);
+  padding: var(--gap); border-radius: var(--radius); background: var(--navy);
+}
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.problem-card, .log { position: relative; }
+
+.problem-card {
+  width: min(100%, 27rem); display: grid; gap: 0.5rem;
+  padding: 1rem 1.1rem 1.1rem; border-radius: 0.3rem;
+  background: var(--paper); color: var(--ink);
+  box-shadow: 0 10px 28px rgba(10, 14, 26, 0.35);
+  transform: rotate(-0.6deg);
+}
+.problem-top { display: flex; gap: 0.8rem; align-items: center; }
+.problem-top > div { display: grid; gap: 0.35rem; justify-items: start; }
+.problem-face { width: 3.6rem; height: 3.6rem; border-radius: 50%; object-fit: cover;
+  object-position: 50% 15%; flex: none; border: 2px solid var(--navy); }
+.problem-card h1 { font-size: clamp(1.25rem, 1.9vw, 2rem); }
+.eyebrow { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.meter-row { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; }
+.meter-num { font-variant-numeric: tabular-nums; }
+.problem-card .bar { height: 0.8rem; }
+.notes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem;
+  font-size: 0.78rem; color: var(--muted); }
+
+.log {
+  width: min(100%, 38rem); display: grid; gap: 0.3rem;
+  padding: 0.8rem 1rem; border-radius: var(--radius);
+  background: rgba(28, 39, 64, 0.9); color: var(--paper);
+  backdrop-filter: blur(4px);
+}
+.log-turn { font-size: 0.75rem; font-weight: 600; opacity: 0.7; }
+.log-line { padding-left: 0.8rem; border-left: 3px solid var(--blue); }
+.log-line.them { border-color: var(--operations); }
+.log-line.good { border-color: var(--finance); }
+.log-line.hint { border-color: var(--honey); }
+.log-line.bad { border-color: var(--bad); }
+
+/* The navy panel: the active colleague and their moves. */
+.panel {
+  grid-area: panel; min-height: 0; overflow: auto;
+  display: flex; flex-direction: column; gap: 0.6rem;
+  padding: 1.1rem; border-radius: var(--radius);
+  background: var(--navy); color: var(--paper);
+}
+.panel [data-disc="compliance"] { --disc: #9AA9CF; }
+.active { display: flex; gap: 0.9rem; align-items: center; }
+.active-photo { width: 5rem; height: 5rem; border-radius: 0.4rem; object-fit: cover;
+  object-position: 50% 15%; border: 3px solid var(--disc); flex: none; }
+.active-text { display: grid; gap: 0.25rem; }
+.panel .eyebrow { color: rgba(246, 240, 228, 0.7); }
+.active-name { font-size: 1.6rem; }
+.active-meta { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.panel .bar { background: rgba(246, 240, 228, 0.18); height: 0.75rem; }
+.flags { font-size: 0.85rem; color: var(--honey); font-weight: 600; }
+.moves-title { margin-top: 0.4rem; font-size: 0.95rem; opacity: 0.85; }
+.moves { display: grid; gap: 0.5rem; }
+.move {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.7rem;
+  min-height: 3.4rem; padding: 0.55rem 0.8rem; text-align: left;
+  border-radius: var(--radius); border: 1px solid rgba(246, 240, 228, 0.18);
+  border-left: 6px solid var(--disc);
+  background: #26324F; color: var(--paper);
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+@media (hover: hover) { .move:hover:not(:disabled) { background: #2F3D60; } }
+.move:active:not(:disabled) { transform: scale(0.98); }
+.move:disabled { opacity: 0.45; }
+.move.waiting, .member.waiting { pointer-events: none; }
+.key { width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: 0.3rem;
+  background: rgba(246, 240, 228, 0.12); font-size: 0.8rem; font-weight: 700; }
+.move-text { display: grid; }
+.move-name { font-family: var(--head); font-weight: 700; font-size: 1.1rem; }
+.move-meta { font-size: 0.8rem; opacity: 0.75; }
+.risk { font-size: 0.72rem; font-weight: 700; padding: 0.15em 0.5em; border-radius: 999px;
+  background: var(--honey); color: var(--navy); }
+
+/* The squad along the bottom; tap a card to swap that colleague in. */
+.bench { grid-area: bench; display: grid; gap: var(--gap);
+  grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.member {
+  display: flex; gap: 0.6rem; align-items: center; text-align: left;
+  min-height: 4.2rem; padding: 0.5rem 0.7rem; border-radius: var(--radius);
+  border: 1px solid var(--line); border-top: 4px solid var(--disc); background: #FBF8F1;
+}
+.member[aria-current="true"] { background: var(--navy); color: var(--paper); border-color: var(--navy);
+  border-top-color: var(--honey); }
+.member[aria-current="true"] .bar { background: rgba(246, 240, 228, 0.18); }
+.member:disabled:not([aria-current]) { opacity: 0.55; }
+@media (hover: hover) { .member:hover:not(:disabled) { border-color: var(--navy); } }
+.member-photo { width: 2.8rem; height: 2.8rem; border-radius: 50%; object-fit: cover;
+  object-position: 50% 15%; flex: none; }
+.member-text { display: grid; gap: 0.25rem; flex: 1; min-width: 0; }
+.member-name { font-weight: 700; }
+.burn { color: var(--operations); font-weight: 600; font-size: 0.85rem; }
+.member-state { font-size: 0.75rem; opacity: 0.75; }
+.keys { text-align: right; }
+
+.hit { animation: hit 0.4s ease; }
+@keyframes hit { 20% { transform: translateX(-6px) rotate(-0.6deg); }
+  60% { transform: translateX(5px) rotate(-0.6deg); } }
+.active.hit { animation-name: hit-flat; }
+@keyframes hit-flat { 20% { transform: translateX(-6px); } 60% { transform: translateX(5px); } }
+
+/* Portrait tablets and narrow windows: scene, squad, then the move panel. */
+@media (max-width: 899px), (orientation: portrait) and (max-width: 1100px) {
+  .arena { height: auto; min-height: 0; grid-template-columns: 1fr;
+    grid-template-rows: auto; grid-template-areas: "stage" "bench" "panel"; }
+  .stage { min-height: clamp(20rem, 50vh, 44rem); }
+  .panel { overflow: visible; }
+  .moves { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .bench { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .keys { display: none; }
+}
+@media (any-pointer: coarse) { .keys { display: none; } }
+@media (min-width: 700px) and (max-width: 899px),
+  (orientation: portrait) and (min-width: 700px) and (max-width: 1100px) {
+  .bench { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .member { flex-direction: column; align-items: stretch; text-align: center; }
+  .member-photo { align-self: center; }
+}
+
+/* Result overlay */
+dialog#result {
+  width: min(92vw, 46rem); padding: 0; border: 0; border-radius: var(--radius);
+  background: var(--paper); color: var(--ink); overflow: hidden;
+  box-shadow: 0 24px 60px rgba(10, 14, 26, 0.45);
+}
+dialog#result::backdrop { background: rgba(28, 39, 64, 0.72); }
+.result-art img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; }
+.result-body { display: grid; gap: 0.8rem; padding: 1.3rem 1.5rem 1.5rem; }
+.result-body h2 { font-size: clamp(1.6rem, 2.6vw, 2.6rem); }
+#result[data-result="won"] .result-body { border-top: 6px solid var(--finance); }
+#result[data-result="lost"] .result-body { border-top: 6px solid var(--operations); }
+.result-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+
+/* Projector mode: larger type, heavier weights, stronger contrast. */
+.projector { font-size: clamp(19px, calc(min(0.6vw, 1.05vh) + 12px), 42px); --muted: #39435C; --line: #A99C82; }
+.projector body { line-height: 1.4; }
+.projector .log { background: var(--navy); font-size: 1.1rem; }
+.projector .log-line { border-left-width: 5px; }
+.projector .chip { font-size: 0.85rem; border-width: 2px; }
+.projector .bar { height: 0.9rem; }
+.projector .move { border-color: rgba(246, 240, 228, 0.4); background: #2A375A; }
+.projector .move-meta, .projector .member-state, .projector .panel .eyebrow { opacity: 0.95; }
+.projector .problem-card { transform: none; }
+.projector .person-quirk, .projector .target-sub { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@media (prefers-contrast: more) {
+  :root { --muted: #2E3750; --line: #8E8268; }
+  .log { background: var(--navy); }
+}

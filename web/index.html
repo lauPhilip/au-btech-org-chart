@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1C2740">
+  <meta name="description" content="Org Chart: a turn-based company game about building cross-functional teams at Klods &amp; Co.">
+  <title>Org Chart · Klods &amp; Co.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="encounter.css">
+  <link rel="icon" href="art/scenes/thumbnail.jpg">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the game</a>
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-name">Org Chart</span>
+      <span class="brand-sub">Klods &amp; Co. · Jutland heath</span>
+    </div>
+    <div class="masthead-tools">
+      <button type="button" id="to-picker" class="ghost" hidden>Change squad</button>
+      <button type="button" id="projector" class="ghost" aria-pressed="false"
+              title="Larger type and stronger contrast for big screens">Projector mode</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="boot" data-screen aria-live="polite">
+      <div class="boot-card">
+        <h1 tabindex="-1" data-focus>Getting the office ready</h1>
+        <p id="boot-step">Loading Python in your browser</p>
+        <div class="boot-progress" aria-hidden="true"><span></span></div>
+        <p class="fine">The game engine is written in Python and runs entirely on this device.
+          The first visit downloads about 10 MB; later visits are faster.</p>
+      </div>
+    </section>
+
+    <section id="picker" data-screen hidden aria-labelledby="picker-title">
+      <div class="picker-intro">
+        <h1 id="picker-title" tabindex="-1" data-focus>Build your squad</h1>
+        <p>Pick up to four colleagues and a problem to take on. No discipline beats
+          everything, so a squad that covers the type chart beats four stars from one department.</p>
+      </div>
+      <div class="picker-layout">
+        <div id="roster" class="roster" role="group" aria-label="Colleagues"></div>
+        <aside id="brief" class="brief" aria-label="Your squad and the problem"></aside>
+      </div>
+    </section>
+
+    <section id="encounter" data-screen hidden aria-labelledby="problem-name">
+      <div class="arena">
+        <div class="stage" id="stage">
+          <img class="scene" id="scene" alt="">
+          <div class="problem-card" id="problem-card"></div>
+          <div class="log" id="log" aria-live="polite" aria-atomic="true"></div>
+        </div>
+        <div class="panel" id="panel" aria-label="Active colleague"></div>
+        <div class="bench" id="bench" role="group" aria-label="Your squad. Choose a colleague to swap in."></div>
+      </div>
+      <p class="keys fine">Keys: 1–4 use a move, Shift with 1–4 swaps in a colleague.</p>
+    </section>
+  </main>
+
+  <dialog id="result" aria-labelledby="result-title">
+    <div class="result-art"><img id="result-img" alt=""></div>
+    <div class="result-body">
+      <h2 id="result-title" tabindex="-1"></h2>
+      <p id="result-text"></p>
+      <div class="result-actions">
+        <button type="button" id="again" class="primary">Play again</button>
+        <button type="button" id="new-squad" class="secondary">Change squad</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
