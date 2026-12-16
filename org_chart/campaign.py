@@ -12,6 +12,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
+from . import campaign_save, fatigue, readiness
 from .attacks import agm_types
 from .battle import Battle
 from .campaign_content import CampaignSpec, load_campaign
@@ -35,6 +36,9 @@ class Campaign(RecruitMixin):
     avoided: list[str] = field(default_factory=list)  # problem type values
     not_now: dict[str, int] = field(default_factory=dict)  # id -> week free again
     talk: dict | None = None  # the negotiation in progress
+    fatigue: dict[str, int] = field(default_factory=dict)  # id -> tiredness (fatigue.py)
+    readiness: int = 0  # the product, 0 to 100 (readiness.py)
+    stats: dict = field(default_factory=dict)  # counts for the final debrief
     result: str | None = None
     pending: dict | None = field(default=None, repr=False)
 
@@ -54,6 +58,7 @@ class Campaign(RecruitMixin):
         camp.location = camp.unlocked[0]
         camp.roster[starter] = {"xp": spec.xp_for(spec.starter_level)}
         camp.squad = [starter]
+        camp.readiness = int(spec.readiness["start"])
         who = spec.content.colleagues[starter]
         return camp, [{"kind": "start", "who": who.name, "weeks": spec.quarter_weeks}]
 
@@ -151,7 +156,8 @@ class Campaign(RecruitMixin):
             # Already solved once: walking past it again is not held against you.
             return [{"kind": "avoided", "problem": problem.name, "solved": True}]
         self.avoided.append(problem.type.value)
-        return [{"kind": "avoided", "problem": problem.name}]
+        return ([{"kind": "avoided", "problem": problem.name}]
+                + readiness.avoided(self, problem.name))
 
     def challenge(self, head_id: str) -> Battle:
         """Take on a department head in their room."""
@@ -183,9 +189,13 @@ class Campaign(RecruitMixin):
         return self._begin({"mode": "agm", "id": "agm"}, phases)
 
     def _begin(self, pending: dict, phases: list[str]) -> Battle:
+        scale = self.spec.scale_for(pending["mode"], pending["id"])
+        if pending["mode"] == "agm":  # the board looks at how ready the product is
+            scale *= readiness.agm_scale(self)
         battle = Battle.start(self.spec.content, self.squad_levels(), phases,
-                              seed=self.rng.randrange(2**31),
-                              scale=self.spec.scale_for(pending["mode"], pending["id"]))
+                              seed=self.rng.randrange(2**31), scale=scale,
+                              tired=fatigue.tired_map(self))
+        fatigue.note_start(self, battle)
         self.pending = {**pending, "battle": battle}
         return battle
 
@@ -210,7 +220,10 @@ class Campaign(RecruitMixin):
         name = (self.spec.content.heads[key].name if mode == "head"
                 else self.spec.content.problems[key].name)
         events.append({"kind": "debrief", "problem": name, "result": battle.result})
+        weeks_before = self.week
         events += self._spend(mode if mode == "head" else "encounter")
+        events += fatigue.after_encounter(self, battle, self.week - weeks_before)
+        events += readiness.after_encounter(self, battle, mode, key)
         reward = self.spec.xp[f"{mode}_{'won' if won else 'lost'}"]
         for member in battle.squad:
             if member.used:
@@ -247,31 +260,8 @@ class Campaign(RecruitMixin):
 
     def to_dict(self) -> dict:
         """A JSON-safe snapshot, including a battle in progress."""
-        version, internal, gauss = self.rng.getstate()
-        pending = None
-        if self.pending:
-            pending = {"mode": self.pending["mode"], "id": self.pending["id"],
-                       "battle": self.pending["battle"].to_dict()}
-        return {
-            "seed": self.seed, "rng": [version, list(internal), gauss],
-            "roster": {k: dict(v) for k, v in self.roster.items()},
-            "squad": list(self.squad), "week": self.week, "location": self.location,
-            "unlocked": list(self.unlocked), "heads_beaten": list(self.heads_beaten),
-            "history": [dict(h) for h in self.history], "avoided": list(self.avoided),
-            "not_now": dict(self.not_now), "talk": dict(self.talk) if self.talk else None,
-            "result": self.result, "pending": pending,
-        }
+        return campaign_save.to_dict(self)
 
     @classmethod
     def from_dict(cls, data: dict, spec: CampaignSpec | None = None) -> "Campaign":
-        camp = cls(spec or load_campaign(), data["seed"])
-        version, internal, gauss = data["rng"]
-        camp.rng.setstate((version, tuple(internal), gauss))
-        for key in ("roster", "squad", "week", "location", "unlocked", "heads_beaten",
-                    "history", "avoided", "not_now", "talk", "result"):
-            setattr(camp, key, data[key])
-        if data.get("pending"):  # older saves have no battle in them
-            saved = data["pending"]
-            battle = Battle.from_dict(camp.spec.content, saved["battle"])
-            camp.pending = {"mode": saved["mode"], "id": saved["id"], "battle": battle}
-        return camp
+        return campaign_save.from_dict(cls, data, spec or load_campaign())
