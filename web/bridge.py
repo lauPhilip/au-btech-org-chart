@@ -13,6 +13,7 @@ import json
 from org_chart.battle import Battle
 from org_chart.content import load
 from org_chart.lines import line
+from org_chart.types import CHART, Discipline
 
 _battle: Battle | None = None
 
@@ -61,7 +62,10 @@ def state() -> dict:
         "problem": {"id": p.id, "name": p.name,
                     "type": {"id": p.type.value, "label": p.type.label},
                     "portrait": p.portrait, "scene": p.scene,
-                    "scepticism": b.scepticism, "max": p.scepticism},
+                    "scepticism": b.scepticism, "max": p.scepticism,
+                    # The type chart's column for this problem. The screen
+                    # shows a cell only once the player has seen it.
+                    "chart": {d.value: CHART[d][p.type] for d in Discipline}},
         "active": b.active,
         "can_wait": can_wait,
         "status": {"credibility": b.credibility, "backlog": b.backlog,
@@ -106,6 +110,7 @@ def act(request: str) -> str:
     """Play one turn. ``request`` is JSON with ``move``, ``swap`` or ``wait``.
     ``wait`` passes the turn, which the engine allows only when nobody can act."""
     req = json.loads(request)
+    ptype = _battle.problem.type.value
     try:
         if req.get("wait"):
             events = _battle.act()
@@ -116,4 +121,22 @@ def act(request: str) -> str:
     # One line per event, in order and possibly empty, so the browser can swap
     # in a live voice for any single event and fall back to this text.
     return json.dumps({"state": state(), "events": events,
-                       "lines": [line(e) for e in events]})
+                       "lines": [line(e) for e in events],
+                       "learned": learned(_battle, events, ptype)})
+
+
+def learned(battle: Battle, events: list[dict], ptype: str) -> dict:
+    """The type-chart cells a turn showed the player, as "discipline|type":
+    effectiveness. A move that did damage shows its own cell; a colleague hit
+    harder than usual shows that their discipline is weak against the type."""
+    by_move = {m.name: m.discipline.value for m in battle.content.moves.values()}
+    by_name = {c.spec.name: c.discipline.value for c in battle.squad}
+    cells = {}
+    for e in events:
+        if e["kind"] == "move" and e["damage"]:
+            cells[f"{by_move[e['move']]}|{ptype}"] = e["effectiveness"]
+        elif e["kind"] == "attack" and e.get("weak"):
+            cells[f"{by_name[e['who']]}|{ptype}"] = 0.5
+        elif e["kind"] == "phase":
+            ptype = e["type"]
+    return cells
