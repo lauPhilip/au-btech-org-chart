@@ -213,3 +213,18 @@ def test_the_final_screen_can_play_the_same_quarter_again():
     play._s.camp = camp
     final = json.loads(play._reply(play._s))["state"]["final"]
     assert final["seed"] == 7 and final["starter"] == "nadia"
+
+
+def test_the_tiredness_line_shows_who_went_in_tired():
+    # Nadia's Culture Reset can bring the squad back to 0 by the end of an
+    # encounter, so the line follows how tired the squad was going in.
+    camp, _ = Campaign.new("nadia", seed=1)
+    for _ in range(2):
+        camp.fatigue["nadia"] = 3
+        battle = camp.face("crunch_week")
+        battle.squad[0].used = {"culture_reset": 5}
+        battle.result = "won"
+        camp.finish_encounter(battle)
+    rotation = panel(summary(camp), "rotation")
+    assert camp.fatigue["nadia"] == 0 and rotation["metrics"]["tired_starts"] == 2
+    assert [p["fatigue"] for p in rotation["trail"]] == [3, 3]
