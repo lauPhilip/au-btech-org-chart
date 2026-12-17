@@ -276,7 +276,7 @@
     {
       "id": "product_board",
       "room": "open_office",
-      "at": [330, 282],
+      "at": [338, 300],
       "product": "board",
       "name": "The product whiteboard",
       "text": "The open office's big whiteboard, where the product for the spring fair is planned: the brief, the features and what each one risks."
