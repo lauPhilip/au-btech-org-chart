@@ -21,6 +21,7 @@ events = outcomes.apply(camp, effects, ctx)
 | `{"kind": "story", "who", "step"}` | moves a colleague's personal story to `progress` or completes it with `done` (and its reward) | `story_progress` or `story_done` |
 | `{"kind": "fight", "problem", "scale"}` | queues a real encounter with that problem at `scale` times its usual strength (0.3 to 1.2) | `fight_queued` |
 | `{"kind": "reveal_value", "who"}` | the player now knows what that colleague cares about | `value_revealed` |
+| `{"kind": "trust", "who", "amount", "why"}` | moves how much a colleague (or `"squad"`) trusts the player by at most 25 either way; `why` finishes "... trusts you a little more: <why>" (docs/trust.md) | `trust_up` or `trust_down`, and `trust_band` when the label changes |
 | `{"kind": "lesson", "id"}` | records a lesson for the debrief, once per quarter; the id is one of `lessons` in `training.yaml` or a task id, or the effect carries its own `text` | `lesson` |
 
 Every event the module adds carries its written line as `text`, and `org_chart/lines.py` maps each kind to `"{text}"`, so `campaign_lines.line(event)` always gives a sentence. The lines live in `org_chart/content/training.yaml` under `lines`, with the limits under `outcomes`.

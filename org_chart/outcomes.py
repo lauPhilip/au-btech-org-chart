@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING
 
 import yaml
 
-from . import quarter_log, readiness, stories
+from . import quarter_log, readiness, stories, trust
 from .relationships import names
 from .types import CHART, Discipline, ProblemType
 
@@ -37,10 +37,11 @@ if TYPE_CHECKING:
 # Every effect kind and the fields it must have.
 EFFECTS = {"xp": ("who", "amount"), "morale": ("who", "amount"), "fatigue": ("who", "amount"),
            "readiness": ("amount",), "matchup": ("discipline", "type"), "story": ("who", "step"),
-           "fight": ("problem",), "reveal_value": ("who",), "lesson": ("id",)}
+           "fight": ("problem",), "reveal_value": ("who",), "lesson": ("id",),
+           "trust": ("who", "amount", "why")}
 # Event kinds this module adds; each carries its written line as ``text``.
 KINDS = {"boosted", "dampened", "wearied", "breather", "matchup", "fight_queued", "value_revealed",
-         "lesson"}
+         "lesson"} | trust.KINDS
 STEPS = ("progress", "done")
 
 
@@ -103,6 +104,8 @@ def check(camp: "Campaign", effects: list[dict]) -> None:
                "morale": "morale_cap"}.get(kind)
         if cap and abs(int(fx["amount"])) > int(limits[cap]):
             raise ValueError(f"{kind}: {fx['amount']} is more than {limits[cap]}")
+        if kind == "trust" and abs(int(fx["amount"])) > int(trust.rules()["limit"]):
+            raise ValueError(f"trust: {fx['amount']} is more than {trust.rules()['limit']}")
         if kind == "xp" and int(fx["amount"]) < 0:
             raise ValueError("xp: experience is never taken away")
         if kind == "matchup":
@@ -219,9 +222,14 @@ def _lesson(camp, fx, pools, ctx) -> list[dict]:
     return [_say("lesson", text=text)]
 
 
+def _trust(camp, fx, pools, ctx) -> list[dict]:
+    who = list(camp.squad) if fx["who"] == "squad" else [fx["who"]]
+    return [e for cid in who for e in trust.change(camp, cid, int(fx["amount"]), fx["why"])]
+
+
 HANDLERS = {"xp": _xp, "morale": _morale, "fatigue": _fatigue, "readiness": _readiness,
             "matchup": _matchup, "story": _story, "fight": _fight, "reveal_value": _value,
-            "lesson": _lesson}
+            "lesson": _lesson, "trust": _trust}
 
 
 # -- a queued fight ---------------------------------------------------------------

@@ -56,6 +56,10 @@ TEMPLATES = {
     "mentored": "{text}",
     "practice_over": "{text}",
     "agenda": "{text}",
+    # Trust (trust.py, trust.yaml).
+    "trust_up": "{text}",
+    "trust_down": "{text}",
+    "trust_band": "{text}",
 }
 
 

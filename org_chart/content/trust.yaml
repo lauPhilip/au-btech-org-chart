@@ -1,0 +1,39 @@
+# Trust: how much each colleague trusts the project lead, from -100 to 100.
+# org_chart/trust.py reads this file; docs/trust.md is the contract.
+#
+# start: where each colleague begins when the player first meets them. It
+#   follows their personality (personalities.yaml): the sceptical and the
+#   cautious start lower, the warm and the easy-going a little higher.
+# bands: the label shown on Team cards and in the dialogue panel, from the
+#   lowest. A colleague is in the last band whose "from" they have reached.
+# limit: the most one change may move trust either way.
+# lines: the written line for each trust event. {who} is a name, {amount}
+#   the signed change, {why} finishes "because ...", {label} the new band.
+
+limit: 25
+
+start:
+  jonas: 10
+  freja: -5
+  amira: 15
+  mikkel: 10
+  soren: -10
+  lin: 0
+  mette: -5
+  birgitte: -5
+  rasmus: 0
+  nadia: 10
+  kasper: 5
+  priya: -5
+
+bands:
+  - {id: cold, label: Cold, from: -100, meaning: keeps their distance and may decline to talk}
+  - {id: wary, label: Wary, from: -50, meaning: is not sure about you yet}
+  - {id: neutral, label: Neutral, from: -15, meaning: takes you as they find you}
+  - {id: warm, label: Warm, from: 15, meaning: likes working with you}
+  - {id: loyal, label: Loyal, from: 50, meaning: would go out on a limb for you}
+
+lines:
+  trust_up: "{who} trusts you a little more ({amount}): {why}."
+  trust_down: "{who} trusts you a little less ({amount}): {why}."
+  trust_band: "{who} is now {label} towards you."

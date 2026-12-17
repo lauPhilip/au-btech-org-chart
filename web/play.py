@@ -22,7 +22,7 @@ import effects
 import play_state as view
 import training
 from world_play import advance, catch_up, clock, flags  # noqa: F401 (flags is read by tests)
-from org_chart import approach, breaks, outcomes, shocks, stories
+from org_chart import approach, breaks, outcomes, shocks, stories, trust
 from org_chart.approach import Approaches
 from org_chart.campaign import Campaign
 from org_chart.campaign_lines import line as camp_line
@@ -66,10 +66,12 @@ def snapshot(s: Session) -> dict:
            "map": view.site_map(s), "talk": view.talk(s), "squad": view.squad(s),
            "final": view.final(s), "approach": view.approach(s),
            "clock": clock(s), "battle": None, "breaks": canteen.view(s),
-           "news": shocks.view(camp), "training": training.view(s)}  # shocks for the news strip
+           "news": shocks.view(camp), "training": training.view(s),  # shocks for the news strip
+           "trust": trust.view(camp)}  # per recruited and met colleague (docs/trust.md)
     out["squad"].update(stories=stories.view(camp), sick=shocks.sick(camp))
     if out["final"]:
-        out["final"]["debrief"] += stories.debrief(camp) + shocks.debrief(camp) + outcomes.debrief(camp)
+        out["final"]["debrief"] += (stories.debrief(camp) + shocks.debrief(camp) + outcomes.debrief(camp)
+                                    + trust.debrief(camp))
     if camp.pending:
         out["battle"] = {"state": bridge.state(), "context": dict(s.mode or {})}
     return out
@@ -174,6 +176,8 @@ def _approach(s: Session, req: dict) -> str:
     """Someone noticed the player on the map and comes over."""
     if s.world.where(req["who"]) != s.here:
         raise ValueError("they are not in this room")
+    if req["who"] in s.camp.spec.content.colleagues:
+        trust.meet(s.camp, req["who"])  # met: trust shows on their card from now on
     if req.get("met"):  # the player walked up to them instead
         s.approach.met(s.world, req["who"])
         return _reply(s)
