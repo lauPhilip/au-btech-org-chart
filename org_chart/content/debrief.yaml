@@ -1,0 +1,123 @@
+# The end-of-quarter debrief: one plain sentence per panel that links what
+# happened in the game to real project work, and a few reflection questions.
+#
+# Each panel lists sentences in order. The first one whose "when" matches the
+# quarter's numbers is used; a sentence with no "when" always matches, so put
+# it last. A condition is {metric: {min: n, max: n}} (both ends included) or
+# {metric: value}. The metrics a panel offers are listed in its comment, and
+# any of them can appear in {braces} in the text.
+
+# How a problem type reads in the middle of a sentence.
+type_words:
+  audit: the audit
+  tech_debt: the tech debt
+  rival_pitch: the rival pitch
+  budget_freeze: the budget freeze
+  supply_crisis: the supply crisis
+  burnout_wave: the burnout wave
+  shadow_ai: the shadow AI
+
+panels:
+  # moves, used (disciplines with at least one move), top, top_share, missing,
+  # strong, weak, even
+  coverage:
+    title: Which disciplines did the work
+    alt: "Moves by discipline: {list}."
+    sentences:
+      - when: {moves: 0}
+        text: Nobody made a move this quarter. In a real project a team that never meets the work learns nothing about itself.
+      - when: {used: {max: 2}}
+        text: "{top_share}% of your moves came from {top}. In a real project a team from one department sees every problem as its own kind of problem."
+      - when: {weak: {min: 4}, strong: {max: 3}}
+        text: Your moves landed weak {weak} times and strong only {strong} times. In a real project that is what it looks like when people are put on work outside their expertise.
+      - when: {used: {min: 5}}
+        text: You used {used} of 7 disciplines. In a real project that mix is why someone in the room already knows the problem in front of you.
+      - text: You used {used} of 7 disciplines and never called on {missing}. In a real project the missing voice is often the one who would have seen the risk coming.
+
+  # faced (problem types met in encounters), dodged (times you walked away
+  # from an unsolved problem), top_dodged, top_dodged_times, agm_rounds,
+  # agm_dodged, agm_dodged_list
+  problems:
+    title: Problems faced and dodged
+    alt: "Problem types faced: {faced_list}. Walked away from: {dodged_list}. The AGM's rounds: {rounds_list}."
+    sentences:
+      - when: {agm_dodged: {min: 1}}
+        text: The board came back to {agm_dodged_list}, a problem you walked away from. In a real project the risk you park is the one the steering committee asks about first.
+      - when: {top_dodged_count: {min: 2}}
+        text: You avoided {top_dodged} {top_dodged_times}. In a real project that is how scope creep starts.
+      - when: {dodged: 1}
+        text: You walked away from {top_dodged} once. In a real project a problem you postpone does not go away, it just moves to a worse week.
+      - when: {faced: {min: 5}}
+        text: You took on {faced} of 7 problem types instead of walking past them. In a real project facing problems early is cheaper than meeting them at the deadline.
+      - text: You faced {faced} of 7 problem types this quarter. In a real project the problems you never meet still exist, you just do not know how your team handles them.
+
+  # start, end, peak, low, gain, drops, band
+  readiness:
+    title: How ready the product was, week by week
+    alt: "Product readiness by week: {list}."
+    sentences:
+      - when: {end: {min: 75}}
+        text: The product reached the AGM {end}% ready. In a real project steady progress you can show is what earns the board's trust.
+      - when: {drops: {min: 3}}
+        text: Readiness slipped {drops} times this quarter. In a real project every setback is a status meeting where you explain why the plan moved.
+      - when: {gain: {max: 15}}
+        text: The product moved only from {start}% to {end}% ready. In a real project a team busy with everything except the product is a common way to miss a launch.
+      - text: The product went from {start}% to {end}% ready. In a real project the board judges the product, not how hard the team worked.
+
+  # risky (AI moves used), misfires, risky_with, misfires_with, risky_without,
+  # misfires_without, governed, encounters, governed_share
+  governance:
+    title: AI moves with and without governance
+    alt: "AI moves used with governance: {risky_with}, misfires {misfires_with}. Without governance: {risky_without}, misfires {misfires_without}."
+    sentences:
+      - when: {risky: 0}
+        text: You never used an AI move. In a real project avoiding AI is also a choice, and it has a cost when competitors do not.
+      - when: {misfires: {min: 2}}
+        text: "{misfires} AI moves misfired, every one of them without governance in place. In a real project that is the unchecked chatbot answer that ends up in front of a customer."
+      - when: {misfires: 1}
+        text: One AI move misfired without governance in place. In a real project one bad automated answer is enough to lose a customer's trust.
+      - when: {risky_without: 0}
+        text: Every AI move ran with Compliance or a safeguard in place, and none misfired. In a real project governance is what lets you use AI with confidence.
+      - when: {risky_without: 1}
+        text: You used one AI move without governance and got away with it. In a real project luck is not a control.
+      - text: You used {risky_without} AI moves without governance and got away with it. In a real project luck is not a control.
+
+  # tired_starts, peak, peak_label, carried, carried_share, fought, roster
+  rotation:
+    title: Who carried the load
+    alt: "Encounters per colleague: {list}. Colleagues started tired {tired_starts} times."
+    sentences:
+      - when: {tired_starts: {min: 3}}
+        text: Colleagues went into encounters tired {tired_starts} times. In a real project that is the sprint where your best people burn out.
+      - when: {carried_share: {min: 80}, encounters: {min: 4}}
+        text: "{carried} was in {carried_share}% of your encounters. In a real project a team that runs on one person stops when that person is ill."
+      - when: {tired_starts: 0, fought: {min: 4}}
+        text: Nobody went in tired and {fought} colleagues shared the work. In a real project that rotation is what keeps a team going past the deadline.
+      - text: "{fought} of your {roster} colleagues took part in encounters. In a real project the bench is part of the plan, not a waiting room."
+
+  # pairs (encounters with a pair at work), top, top_times, top_wins,
+  # synergy, friction
+  pairs:
+    title: The pairs that carried the team
+    alt: "Pairs that shared a squad: {list}."
+    sentences:
+      - when: {pairs: 0}
+        text: No pairs shared a squad this quarter. In a real project who works next to whom matters as much as who is on the team.
+      - when: {friction: {min: 2}, synergy: {max: 1}}
+        text: Pairs that clash shared your squad {friction} times. In a real project friction you never address costs more than the skills it brings.
+      - text: "{top} came up {top_times} and won {top_wins} of them. In a real project the pairs that trust each other are the ones you build the team around."
+
+# Reflection questions for students, chosen in order: up to three that match
+# the quarter. Questions with no "when" always match.
+questions:
+  - when: {panel: problems, metric: dodged, min: 1}
+    text: Which problem did you walk away from, and what would a real project team have needed to face it instead?
+  - when: {panel: governance, metric: misfires, min: 1}
+    text: Your AI moves misfired without governance. Where in a real project would you put the check that stops that, and who owns it?
+  - when: {panel: coverage, metric: used, max: 3}
+    text: Your squad leaned on a few disciplines. Which missing discipline would you hire first for a real project, and why?
+  - when: {panel: rotation, metric: tired_starts, min: 2}
+    text: People went into encounters tired. How would you plan rest and rotation in a real project with a fixed deadline?
+  - text: Pick one encounter you lost or nearly lost. Which discipline was missing from the squad, and how would you notice that gap in a real team?
+  - text: Which pair of colleagues worked best together, and what does that tell you about how you would staff a real project?
+  - text: If you played the quarter again, what is the one thing you would do differently in week one?
