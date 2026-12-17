@@ -169,7 +169,7 @@ async function converse(spot, how, extra = {}) {
 
 async function reply(option, text) {
   const { spot } = convo;
-  if (option.startsWith("task:")) { convo = null; api.task(option.slice(5), { open: (d) => open(d, spot.key), close, toast, draw: drawWorld }); return; }
+  if (/^(task|convo):/.test(option)) { const [kind, id] = option.split(":"); convo = null; api[kind](id, { open: (d) => open(d, spot.key), close, toast, draw: drawWorld }); return; }
   const res = api.talk.reply(spot.id, option);
   if (res.error) return;
   if (option === "leave") { const said = await voiced(res.lines); convo = null; close(); if (said.length) toast(`${spot.name}: ${said.map((l) => l.text).join(" ")}`); return; }

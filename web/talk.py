@@ -96,7 +96,12 @@ def _offer(req: dict, out: dict) -> dict:
     s = _session()
     if req.get("save") or s is None or out.get("audience") != "team":
         return out
+    import convos
     import training
+    talk_about = convos.offer(s, out["who"])  # a branching conversation (web/convos.py)
+    if talk_about and not any(o["id"] == talk_about["id"] for o in out["options"]):
+        toned = [o for o in out["options"] if "~" in o["id"]]
+        out["options"] = [talk_about, *[o for o in out["options"] if not toned or o is not toned[-1]]]
     task = training.offer(s, out["who"])
     if task:
         out["lines"].append({"kind": "small_talk", "speaker": out["who"], "name": out.get("name", ""),

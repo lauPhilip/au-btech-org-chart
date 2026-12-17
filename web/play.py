@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 
 import bridge
 import canteen
+import convos
 import effects
 import play_state as view
 import training
@@ -281,4 +282,5 @@ ACTIONS = {"visit": _visit, "advance": _advance, "approach": _approach, "effects
            "pitch": _pitch, "squad": _squad, "face": _face, "avoid": _avoid, "challenge": _challenge, "agm": _agm,
            "act": _act, "break": _break}
 ACTIONS.update(training.ACTIONS)  # outcomes, tasks and workshops (web/training.py)
+ACTIONS.update(convos.ACTIONS)  # branching conversations (web/convos.py)
 ACTIONS.update(canteen.ACTIONS)  # lunch tables, coffee, football, the Friday bar (web/canteen.py)

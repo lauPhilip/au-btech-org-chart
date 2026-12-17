@@ -1,0 +1,143 @@
+# Short branching conversations, continued. See conversations_a.yaml for the format.
+
+rasmus_press_four:
+  who: rasmus
+  when: [shock_machine_breaks, mood_busy, mood_stressed]
+  open: {tone: direct, text: "Rasmus, what's red on the board today?"}
+  start: open
+  nodes:
+    open:
+      say: ["Press four. Guard sensor's flaky. The fix is a half-day stop, and line two is already behind."]
+      choices:
+        - {tone: direct, text: "Stop it. Safety first, then the board.",
+           reply: ["Right. First stop, then fix, then done. Thanks."],
+           effects: [{kind: lesson, id: safety_first}, {kind: readiness, amount: -1, why: "line two lost half a day to a safety stop"}]}
+        - {tone: curious, text: "What happens if we don't stop it?", to: risk}
+        - {tone: joking, text: "Can we put a sticker on it?",
+           reply: ["That's what the last planner said."],
+           effects: [{kind: trust, who: rasmus, amount: -4, why: "you joked about a safety guard"},
+                     {kind: readiness, amount: -2, why: "press four ran with a flaky guard"}]}
+    risk:
+      say: ["Probably nothing. Until it's something."]
+      choices:
+        - {tone: warm, text: "Your call. You know the line better than anyone.",
+           reply: ["...My call is stop it. I just wanted someone to say it."],
+           effects: [{kind: trust, who: rasmus, amount: 3, why: "you trusted his judgement"}, {kind: lesson, id: safety_first}]}
+        - {tone: direct, text: "Then we stop it.",
+           reply: ["Good. On the board now."], effects: [{kind: lesson, id: safety_first}]}
+
+nadia_who_is_quiet:
+  who: nadia
+  when: [tired, exhausted, shock_off_sick, mood_focused]
+  open: {tone: curious, text: "You look like you're worrying about someone, Nadia."}
+  start: open
+  nodes:
+    open:
+      say: ["Is it that obvious? Priya's gone very quiet.", "And you? How are you sleeping?"]
+      choices:
+        - {tone: warm, text: "Honestly? Not great. Thanks for asking.", to: advice}
+        - {tone: direct, text: "Let's talk about Priya first.",
+           reply: ["Okay. Ask her about the nightly job, not about her feelings. She'll tell you both."],
+           effects: [{kind: lesson, id: notice_people}, {kind: morale, who: priya, amount: 10}]}
+        - {tone: joking, text: "Like a model in training. Badly, with lots of epochs.",
+           reply: ["Ha. That's a no, then. Come and have tea."], effects: []}
+    advice:
+      say: ["Thought so. Can I suggest something?"]
+      choices:
+        - {tone: curious, text: "Go on.",
+           reply: ["Rest the most tired one this week. And take your own lunch break. Both matter."],
+           effects: [{kind: fatigue, who: squad, amount: -1}, {kind: trust, who: nadia, amount: 3, why: "you let her look after you too"},
+                     {kind: lesson, id: notice_people}]}
+        - {tone: direct, text: "We don't have time for that.",
+           reply: ["There's never time. That's rather the point."],
+           effects: [{kind: trust, who: nadia, amount: -3, why: "you brushed off her advice"}]}
+
+priya_nulls:
+  who: priya
+  when: [misfired, mood_stressed, story_progress, mood_busy]
+  open: {tone: direct, text: "Priya, what's wrong with the data today?"}
+  start: open
+  nodes:
+    open:
+      say: ["Someone trained on yesterday's broken extract. Four thousand nulls, labelled as zero."]
+      choices:
+        - {tone: curious, text: "Who, and how do we stop it happening again?", to: check}
+        - {tone: warm, text: "That sounds stressful. Take a breather.", reply: ["Breathers don't fix nulls."], effects: []}
+        - {tone: joking, text: "Zero is a very round number.", reply: ["That's a good one. Still wrong."], effects: []}
+    check:
+      say: ["Doesn't matter who. It was Kasper.", "We need a check in the pipeline that fails loudly."]
+      choices:
+        - {tone: direct, text: "Build the check. I'll clear your week for it.",
+           reply: ["Thank you. Loudly failing pipelines are my love language."],
+           effects: [{kind: readiness, amount: 2, why: "the pipeline now fails loudly on bad data"}, {kind: lesson, id: clean_data}]}
+        - {tone: warm, text: "Could you and Kasper build it together?",
+           reply: ["...Fine. He brings the GPU, I bring the rules."],
+           effects: [{kind: trust, who: kasper, amount: 3, why: "you paired him with Priya, not blamed him"}, {kind: lesson, id: clean_data}]}
+
+jonas_small_hands:
+  who: jonas
+  when: [mood_chatty, mood_focused, fight_won]
+  open: {tone: curious, text: "What are you sketching, Jonas?"}
+  start: open
+  nodes:
+    open:
+      say: ["A connector. Snaps in with a click you can hear. Lovely, isn't it?"]
+      choices:
+        - {tone: curious, text: "Can a six-year-old press it together?", to: hands}
+        - {tone: direct, text: "Is it ready for the fair?", reply: ["Not with that mould. Two weeks."], effects: []}
+        - {tone: joking, text: "Will it survive being stepped on in the dark?",
+           reply: ["Ha. Every parent's first question. Yes. I tested that too."], effects: []}
+    hands:
+      say: ["...Ah. Good question. I tested it with my thumbs."]
+      choices:
+        - {tone: direct, text: "Let's get the playgroup to try it on Friday.",
+           reply: ["Can do. I'll bring napkins for the notes."],
+           effects: [{kind: lesson, id: design_for_use}, {kind: readiness, amount: 2, why: "the connector was tested by small hands"}]}
+        - {tone: warm, text: "It's lovely. Let's test it with small hands before we commit.",
+           reply: ["You're right. Lovely isn't the same as easy."],
+           effects: [{kind: lesson, id: design_for_use}, {kind: trust, who: jonas, amount: 2, why: "you liked the idea and still tested it"}]}
+
+mikkel_live_demo:
+  who: mikkel
+  when: [mood_chatty, pressure_late, fight_won]
+  open: {tone: joking, text: "What are you planning, Mikkel? You've got that look."}
+  start: open
+  nodes:
+    open:
+      say: ["A demo! The AI designs a brick live on stage. The buyers will love it."]
+      choices:
+        - {tone: curious, text: "Has the AI ever designed a brick that works?", to: napkin}
+        - {tone: warm, text: "I love the energy. Let's make sure it works first.",
+           reply: ["Fair. Dry run on Thursday. I'll bring pastries."], effects: [{kind: lesson, id: stunts_need_substance}]}
+    napkin:
+      say: ["Define 'works'.", "...Once. On a napkin."]
+      choices:
+        - {tone: direct, text: "Then we demo Jonas's real connector, and show the AI as a sketch.",
+           reply: ["Real product, AI as the teaser. Done. Consider it done."],
+           effects: [{kind: lesson, id: stunts_need_substance}, {kind: readiness, amount: 1, why: "the demo shows a real product"}]}
+        - {tone: joking, text: "Napkin to stage. Bold.",
+           reply: ["Right? ...Right?"], effects: [{kind: fight, problem: rival_pitch, scale: 0.5}]}
+
+birgitte_clause:
+  who: birgitte
+  when: [shock_data_leak, mood_busy, mood_focused]
+  open: {tone: curious, text: "What's in the contract today, Birgitte?"}
+  start: open
+  nodes:
+    open:
+      say: ["Clause 9.4 of the AI vendor's terms. In principle, they may train on our customer data."]
+      choices:
+        - {tone: direct, text: "Then we don't sign it as drafted.",
+           reply: ["Not as drafted. Precisely. I'll send them version twelve."],
+           effects: [{kind: lesson, id: read_the_contract}, {kind: readiness, amount: 1, why: "customer data stays out of the vendor's training"}]}
+        - {tone: curious, text: "What would you change?", to: change}
+        - {tone: joking, text: "Who reads clause 9.4?", reply: ["I do. Every one."], effects: []}
+    change:
+      say: ["Strictly speaking, one sentence. Provided that they agree to it."]
+      choices:
+        - {tone: warm, text: "Then take the time you need. I'll hold the CTO off.",
+           reply: ["That's kind. No caveats on that one."],
+           effects: [{kind: trust, who: birgitte, amount: 4, why: "you gave her time to get it right"}, {kind: lesson, id: read_the_contract}]}
+        - {tone: joking, text: "Can we just not read it?",
+           reply: ["Somebody signed something without reading it once. I still have the folder."],
+           effects: [{kind: trust, who: birgitte, amount: -3, why: "you joked about not reading a contract"}]}
