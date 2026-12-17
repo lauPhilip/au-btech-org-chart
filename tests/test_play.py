@@ -80,12 +80,32 @@ def test_new_game_starts_in_an_open_room():
     assert out["save"]["version"] == play.SAVE_VERSION
 
 
-def test_walking_moves_the_world_one_slot():
+def test_walking_into_a_room_never_moves_the_world():
     new()
-    before = play._s.world.slot
-    out = do(action="visit", room="canteen")
-    assert play._s.world.slot == before + 1
-    assert out["state"]["room"]["id"] == "canteen"
+    before = play._s.world.to_dict()
+    for room in ["open_office", "canteen", "factory_floor", "canteen", "reception"]:
+        out = do(action="visit", room=room)
+        assert out["state"]["room"]["id"] == room and not out["bubbles"]
+    assert play._s.world.to_dict() == before
+
+
+def test_the_office_clock_moves_the_world_one_slot():
+    new()
+    out = do(action="advance")
+    assert (play._s.world.day, play._s.world.slot) == (0, 1)
+    assert out["state"]["clock"] == {"slot": 1, "slots": 4, "day": 0, "days": 5, "stopped": False}
+    assert out["state"]["room"]["id"] == "reception"
+
+
+def test_the_clock_stops_at_friday_evening_and_never_ends_the_week():
+    new()
+    for _ in range(40):
+        out = do(action="advance")
+    world = play._s.world
+    assert (world.week, world.day, world.slot) == (1, 4, 3) and out["state"]["clock"]["stopped"]
+    assert play._s.camp.week == 0 and out["state"]["header"]["week"] == 1
+    do(action="face", problem="surprise_audit")
+    assert "finish" in do(action="advance")["error"]
 
 
 def test_locked_rooms_and_unknown_actions_are_errors_not_crashes():
@@ -136,11 +156,12 @@ def test_talking_and_pitching():
 def test_save_and_continue_give_the_same_game():
     new(seed=4)
     do(action="visit", room="open_office")
+    do(action="advance")
     saved = do(action="visit", room="canteen")
-    first = do(action="visit", room="reception")["state"]
+    first = do(action="advance")["state"]
     out = json.loads(play.load(json.dumps(saved["save"])))
     assert not out.get("error")
-    again = do(action="visit", room="reception")["state"]
+    again = do(action="advance")["state"]
     assert again == first
 
 

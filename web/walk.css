@@ -41,7 +41,8 @@
 
 /* People and things */
 .spot { position: absolute; width: var(--s); height: var(--s); padding: 0; border: 0; background: none;
-  transform: translate(-50%, -50%); border-radius: 50%; cursor: pointer; transition: opacity 0.35s ease; }
+  transform: translate(-50%, -50%); border-radius: 50%; cursor: pointer;
+  transition: opacity 0.35s ease, translate 2.4s ease-in-out; } /* translate: a small idle step (spots.js) */
 .spot::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
 .spot-face { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: var(--paper-2);
   box-shadow: 0 0 0 calc(var(--s) * 0.09) var(--disc, var(--navy)), 0 3px 6px rgba(28, 39, 64, 0.35); }
@@ -224,6 +225,11 @@ kbd { font: inherit; font-size: 0.78em; padding: 0 0.45em; border-radius: 0.3em;
 .projector .plan .wall { stroke-width: 14; }
 .projector .today-line { font-size: 1.05rem; color: var(--ink); }
 .projector .today-lines { grid-auto-rows: 2.6rem; }
+
+/* The office clock (clock.js): a thin line under the day in the bar fills as the slot passes. */
+.gb-clock .gb-sub { background: linear-gradient(var(--honey), var(--honey)) no-repeat left bottom / calc(var(--slot-done, 0) * 100%) 2px;
+  padding-bottom: 3px; transition: background-size 1s linear; }
+#gamebar[data-clock="stopped"] .gb-clock .gb-sub { background-size: 0 2px; }
 
 @media (prefers-reduced-motion: reduce) {
   .spot, .bubble, .dialogue, .tap-ring.pop, .spot.noticed .spot-notice { animation: none; transition: none; }

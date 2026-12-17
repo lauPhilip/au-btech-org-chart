@@ -2,18 +2,20 @@
 // people and things on it (spots.js), the player's token (walker.js) and the
 // dialogue panel (room.js), and talks to the campaign through ``api``.
 //
-// Time: each room the token walks into is one slot of the day (web/play.py).
-// People notice the token: anyone the campaign says may come over (``ready``)
-// and who is in the same room within ``notice`` map units shows a cue, walks
-// up and speaks first. One character at a time may also go looking for you.
+// Time: walking never moves the world; the office clock (clock.js) moves it on
+// a slot at a time, and only then do people change room. Noticing works by
+// distance at any moment: anyone the campaign says may come over (``ready``)
+// in the same room within ``notice`` map units shows a cue, walks up and
+// speaks first. One character at a time may go looking for you, a room a slot.
 
 import { h, fill, reducedMotion } from "./ui.js";
 import { prepare } from "./walk.js";
 import { buildMap, paintRooms } from "./sitemap.js";
 import { createSpots, spotModel } from "./spots.js";
 import { createWalker, sfx } from "./walker.js";
-import { renderSide, renderPrompt, inSentence, today } from "./map.js";
+import { renderSide, renderPrompt, inSentence } from "./map.js";
 import { dialogueFor, talkPanel, renderDialogue, chatLine } from "./room.js";
+import { createClock, chatter } from "./clock.js";
 
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion() ? 0 : ms));
@@ -47,43 +49,34 @@ export function say(list) {
   });
 }
 
-function drawWorld() {
+function drawWorld(animate = false) {
   const state = gs();
   const locked = paintRooms(P, layers, state.map, api.cat.rooms, state.here);
   walker.setBlocked(locked);
   const model = spotModel(P, state, api.more);
   const sid = state.approach?.seeker?.id;
-  spots.sync(model, state.here, model.find((s) => s.id === sid && s.kind !== "head")?.key ?? null);
+  spots.sync(model, state.here, model.find((s) => s.id === sid && s.kind !== "head")?.key ?? null, animate);
   renderSide(state, api.cat, { walkToRoom: (id) => walker.walkToRoom(id), agm: api.agm, help: P.help });
   walker.refresh();
+  return model.reduce((ms, s) => Math.max(ms, spots.moving(s.key)), 0);
 }
 
+/** Walking into a room changes only where the player is, never the world. */
 function enterRoom(room) {
   if (room === gs().here || !api.active()) return;
   const out = api.act({ action: "visit", room });
   if (out.error) return;
   sfx("door");
   drawWorld();
-  chatter(out);
 }
 
-let lastOffice = "";
-
-/** After a slot: who is looking for you, overheard exchanges, office events. */
-function chatter(out) {
-  const seeking = (out.bubbles || []).filter((b) => b.kind === "seeking");
-  const heard = api.talk ? api.talk.overheard().bubbles || [] : [];
-  say(seeking);
-  heard.slice(0, 2 - Math.min(2, seeking.length)).forEach((b, i) => {
-    setTimeout(() => say([{ id: b.lines[0].speaker, text: b.lines[0].text }]), 300 + i * 2600);
-    if (b.lines[1]) setTimeout(() => say([{ id: b.lines[1].speaker, text: b.lines[1].text }]), 1900 + i * 2600);
-  });
-  if (!seeking.length && !heard.length) say(out.bubbles);
-  const now = api.talk ? api.talk.office().now : null;
-  today(heard, now); // the strip under the map
-  const key = now ? `${now.id}:${gs().header.week}:${gs().header.day}` : "";
-  if (now && key !== lastOffice) toast(now.start || now.text || now.name);
-  lastOffice = key;
+/** One slot of the office clock: people move, talk and may come over. */
+function advance() {
+  const out = api.act({ action: "advance" });
+  if (out.error) return;
+  const walking = drawWorld(true); // whoever moved is still on the way: notice them on arrival
+  chatter(out, { say, talk: api.talk, toast, header: gs().header });
+  setTimeout(() => { walker.refresh(); checkApproach(walker.pos); }, walking + 100);
 }
 
 // -- the dialogue panel ----------------------------------------------------------
@@ -221,7 +214,7 @@ function checkApproach(pos) {
   const ready = new Set(state.approach?.ready || []);
   const seeker = state.approach?.seeker?.id;
   const here = spots.all().filter((s) => (s.kind === "person" || s.kind === "roamer")
-    && ready.has(s.id) && s.room === walker.room);
+    && ready.has(s.id) && s.room === walker.room && !spots.moving(s.key));
   const dist = (s) => Math.hypot(s.x - pos.x, s.y - pos.y);
   const who = here.find((s) => s.id === seeker)
     || here.filter((s) => dist(s) <= P.notice).sort((a, b) => dist(a) - dist(b))[0];
@@ -256,7 +249,7 @@ export async function setupSite(a) {
   layers = buildMap($("mapbox"), P);
   spots = createSpots(P, layers, { onTap: (key) => !busy && !dialog && walker.walkToSpot(key) });
   walker = createWalker(P, layers, $("walk-stage"), {
-    spots: () => spots.all(),
+    spots: () => spots.all().filter((s) => !spots.moving(s.key)),
     active: () => api.active() && !dialog && !busy && !$("result").open,
     onEnter: enterRoom,
     onOpen: openSpot,
@@ -267,6 +260,12 @@ export async function setupSite(a) {
       toast(`The ${info.name.toLowerCase()} is locked. It opens after you win over ${inSentence(info.opens_name)}.`);
     },
     onMissed: (key) => toast(`${spots.get(key)?.name ?? "They"} moved on before you got there.`),
+  });
+  createClock(P.clock, {
+    paused: () => !api.active() || dialog || busy || api.quiet?.() || $("result").open || gs()?.battle || gs()?.talk,
+    stopped: () => gs()?.clock?.stopped,
+    tick: advance,
+    idle: () => spots.idle(walker.pos),
   });
   window.addEventListener("resize", () => { fitChrome(); walker.refresh(); });
   document.addEventListener("keydown", (e) => {

@@ -8,7 +8,7 @@ A turn-based company game for the classroom. You are the new project lead at Klo
 
 ## How it plays
 
-You are the blue circle on a map of the site. Tap where you want to go or use the arrow keys, and colleagues who notice you come over to chat. Win them over, pick a squad of four, and face the problems a company throws at you: an audit, a server outage, a rival's cheaper pitch and more. Beat the three department heads to open the rest of the site, then convince the board at the AGM. A short guided first encounter shows you the ropes, and you can skip it.
+You are the blue circle on a map of the site. Tap where you want to go or use the arrow keys, and colleagues who notice you come over to chat. The working day moves on by itself while you are on the map, a slot every 45 seconds or so, and people walk between rooms on their own schedule, wherever you are; the clock waits while you talk or fight, and only encounters use up weeks. Win them over, pick a squad of four, and face the problems a company throws at you: an audit, a server outage, a rival's cheaper pitch and more. Beat the three department heads to open the rest of the site, then convince the board at the AGM. A short guided first encounter shows you the ropes, and you can skip it.
 
 Every colleague belongs to a discipline and every problem has a type, so a mixed team beats four stars from one department. Some colleagues work well together and some do not, people get tired if they never rest, and a meter at the top shows how ready the product is for the fair.
 

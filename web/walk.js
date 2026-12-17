@@ -186,9 +186,9 @@ export function step(from, target, keys, seconds, speed) {
 /** A room's largest rectangle of floor. */
 export const mainFloor = (room) => [...room.floors].sort((a, b) => b[2] * b[3] - a[2] * a[3])[0];
 
-/** Places for ``n`` people in a room: a grid on its largest floor, nearest
- *  the middle first, keeping clear of the room's fixed spots and things. */
-export function seats(room, n, avoid = [], gap = 54) {
+/** Every place a person can stand in a room: a grid on its largest floor,
+ *  nearest the middle first, keeping clear of the room's fixed spots and things. */
+export function places(room, avoid = [], gap = 54) {
   const [x, y, w, h] = mainFloor(room);
   const mid = { x: x + w / 2, y: y + h / 2 };
   const cols = Math.max(1, Math.floor((w - 20) / gap));
@@ -200,13 +200,69 @@ export function seats(room, n, avoid = [], gap = 54) {
     for (let c = 0; c < cols; c++) grid.push({ x: ox + c * gap, y: oy + r * gap });
   }
   const clear = grid.filter((p) => avoid.every((a) => dist(a, p) >= gap * 0.8));
-  const pool = (clear.length >= n ? clear : grid).sort((a, b) => dist(a, mid) - dist(b, mid));
-  // More people than places: the extras stand a little off the last places.
-  return Array.from({ length: n }, (_, i) => {
-    const p = pool[i % pool.length];
-    const lap = Math.floor(i / pool.length);
-    return { x: p.x + lap * 14, y: p.y + lap * 10 };
-  });
+  return (clear.length ? clear : grid).sort((a, b) => dist(a, mid) - dist(b, mid));
+}
+
+/** Places for ``n`` people in a room. More people than places: the extras
+ *  stand a little off the places already taken. */
+export function seats(room, n, avoid = [], gap = 54) {
+  const all = places(room, avoid, gap);
+  const pool = all.length >= n ? all : places(room, [], gap);
+  return Array.from({ length: n }, (_, i) => lapped(pool, i));
+}
+
+const lapped = (pool, i) => {
+  const p = pool[i % pool.length];
+  const lap = Math.floor(i / pool.length);
+  return { x: p.x + lap * 14, y: p.y + lap * 10 };
+};
+
+export function hash(text) {
+  let n = 0;
+  for (const ch of text) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+  return n;
+}
+
+/** Stable places in a room: who stands where never depends on who else is
+ *  there or in what order. Everyone keeps the place they had (``previous``,
+ *  id -> index); a newcomer takes their own preferred place (a hash of their
+ *  id among the ``prefer`` places nearest the middle) or the next free one.
+ *  Returns id -> index; an index past the places means a second lap. */
+export function assignSeats(count, ids, previous = {}, prefer = 10) {
+  const out = {};
+  const taken = new Set();
+  const sorted = [...ids].sort();
+  for (const id of sorted) {
+    const i = previous[id];
+    if (Number.isInteger(i) && i < count && !taken.has(i)) { out[id] = i; taken.add(i); }
+  }
+  for (const id of sorted) {
+    if (id in out) continue;
+    let i = hash(id) % Math.max(1, Math.min(count, prefer));
+    for (let k = 0; k < count && taken.has(i); k++) i = (i + 1) % count;
+    while (taken.has(i)) i += 1; // every place is taken: stand off one
+    out[id] = i;
+    taken.add(i);
+  }
+  return out;
+}
+
+/** The point for place ``i`` of ``pool`` (``assignSeats``' index). */
+export const seatAt = (pool, i) => lapped(pool, i);
+
+/** A small, calm step for someone standing in a room: a new offset from
+ *  their place of at most ``radius``, kept on ``ok`` floor and at least
+ *  ``gap`` from everyone else (``others``: where they stand now). Null when
+ *  there is no room to move. ``rand`` is Math.random or a test's dice. */
+export function drift(home, others, { radius = 10, gap = 48, ok = () => true, rand = Math.random } = {}) {
+  for (let tries = 0; tries < 6; tries++) {
+    const a = rand() * Math.PI * 2;
+    const r = radius * (0.4 + 0.6 * rand());
+    const off = { x: Math.round(Math.cos(a) * r), y: Math.round(Math.sin(a) * r) };
+    const at = { x: home.x + off.x, y: home.y + off.y };
+    if (ok(at) && others.every((o) => dist(o, at) >= gap)) return off;
+  }
+  return null;
 }
 
 /** Spots within reach of a point, nearest first. */
