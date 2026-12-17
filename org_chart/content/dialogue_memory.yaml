@@ -149,3 +149,14 @@ anyone:
   ready_high:
     - "The product's in good shape. I can almost picture the stand."
     - "We're nearly ready. Don't jinx it, but we're nearly ready."
+  trust_cold:
+    - "I'll be honest. I'm not sure what you want from me."
+    - "Let's keep this short, shall we?"
+  trust_wary:
+    - "We'll see how this goes. No offence."
+  trust_warm:
+    - "It's good working with you, you know. I mean that."
+    - "You're one of the easy ones to work for."
+  trust_loyal:
+    - "Whatever you need for the fair, ask. I'm in."
+    - "I'd back you in front of the board. Just so you know."

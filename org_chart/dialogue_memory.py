@@ -29,7 +29,8 @@ PERSONAL = {"fight_won", "fight_lost", "head_won", "head_lost", "misfired", "str
 # Ambient: about the office, mixed in lightly and never used up.
 AMBIENT = {"story_active", "season_snow", "season_rain", "season_spring", "time_morning",
            "time_evening", "pressure_early", "pressure_late", "heads_none", "heads_some",
-           "heads_all", "ready_low", "ready_high"}
+           "heads_all", "ready_low", "ready_high", "trust_cold", "trust_wary", "trust_warm",
+           "trust_loyal"}
 # How strongly memory lines are picked, against 4 for the speaker's mood lines.
 WEIGHTS = {"personal": 12, "office": 3, "pressure": 1.5, "ambient": 1}
 RECENT_WEEKS = 2  # an encounter is still on someone's mind this many weeks later
@@ -146,7 +147,9 @@ def facts(scene, cid: str, words_: dict, name_of) -> list[Fact]:
     ``words_`` is the ``words`` table of dialogue_shared.yaml and ``name_of``
     turns a colleague id into a name; both are passed in to keep this pure."""
     out = _fight(scene, cid, words_) + _bench(scene, cid) + _team(scene, cid, name_of)
-    return out + _office(scene)
+    band = getattr(scene, "trust", {}).get(cid, "neutral")  # how much they trust you (trust.py)
+    trusted = [Fact(f"trust_{band}", "", {}, False)] if band != "neutral" else []
+    return out + trusted + _office(scene)
 
 
 def holds(scene, cid: str, words_: dict, name_of) -> set[str]:
