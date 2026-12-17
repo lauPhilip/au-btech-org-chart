@@ -171,6 +171,7 @@ async function reply(option, text) {
   if (option.startsWith("task:")) { convo = null; api.task(option.slice(5), { open: (d) => open(d, spot.key), close, toast, draw: drawWorld }); return; }
   const res = api.talk.reply(spot.id, option);
   if (res.error) return;
+  if (option === "leave") { const said = await voiced(res.lines); convo = null; close(); if (said.length) toast(`${spot.name}: ${said.map((l) => l.text).join(" ")}`); return; }
   convo.lines = [...convo.lines.map((l) => ({ ...l })), { text: `You: ${text}` }, ...(await voiced(res.lines))];
   convo.decline = false;
   const fx = res.effects || [];
