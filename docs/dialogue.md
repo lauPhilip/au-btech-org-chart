@@ -31,8 +31,8 @@ By default the bridge reads the session that `play.py` holds, so the map does no
 | `approach` | a character notices the player and walks over first | opener lines, options, effects |
 | `greet` | the player walks up to someone and presses Talk | a greeting, a remark, options |
 | `reply` | the player picks an option | the answer, effects, the options left, `done` |
-| `overheard` | after each world tick | `bubbles`: up to two exchanges across the site |
-| `office` | after each world tick, or for a noticeboard | `now`, `today` and this `week`'s events |
+| `overheard` | after each slot of the office clock | `bubbles`: up to two exchanges across the site |
+| `office` | after each slot of the office clock, or for a noticeboard | `now`, `today` and this `week`'s events |
 | `restore` / `memory` | after loading, or when saving | the talk memory |
 
 A conversation result looks like this:
@@ -74,7 +74,9 @@ Every matchup and value effect is true by construction, and the tests check them
 
 ## Office events and the world
 
-`World.tick` accepts flags but has no way to pull people to a room, so `office_events.py` wraps it rather than changing `world.py`. In `play.py`'s `_tick`, the integration is two lines:
+The world moves on only by the office clock: walking into a room never ticks it. `web/clock.js` calls `play.do({action: "advance"})` once per slot of active map time (`clock.slot_seconds` in `web/floorplan.json`, 45 seconds), paused while a conversation, an encounter or the introduction is open, and stopped at Friday evening until an encounter spends the week. `advance` lives in `web/world_play.py`; it ticks the world, runs office events, moves any seeker one room nearer and may send a new one, and its replies carry the usual `bubbles` and `news`. Cooldowns and the once-a-day rule in `approach.yaml` count these slots.
+
+`World.tick` accepts flags but has no way to pull people to a room, so `office_events.py` wraps it rather than changing `world.py`. In `world_play.py`'s `tick`, the integration is two lines:
 
 ```python
 events = s.world.tick(s.morale, flags(s) + office_events.upcoming_flags(s.world))
@@ -97,4 +99,4 @@ Add a line to the right list in the YAML and run `pytest`. Templates may use `{m
 
 ## The guided first encounter
 
-A new game offers a two-minute introduction (`web/intro.js`). Its lines are in `org_chart/content/intro.yaml`, one per step, with a `self` version for when the guide is the player's own starter and a `lost` version for a lost practice round. `web/intro.py` is its bridge (`script`, `start`, `act`, `finish`). The practice round is a softened `Battle` that the campaign never sees, so it spends no week and moves no readiness; `finish` stores `done` or `skipped` as `extras.intro` in the save, and the browser also remembers it in localStorage so a later new game does not offer it again. The Menu can replay it. While it runs, nobody comes over on the map.
+A new game offers a two-minute introduction (`web/intro.js`). Its lines are in `org_chart/content/intro.yaml`, one per step, with a `self` version for when the guide is the player's own starter and a `lost` version for a lost practice round. `web/intro.py` is its bridge (`script`, `start`, `act`, `finish`). The practice round is a softened `Battle` that the campaign never sees, so it spends no week and moves no readiness; `finish` stores `done` or `skipped` as `extras.intro` in the save, and the browser also remembers it in localStorage so a later new game does not offer it again. The Menu can replay it. While it runs, nobody comes over on the map and the office clock waits.
