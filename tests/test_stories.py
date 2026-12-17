@@ -69,7 +69,11 @@ def test_pairs_problems_heads_and_moves():
     camp = team("lin", "soren", "amira")
     fight(camp, "rival_pitch", used={"amira": {"discount": 1}})
     assert stories.stage(camp, "amira") != "done"  # discounted
-    assert stories.stage(camp, "lin") == "done"  # Lin and Søren won together
+    assert stories.stage(camp, "lin") == "progress"  # together, but without Lin's model
+    fight(camp, "rival_pitch", used={"lin": {"cash_flow": 2}})
+    assert stories.stage(camp, "lin") == "progress"  # her model, but not on the forecast
+    fight(camp, "quarterly_forecast", used={"lin": {"cash_flow": 2}})
+    assert stories.stage(camp, "lin") == "done"  # the forecast, Cash Flow twice, with Søren
     fight(camp, "rival_pitch", used={"amira": {"pitch": 2}})
     assert stories.stage(camp, "amira") == "done"
     camp = team("birgitte")
@@ -82,6 +86,18 @@ def test_pairs_problems_heads_and_moves():
     assert stories.stage(lost, "rasmus") == "progress"
     fight(lost, "late_granulate")
     assert stories.stage(lost, "rasmus") == "done"
+
+
+def test_freja_needs_quiet_weeks_or_the_erp_fixed_properly():
+    camp = team("freja")
+    fight(camp, head="plant_manager", used={"freja": {"automated_tests": 3}})
+    assert stories.stage(camp, "freja") == "active"  # a head fight is a meeting
+    fight(camp, "legacy_erp", used={"freja": {"automated_tests": 1}})
+    assert stories.stage(camp, "freja") == "progress"
+    fight(camp, "legacy_erp", used={"freja": {"automated_tests": 2}}, misfire=True)
+    assert stories.stage(camp, "freja") == "progress"
+    fight(camp, "legacy_erp", used={"freja": {"automated_tests": 2}})
+    assert stories.stage(camp, "freja") == "done"
 
 
 def test_streaks_count_weeks_and_reset():
