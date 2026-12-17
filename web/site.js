@@ -16,6 +16,7 @@ import { createWalker, sfx } from "./walker.js";
 import { renderSide, renderPrompt, inSentence, fitChrome } from "./map.js";
 import { createAmbient } from "./ambient.js";
 import { dialogueFor, talkPanel, renderDialogue, chatLine } from "./room.js";
+import { createConversations } from "./site_convo.js";
 import { createClock, chatter } from "./clock.js";
 import { canteenKind } from "./canteen_scene.js";
 
@@ -106,7 +107,7 @@ function close() {
   if (talk && !talk.outcome) return; // a talk runs until its pitches are used
   dialog = null;
   talk = null;
-  convo = null;
+  convos.reset();
   renderDialogue($("dialogue"), null);
   if (visit) spots.release(visit.key, visit.at);
   visit = null;
@@ -135,63 +136,10 @@ async function openSpot(key) {
   if (d) open(d, key);
 }
 
-// -- conversations (web/talk.py) --------------------------------------------------
+// -- conversations (site_convo.js) ------------------------------------------------
 
-let convo = null; // { spot, base, lines, note }
-
-const voiced = (lines) => Promise.all((lines || []).map(async (l) =>
-  ({ quote: true, text: await api.speak(l.voice ?? { kind: l.kind }, l.text) })));
-
-/** Options the campaign can act on right now: no Join for someone who cannot
- *  be recruited, no Face it for a problem whose room is still locked. */
-function usable(options, spot) {
-  const p = gs().room.people.find((x) => x.id === spot.id);
-  const faceable = spot.kind !== "roamer" || gs().room.problems.some((x) => x.id === spot.problem);
-  return (options || []).filter((o) => (o.id !== "join" || p?.can_talk) && (faceable || !["face", "avoid"].includes(o.id)));
-}
-
-function showConvo(options) {
-  const d = { ...convo.base, lines: convo.lines, note: convo.note || convo.base.note, mood: convo.mood, trust: gs().trust?.[convo.spot.id] ?? convo.base.trust,
-    choices: usable(options, convo.spot).map((o) => ({ label: o.text, tone: o.tone_label, primary: o.id === "join" || o.id === "face",
-      onclick: () => reply(o.id, o.text) })) };
-  if (convo.decline) d.choices.push({ label: "Not now", onclick: close });
-  open(d, convo.spot.key);
-}
-
-/** Talk to someone with the dialogue lines; ``how`` is approach or greet. */
-async function converse(spot, how, extra = {}) {
-  const res = api.talk ? api.talk[how](spot.id) : { error: "no dialogue" };
-  const base = dialogueFor(spot, ctx()) || { portrait: spot.portrait, name: spot.name, lines: [] };
-  if (res.error) { open({ ...base, ...extra, lines: [...(extra.lead || []), ...(base.lines || [])] }, spot.key); return; }
-  if (spot.kind === "head") base.lines = [...(await voiced(res.lines)), ...base.lines];
-  convo = { spot, base: { ...base, ...extra, choices: [] }, lines: [...(api.missed?.(spot.id) || []), ...(await voiced(res.lines))],
-    decline: Boolean(extra.decline) && !(res.options || []).some((o) => o.id === "leave") };
-  if (spot.kind === "head") { open({ ...base, ...extra }, spot.key); convo = null; return; }
-  showConvo(res.options);
-}
-
-async function reply(option, text) {
-  const { spot } = convo;
-  if (/^(task|convo):/.test(option)) { const [kind, id] = option.split(":"); convo = null; api[kind](id, { open: (d) => open(d, spot.key), close, toast, draw: drawWorld }); return; }
-  const res = api.talk.reply(spot.id, option);
-  if (res.error) return;
-  if (option === "leave") { const said = await voiced(res.lines); convo = null; close(); if (said.length) toast(`${spot.name}: ${said.map((l) => l.text).join(" ")}`); return; }
-  convo.lines = [...convo.lines.map((l) => ({ ...l, fresh: false })), { text: `You: ${text}`, fresh: false }, ...(await voiced(res.lines))];
-  convo.decline = false; convo.mood = res.reaction; // the tone's effect on their face (dialogue_tone.py)
-  const fx = res.effects || [];
-  const kept = fx.filter((e) => ["morale", "matchup", "value", "trust"].includes(e.type));
-  if (kept.length) {
-    const out = api.act({ action: "effects", effects: kept });
-    convo.note = (out.notes || []).join(" ");
-  }
-  for (const e of fx) {
-    if (e.type === "recruit") { convo = null; startTalk(e.who); return; }
-    if (e.type === "face") { convo = null; ctx().face(e.problem); return; }
-    if (e.type === "avoid") { convo = null; ctx().avoid(e.problem); return; }
-  }
-  showConvo(res.done ? [] : res.options);
-  if (kept.length) drawWorld();
-}
+let convos = null; // talking to someone on the map: greet, come over, replies
+const converse = (spot, how, extra) => convos.converse(spot, how, extra);
 
 function startTalk(who) {
   const out = api.act({ action: "talk", who });
@@ -254,6 +202,7 @@ async function comeOver(spot) {
  *  face, challenge and agm. */
 export async function setupSite(a) {
   api = a;
+  convos = createConversations({ api, gs, ctx, open, close, drawWorld, toast });
   const plan = await (await fetch("floorplan.json", { cache: "no-cache" })).json();
   P = prepare(plan);
   layers = buildMap($("mapbox"), P);
