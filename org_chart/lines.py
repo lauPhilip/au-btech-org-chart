@@ -62,6 +62,12 @@ TEMPLATES = {
     "trust_up": "{text}",
     "trust_down": "{text}",
     "trust_band": "{text}",
+    # What trust does (trust_effects.py).
+    "loyal_start": "{text}",
+    "loyal_agm": "{text}",
+    "notice_warning": "{text}",
+    "notice_withdrawn": "{text}",
+    "handed_notice": "{text}",
     # The canteen (canteen.py, canteen_social.py, canteen_battle.py, canteen.yaml).
     **{kind: "{text}" for kind in (
         "lunch_table", "lunch_alone", "pair_eased", "pair_strained", "pair_softened", "pair_sharpened",

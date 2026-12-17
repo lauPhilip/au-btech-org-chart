@@ -13,6 +13,7 @@ import random
 from dataclasses import dataclass, field
 
 from . import campaign_save, canteen_battle, fatigue, presentations, quarter_log, readiness, shocks, stories
+from . import trust_effects
 from .attacks import agm_types
 from .battle import Battle
 from .campaign_content import CampaignSpec, load_campaign
@@ -199,7 +200,7 @@ class Campaign(RecruitMixin):
         # An outcome may queue a fight at its own strength (outcomes.py).
         scale = self.spec.scale_for(pending["mode"], pending["id"]) * float(pending.pop("scale", 1))
         if pending["mode"] == "agm":  # the board looks at how ready the product is
-            scale *= readiness.agm_scale(self) * presentations.agm_scale(self)  # and the opening talk
+            scale *= readiness.agm_scale(self) * presentations.agm_scale(self) * trust_effects.agm_scale(self)
         battle = Battle.start(self.spec.content, self.squad_levels(), phases,
                               seed=self.rng.randrange(2**31), scale=scale * shocks.scale(self, phases),
                               tired=fatigue.tired_map(self))
@@ -209,6 +210,7 @@ class Campaign(RecruitMixin):
             battle.opening += stories.agm_lines(self, battle)
             battle.log = list(battle.opening)
         fatigue.note_start(self, battle)
+        trust_effects.start(self, battle, pending["mode"])  # Loyal colleagues go in a little higher
         self.pending = {**pending, "battle": battle}
         return battle
 
@@ -246,7 +248,8 @@ class Campaign(RecruitMixin):
             events += self._beat_head(key)
         events += stories.after_encounter(self, battle, mode, key, weeks_before)
         quarter_log.encounter(self, battle, mode, key)
-        return events + shocks.after_encounter(self, battle, mode, key, weeks_before)
+        events += shocks.after_encounter(self, battle, mode, key, weeks_before)
+        return events + trust_effects.after_encounter(self, battle, mode)  # picked, benched, notice
 
     def _gain_xp(self, cid: str, amount: int) -> list[dict]:
         before = self.level(cid)
