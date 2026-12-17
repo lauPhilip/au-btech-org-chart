@@ -229,3 +229,22 @@ test("starter badges, class codes and arrow keys", () => {
   assert.equal(nextIndex(2, "End", 4), 3);
   assert.equal(nextIndex(2, "x", 4), 2);
 });
+
+import { toastText, sentences, clip, TOAST_MAX } from "../words.js";
+
+test("toasts are one short sentence, and the long line is kept for the news", () => {
+  const long = "Safety-tested connectors is in the product. Testing with small hands early is far cheaper than a recall later. "
+    + "The product is 24% ready for the fair (+4: Safety-tested connectors was added; safety +16, quality +8, cost −4).";
+  const t = toastText(long);
+  assert.equal(t.text, "Safety-tested connectors is in the product.");
+  assert.equal(t.cut, true);
+  assert.deepEqual(toastText("The sales floor is locked."), { text: "The sales floor is locked.", cut: false });
+  // A very short first sentence takes the next one along when both fit.
+  assert.equal(toastText("Lunch is done. Everyone feels a little better. More here.").text, "Lunch is done. Everyone feels a little better.");
+  // Brackets go, and nothing is ever longer than the limit.
+  assert.equal(toastText("The product slips to 8% ready (-2: lost; appeal -3).").text, "The product slips to 8% ready.");
+  const huge = toastText("Word ".repeat(60));
+  assert.ok(huge.text.length <= TOAST_MAX && huge.text.endsWith("…") && huge.cut);
+  assert.deepEqual(sentences("Mr. Smith waited... Then he left! “Fine.” Done"), ["Mr.", "Smith waited...", "Then he left!", "“Fine.”", "Done"]);
+  assert.equal(clip("short", 10), "short");
+});
