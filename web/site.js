@@ -168,6 +168,7 @@ async function converse(spot, how, extra = {}) {
 
 async function reply(option, text) {
   const { spot } = convo;
+  if (option.startsWith("task:")) { convo = null; api.task(option.slice(5), { open: (d) => open(d, spot.key), close, toast, draw: drawWorld }); return; }
   const res = api.talk.reply(spot.id, option);
   if (res.error) return;
   convo.lines = [...convo.lines.map((l) => ({ ...l })), { text: `You: ${text}` }, ...(await voiced(res.lines))];

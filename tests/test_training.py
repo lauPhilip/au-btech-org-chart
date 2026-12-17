@@ -156,3 +156,106 @@ def test_the_bridge_applies_outcomes_to_the_session():
     assert do(action="outcome", effects=[{"kind": "nope"}])["error"]
     import training
     assert json.loads(training.apply_outcome(json.dumps({"effects": []})))["error"]
+
+
+# -- small tasks (org_chart/tasks.py) ----------------------------------------------
+
+from org_chart import tasks  # noqa: E402
+
+
+def full_team(seed=1):
+    camp = team(*[c for c in Campaign.new("mette")[0].spec.content.colleagues if c != "mette"], seed=seed)
+    camp.unlocked = list(camp.spec.rooms)
+    return camp
+
+
+def test_there_are_enough_tasks_and_they_cover_the_office():
+    book = tasks.load_tasks()
+    assert len(book) >= 20
+    assert {t["who"] for t in book.values()} == set(Campaign.new("mette")[0].spec.content.colleagues)
+    assert {t["screen"] for t in book.values()} == set(tasks.SCREENS)
+    fights = [c for t in book.values() for c in t["choices"]
+              if any(fx["kind"] == "fight" for fx in c.get("effects", []))]
+    assert len(fights) >= 4
+
+
+@pytest.mark.parametrize("tid", sorted(tasks.load_tasks()))
+def test_every_choice_of_every_task_applies_and_reads_well(tid):
+    for choice in [c["id"] for c in tasks.load_tasks()[tid]["choices"]] + ["ask"]:
+        camp = full_team()
+        view = tasks.start(camp, tid, present=list(camp.roster))
+        if choice == "ask" and not any(c["id"] == "ask" for c in view["choices"]):
+            continue
+        assert "{" not in " ".join(view["setup"] + [c["text"] for c in view["choices"]])
+        before = camp.roster[view["who"]]["xp"]
+        events, result = tasks.choose(camp, tid, choice)
+        assert result["reply"] and "{" not in result["reply"] and result["teaches"]
+        assert camp.roster[view["who"]]["xp"] > before
+        assert all(line(e) for e in events)
+        assert camp.stats["quarter"]["lessons"][-1]["id"] == tid
+        with pytest.raises(ValueError):
+            tasks.choose(camp, tid, choice)  # the task is closed
+
+
+def test_tasks_never_repeat_until_the_others_are_seen():
+    camp = full_team()
+    ids = tasks.available(camp, "factory_floor")
+    picked = []
+    for _ in range(len(ids)):
+        tid = tasks.pick(camp, ids, "factory_floor")
+        tasks.start(camp, tid)
+        tasks.choose(camp, tid, tasks.load_tasks()[tid]["choices"][0]["id"])
+        picked.append(tid)
+    assert sorted(picked) == sorted(ids)
+    assert tasks.pick(camp, ids, "x") in ids
+
+
+def test_ask_needs_the_right_colleague_near():
+    camp = team("kasper", starter="jonas")
+    assert not any(c["id"] == "ask" for c in tasks.start(camp, "kasper_chatbot")["choices"])
+    camp.roster["mette"] = {"xp": 50}
+    view = tasks.start(camp, "kasper_chatbot", present=["mette"])
+    assert view["choices"][0]["id"] == "ask" and "Mette" in view["choices"][0]["text"]
+    events, result = tasks.choose(camp, "kasper_chatbot", "ask")
+    assert result["good"] and camp.stories["kasper"]["stage"] == "progress"
+
+
+def test_a_careless_choice_queues_a_fight():
+    camp = full_team()
+    tasks.start(camp, "kasper_chatbot")
+    tasks.choose(camp, "kasper_chatbot", "connect")
+    assert outcomes.queued(camp)["problem"] == "shadow_chatbot"
+
+
+def test_the_bridge_runs_a_task_and_costs_a_slot():
+    play.new(json.dumps({"starter": "mette", "seed": 2}))
+    s = play._s
+    s.camp.roster["amira"] = {"xp": 50}
+    slot = (s.world.day, s.world.slot)
+    out = do(action="task", id="amira_friday")
+    assert out["task"]["screen"] == "inbox" and len(out["task"]["choices"]) == 3
+    out = do(action="choose", id="amira_friday", choice="check")
+    assert out["result"]["good"] and any("ready" in x for x in out["lines"])
+    assert (s.world.day, s.world.slot) != slot
+    out = do(action="task", room="factory_floor")
+    assert out["task"]["screen"] != "none"
+    import training
+    assert json.loads(training.choose(json.dumps({"id": out["task"]["id"], "choice": "nope"})))["error"]
+
+
+def test_a_team_member_who_comes_over_may_bring_a_task():
+    import talk
+    play.new(json.dumps({"starter": "nadia", "seed": 1}))
+    s = play._s
+    offers = []
+    for _ in range(12):
+        s.camp.training.pop("offered", None)
+        res = json.loads(talk.approach(json.dumps({"who": "nadia"})))
+        offers += [o["id"] for o in res.get("options", []) if o["id"].startswith("task:")]
+        do(action="advance")
+    assert offers and all(tasks.load_tasks()[o.split(":")[1]]["who"] == "nadia" for o in offers)
+    assert len(offers) < 12  # not every time
+    from world_play import end_of_week
+    while not end_of_week(s.world):
+        do(action="advance")
+    assert do(action="task", id="nadia_quiet")["error"]

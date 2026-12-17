@@ -89,6 +89,25 @@ def _beats(req: dict, scene: Scene, out: dict) -> dict:
     return out
 
 
+def _offer(req: dict, out: dict) -> dict:
+    """A team member who comes over, or whom the player walks up to, may bring
+    a small task (web/training.py):
+    their hook line and a "task:<id>" option the map opens in the panel."""
+    s = _session()
+    if req.get("save") or s is None or out.get("audience") != "team":
+        return out
+    import training
+    task = training.offer(s, out["who"])
+    if task:
+        out["lines"].append({"kind": "small_talk", "speaker": out["who"], "name": out.get("name", ""),
+                             "text": task["hook"], "key": f"task.{task['id']}",
+                             "voice": {"kind": "small_talk", "speaker": out["who"]}})
+        out["options"] = [{"id": f"task:{task['id']}", "text": task["option"]},
+                          *[o for o in out["options"] if o["id"] != "leave"],
+                          {"id": "leave", "text": "Not now, sorry."}]
+    return out
+
+
 def _talked(req: dict, step) -> dict:
     scene = _scene(req)
     return _beats(req, scene, step(scene, req["who"]))
@@ -126,13 +145,13 @@ def approach(request: str = "", who: str = "") -> str:
     the opener lines, options (Face it / Avoid it for problem characters) and
     any effects."""
     req = _parse(request, who)
-    return _answer(lambda: _talked(req, _talk.approach))
+    return _answer(lambda: _offer(req, _talked(req, _talk.approach)))
 
 
 def greet(request: str = "", who: str = "") -> str:
     """The player walks up to someone: a greeting, a remark and options."""
     req = _parse(request, who)
-    return _answer(lambda: _talked(req, _talk.greet))
+    return _answer(lambda: _offer(req, _talked(req, _talk.greet)))
 
 
 def reply(request: str = "", who: str = "", option: str = "") -> str:
