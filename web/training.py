@@ -8,6 +8,10 @@ actions, so the browser can call them through the bridge it already has:
     game.do({action: "queued"})      start the fight an outcome queued
     game.do({action: "task", id})    open a small task (or {room, screens} for a seeded pick)
     game.do({action: "choose", id, choice})   make the choice; costs one clock slot
+    game.do({action: "workshop", type})   a practice fight at the whiteboard
+    game.do({action: "rehearse"})    the AGM agenda and a mock round
+    game.do({action: "practice_act", move|swap})   one turn of a practice fight
+    game.do({action: "agm_early"})   call the AGM before week 13 (then "agm")
 
 Effects are applied by ``org_chart/outcomes.py``: morale goes into the same
 boosts a good conversation gives (``effects.py``), matchups into the notebook
@@ -20,8 +24,13 @@ import json
 
 import random
 
-from org_chart import outcomes, tasks
+import bridge
+import effects
+from org_chart import outcomes, tasks, training
+from org_chart.types import ProblemType
 from world_play import advance, end_of_week
+
+_practice = None  # the practice fight in progress; never saved, like the intro's
 
 
 def _play():
@@ -36,12 +45,39 @@ def ctx(s, req: dict) -> dict:
 
 
 def view(s) -> dict:
-    """The training state the map needs: a fight that is waiting."""
-    q = outcomes.queued(s.camp)
-    if not q:
-        return {"queued": None}
-    p = s.camp.spec.content.problems[q["problem"]]
-    return {"queued": {"problem": p.id, "name": p.name, "scale": q["scale"]}}
+    """The training state the map needs: a fight that is waiting, workshops,
+    the rehearsal and calling the AGM early."""
+    camp, q = s.camp, outcomes.queued(s.camp)
+    queued = None
+    if q:
+        p = camp.spec.content.problems[q["problem"]]
+        queued = {"problem": p.id, "name": p.name, "scale": q["scale"]}
+    late = _late(s, "workshops")
+    types = [{"id": t, "label": ProblemType(t).label, "why": training.workshop_why(camp, t) or late}
+             for t in camp.faced_types()]
+    pairs = [f"{camp._name(a)} can mentor {camp._name(b)}" for a, b in training.mentors(camp)]
+    t = outcomes.state(camp)
+    return {"queued": queued,
+            "workshop": {"why": training.workshop_why(camp) or late, "types": types, "mentors": pairs,
+                         "cost": "half a day", "blurb": outcomes.rules()["workshops"]["blurb"]},
+            "rehearsal": {"why": training.rehearsal_why(camp) or _late(s, "rehearsal"),
+                          "agenda": training.agenda(camp) if t.get("agenda_seen") else None,
+                          "blurb": outcomes.rules()["rehearsal"]["blurb"],
+                          "hidden": outcomes.rules()["rehearsal"]["hidden"]},
+            "early": {"why": training.early_why(camp), "weeks": camp.weeks_left,
+                      "bonus": training.early_bonus(camp),
+                      "confirm": outcomes.rules()["early_agm"]["confirm"].format(
+                          weeks=camp.weeks_left, bonus=training.early_bonus(camp))}}
+
+
+def _late(s, key: str) -> str:
+    """Why there is not enough of today left for a practice fight, or ""."""
+    r, world = outcomes.rules()[key], s.world
+    if s.here != r["room"]:
+        return r["why"]["room"]
+    if end_of_week(world) or world.slot + int(r["slots"]) > len(world.site.slots):
+        return r["why"]["time"]
+    return ""
 
 
 # -- actions (registered in play.ACTIONS) ------------------------------------------
@@ -109,7 +145,87 @@ def offer(s, who: str) -> dict | None:
     return {"id": tid, "hook": t["hook"], "option": tasks.rules()["option"]}
 
 
-ACTIONS = {"outcome": _outcome, "queued": _queued, "task": _task, "choose": _choose}
+# -- workshops, the rehearsal and the early AGM (org_chart/training.py) ---------------
+
+def _begin(s, battle, events, title: str) -> str:
+    global _practice
+    _practice = battle
+    bridge._battle = battle
+    place = s.world.site.rooms[s.here].name + " · practice"
+    return _play()._reply(s, events, practice={"state": bridge.state(), "known": dict(s.notebook),
+                                               "context": {"mode": "practice", "title": title,
+                                                           "place": place}})
+
+
+def _fresh(s) -> None:
+    """A practice fight lost to a reload is forgotten, and costs nothing."""
+    if outcomes.state(s.camp).get("practice") and _practice is None:
+        training.drop_practice(s.camp)
+
+
+def _workshop(s, req: dict) -> str:
+    _fresh(s)
+    if why := _late(s, "workshops"):
+        raise ValueError(why)
+    ptype = req["type"]
+    battle = training.start_workshop(s.camp, ptype)
+    return _begin(s, battle, [], f"Workshop: {ProblemType(ptype).label}")
+
+
+def _rehearse(s, req: dict) -> str:
+    _fresh(s)
+    if why := _late(s, "rehearsal"):
+        raise ValueError(why)
+    battle, events = training.start_rehearsal(s.camp)
+    return _begin(s, battle, events, "AGM rehearsal")
+
+
+def _practice_act(s, req: dict) -> str:
+    """One turn of a practice fight; at the end, experience, mentoring,
+    tiredness and half a day of the office clock."""
+    global _practice
+    if _practice is None or _practice.result:
+        raise ValueError("there is no practice fight going on")
+    battle = bridge._battle = _practice
+    ptype = battle.problem.type.value
+    turn = json.loads(bridge.act(json.dumps({k: v for k, v in req.items() if k != "action"})))
+    if turn.get("error"):
+        raise ValueError(turn["error"])
+    effects.learn(s, battle, turn["events"], ptype)
+    if not battle.result:
+        return _play()._reply(s, turn=turn)
+    kind = outcomes.state(s.camp)["practice"]["kind"]
+    events = training.finish_practice(s.camp, battle)
+    _practice, bridge._battle = None, None
+    world_events = []
+    for _ in range(int(outcomes.rules()["workshops" if kind == "workshop" else "rehearsal"]["slots"])):
+        world_events += advance(s)
+    return _play()._reply(s, events, world_events, turn=turn, result=battle.result)
+
+
+def _agm_early(s, req: dict) -> str:
+    training.call_early(s.camp)
+    return _play()._reply(s)
+
+
+def _agm(s, req: dict) -> str:
+    """The AGM, with the readiness for unused weeks if it was called early."""
+    early = training.early_readiness(s.camp)
+    out = json.loads(_play()._agm(s, req))
+    if out.get("error"):
+        return json.dumps(out)
+    out["events"], out["lines"] = early + out["events"], [_line(e) for e in early] + out["lines"]
+    return json.dumps(out)
+
+
+def _line(event: dict) -> str:
+    from org_chart.campaign_lines import line
+    return line(event)
+
+
+ACTIONS = {"outcome": _outcome, "queued": _queued, "task": _task, "choose": _choose,
+           "workshop": _workshop, "rehearse": _rehearse, "practice_act": _practice_act,
+           "agm_early": _agm_early, "agm": _agm}
 
 
 # -- direct calls --------------------------------------------------------------------

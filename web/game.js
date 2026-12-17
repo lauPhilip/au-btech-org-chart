@@ -188,6 +188,20 @@ const present = (audience, after = () => go("map")) =>
 const agm = () => (deps.engine.present.options({ audience: "board" }).given
   ? battle(act({ action: "agm" })) : present("board", () => battle(act({ action: "agm" }))));
 const queued = () => battle(act({ action: "queued" })); // a fight a task let come to a head
+/** A practice fight from a workshop or the AGM rehearsal (train.js): no week is spent. */
+function practice(out) {
+  if (out.error || !out.practice) return;
+  const p = out.practice;
+  deps.runEncounter({ state: p.state, known: gs.squad.notebook.cells,
+    ctx: { headName: "", headPortrait: "", place: p.context.place },
+    act: (a) => {
+      const r = game.do({ action: "practice_act", ...a });
+      if (r.state) apply({ ...r, lines: [], news: [] });
+      return { state: r.turn?.state, events: r.turn?.events || [], lines: r.turn?.lines || [], error: r.error, raw: r };
+    },
+    done: (turn) => debrief(turn.raw, p.context) });
+  $("gamebar").hidden = true;
+}
 const task = (id, ui) => runTask({ act, queued }, id, ui); // a small task in the panel (tasks.js)
 
 const LINE_CLASS = { promoted: "big", unlocked: "big", head_beaten: "big", level_up: "up",
@@ -199,11 +213,12 @@ function debrief(out, ctx) {
   const won = out.result === "won";
   const titles = { problem: ["Problem solved", "Not this time"],
     head: [`${ctx.title} is on your side`, `${ctx.title} is not convinced`],
-    agm: ["The board signs off", "The board says no"] };
+    agm: ["The board signs off", "The board says no"], practice: [`${ctx.title}: a good session`, `${ctx.title}: a rough session`] };
   $("result-title").textContent = titles[ctx.mode][won ? 0 : 1];
   $("result-text").textContent = won
     ? "Here is what the team got out of it."
-    : "The week is gone, but the team still learned something.";
+    : ctx.mode === "practice" ? "No week was spent, and the team learned where it struggles."
+      : "The week is gone, but the team still learned something.";
   $("result-img").src = won ? "art/scenes/key-art-squad.jpg" : "art/scenes/office-night.jpg";
   $("result").dataset.result = out.result;
   const items = (out.events || []).map((e, i) => [e.kind, out.lines[i]])
@@ -223,7 +238,7 @@ export function setupGame(d) {
   game = d.engine.game;
   cat = game.catalog();
   siteReady = setupSite({ state: () => gs, cat, more: d.engine.catalog(), act, go, speak: d.speak, talk: d.engine.talk,
-    active: () => screen === "map" && !$("map").hidden, quiet: introRunning, face, challenge, agm, present, task, queued });
+    active: () => screen === "map" && !$("map").hidden, quiet: introRunning, face, challenge, agm, present, task, queued, practice });
   $("new-game").addEventListener("click", newGame);
   $("continue").addEventListener("click", continueGame);
   $("replay-intro").addEventListener("click", replayIntro);
