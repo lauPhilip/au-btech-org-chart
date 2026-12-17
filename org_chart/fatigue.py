@@ -39,8 +39,10 @@ def tired_map(camp: "Campaign") -> dict[str, int]:
 
 
 def note_start(camp: "Campaign", battle: "Battle") -> None:
-    """Count who started tired and which pairs worked, for the final debrief."""
+    """Count who started tired and which pairs worked, and note how tired the
+    most tired squad member is going in, for the final debrief."""
     stats = camp.stats
+    stats["going_in"] = max((points(camp, c.spec.id) for c in battle.squad), default=0)
     stats["tired_starts"] = stats.get("tired_starts", 0) + sum(
         1 for e in battle.opening if e["kind"] == "tired_start")
     pairs = stats.setdefault("pairs", {})

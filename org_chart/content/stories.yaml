@@ -17,6 +17,7 @@
 #   problem: id        the encounter included this problem (heads count)
 #   problem_type: t    the encounter included a problem of this type
 #   head: id           the encounter was this department head
+#   mode: m            the encounter was of this kind: problem or head
 #   no_misfire: true   no Data & AI move misfired
 #   no_faint: true     nobody ran out of morale
 #   safeguard: true    governance was in place at the end
@@ -58,13 +59,13 @@ stories:
   freja:
     goal: A week with no meetings
     ask: Did you get your quiet week?
-    how: Give Freja three weeks of squad work away from the meeting room and department heads, or win against tech debt with her.
+    how: Give Freja five weeks of squad work away from the meeting room and department heads, or let her fix the legacy ERP herself, with Automated Tests twice and nothing misfiring.
     progress:
-      - {streak: kept_away, member: freja, rooms: [meeting_room], modes: [head], weeks: 3}
-      - {member: freja, problem_type: tech_debt}
+      - {streak: kept_away, member: freja, rooms: [meeting_room], modes: [head], weeks: 5}
+      - {member: freja, mode: problem, problem_type: tech_debt}
     complete:
-      - {streak: kept_away, member: freja, rooms: [meeting_room], modes: [head], weeks: 3}
-      - {won: true, member: freja, problem_type: tech_debt}
+      - {streak: kept_away, member: freja, rooms: [meeting_room], modes: [head], weeks: 5}
+      - {won: true, member: freja, mode: problem, problem: legacy_erp, move: automated_tests, times: 2, no_misfire: true}
     beats:
       intro: Freja would like one week without meetings, so she can actually fix things.
       progress: Freja is getting real work done. Her calendar is suspiciously empty.
@@ -147,9 +148,9 @@ stories:
   lin:
     goal: A model Søren trusts
     ask: Has Søren looked at your model yet?
-    how: Win an encounter with Lin and Søren in the same squad, friction and all.
-    progress: [{members: [lin, soren]}, {won: true, member: lin}]
-    complete: [{won: true, members: [lin, soren]}]
+    how: Win against the quarterly forecast with Lin and Søren in the same squad, friction and all, and Lin's Cash Flow model used twice.
+    progress: [{members: [lin, soren]}]
+    complete: [{won: true, members: [lin, soren], member: lin, move: cash_flow, times: 2, problem_type: budget_freeze}]
     beats:
       intro: Lin wants Søren to trust one of her models. Just one.
       progress: Lin's model is getting noticed. Søren has opened the file, which is a start.

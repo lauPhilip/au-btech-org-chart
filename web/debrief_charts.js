@@ -210,7 +210,7 @@ export function governance(p, { w, fs }) {
   return frame(w, out.height + fs * 0.6 + note.height, p.alt, ...out.kids, note.el);
 }
 
-/** Encounters per colleague, then the most tired colleague after each one. */
+/** Encounters per colleague, then the most tired squad member going into each one. */
 export function rotation(p, { w, fs }) {
   const items = p.data.map((d) => ({ ...d, _v: d.encounters }));
   const max = Math.max(...items.map((i) => i.encounters), 1);
@@ -224,7 +224,7 @@ export function rotation(p, { w, fs }) {
     const left = fs * 1.6;
     const x = (i) => left + ((w - left - fs) * i) / (p.trail.length - 1);
     const y = (v) => y0 + fs * 1.2 + sh - (sh * v) / p.max;
-    kids.push(label(0, y0, "The most tired colleague after each encounter", fs * 0.9, { "font-weight": 650 }));
+    kids.push(label(0, y0, "The most tired squad member going into each encounter", fs * 0.9, { "font-weight": 650 }));
     kids.push(s("line", { x1: r1(left), x2: r1(w - fs), y1: r1(y(p.tired_at)), y2: r1(y(p.tired_at)), stroke: BAD,
       "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
     kids.push(label(left + fs * 0.3, y(p.tired_at) + fs * 0.7, "Tired from here up", fs * 0.78, { fill: BAD }));
