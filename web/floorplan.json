@@ -119,6 +119,14 @@
       "text": "Last meeting's notes: \"Who owns the trade-fair budget?\" Nobody has written an answer yet."
     },
     {
+      "id": "lectern",
+      "room": "meeting_room",
+      "at": [350, 70],
+      "name": "The lectern",
+      "present": "colleagues",
+      "text": "A small lectern facing the long table. Once a week you can give a short talk here, with a colleague from your squad beside you."
+    },
+    {
       "id": "board_table",
       "room": "boardroom",
       "at": [1420, 455],

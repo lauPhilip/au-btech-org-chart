@@ -104,6 +104,7 @@ import bridge
 import play
 import talk
 import intro
+import present
 `);
   const caller = (mod) => (name, arg) => {
     const out = arg === undefined ? mod[name]() : mod[name](JSON.stringify(arg));
@@ -113,6 +114,7 @@ import intro
   const game = caller(py.pyimport("play"));
   const talk = caller(py.pyimport("talk"));
   const intro = caller(py.pyimport("intro"));
+  const present = caller(py.pyimport("present"));
   bridge = {
     catalog: () => call("catalog"),
     start: (request) => call("start", request),
@@ -140,6 +142,14 @@ import intro
       start: () => intro("start", {}),
       act: (request) => intro("act", request),
       finish: (how) => intro("finish", { how }),
+    },
+    // Presentations at the lectern (web/present.py).
+    present: {
+      options: (request) => present("options", request),
+      start: (request) => present("start", request),
+      play_card: (request) => present("play_card", request),
+      answer: (request) => present("answer", request),
+      abandon: () => present("abandon", {}),
     },
   };
   return bridge;
