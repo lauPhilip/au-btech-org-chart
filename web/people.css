@@ -17,3 +17,25 @@
   background: color-mix(in srgb, var(--blue) 14%, var(--paper)); }
 .persona-quirk { color: var(--muted); }
 .dlg-trust { margin-top: 0.15rem; }
+
+/* Talking with a tone (dialogue_tone.py) and dialogue at a readable pace (pace.js). */
+.dlg-choices button { display: inline-flex; align-items: center; gap: 0.5rem; }
+.dlg-key { min-width: 1.4em; padding: 0 0.3em; border-radius: 4px; font-size: 0.75em; text-align: center;
+  background: rgba(28, 39, 64, 0.1); color: var(--muted); font-family: inherit; }
+.primary .dlg-key { background: rgba(255, 255, 255, 0.25); color: inherit; }
+.tone-tag { padding: 0.05em 0.55em; border-radius: 999px; font-size: 0.74em; font-weight: 700; letter-spacing: 0.02em;
+  text-transform: uppercase; white-space: nowrap; color: var(--navy); background: var(--tone, #E8E1D2); }
+.dlg-choices [data-tone="warm"] { --tone: #F4D3C8; }
+.dlg-choices [data-tone="direct"] { --tone: #CFDCEB; }
+.dlg-choices [data-tone="curious"] { --tone: #D9E9D2; }
+.dlg-choices [data-tone="joking"] { --tone: #F3E3B0; }
+.dlg-art { position: sticky; top: 0; align-self: start; }
+.dlg-art img { transition: box-shadow 0.4s ease, filter 0.4s ease; }
+.dlg-art[data-mood="pleased"] img { box-shadow: 0 0 0 4px #7FB069; }
+.dlg-art[data-mood="calm"] img { box-shadow: 0 0 0 4px #CFC6B4; }
+.dlg-art[data-mood="worried"] img { box-shadow: 0 0 0 4px #8FA7C8; filter: saturate(0.8) brightness(0.97); }
+.dlg-art[data-mood="annoyed"] img { box-shadow: 0 0 0 4px #D9785F; filter: saturate(1.05) sepia(0.12); }
+.dlg-line.typing::after { content: "▍"; margin-left: 1px; opacity: 0.55; animation: caret 0.9s steps(2) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.dlg-lines.revealing { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .dlg-art img { transition: none; } .dlg-line.typing::after { animation: none; } }

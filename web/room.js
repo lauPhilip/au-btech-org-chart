@@ -7,39 +7,48 @@
 import { h, img, fill, chip } from "./ui.js";
 import { sceneFor } from "./map.js";
 import { trainPanel } from "./train.js";
+import { trustMeter } from "./people.js";
+import { reveal, setupPace } from "./pace.js";
 
 const MOODS = { focused: "Focused", chatty: "Chatty", busy: "Busy", stressed: "Stressed" };
 
 /**
  * The panel. ``d`` is plain data:
  *   { portrait, art, name, role, chip: {kind, label}, eyebrow, lines: [{text, quote}],
- *     choices: [{label, cost, primary, disabled, onclick}], note, closable }
+ *     choices: [{label, cost, primary, disabled, onclick, tone}], note, closable,
+ *     mood: pleased | calm | worried | annoyed, trust: state.trust entry }
+ * New lines (``fresh`` not false) appear at a readable pace (pace.js).
  */
 export function renderDialogue(el, d, onClose) {
   el.hidden = !d;
   if (!d) { el.replaceChildren(); return; }
+  if (!el.dataset.paced) { el.dataset.paced = "1"; setupPace(el); }
   fill(el,
-    h("div.dlg-art", { dataset: { disc: d.disc ?? "" } },
+    h("div.dlg-art", { dataset: { disc: d.disc ?? "", mood: d.mood ?? "" } },
       d.portrait ? img(d.portrait, "", "dlg-portrait") : img(d.art, "", "dlg-scene")),
     h("div.dlg-main", {},
       h("div.dlg-head", {},
         h("div.dlg-who", {},
           d.eyebrow ? h("p.eyebrow", {}, d.eyebrow) : null,
           h("h2", { id: "dlg-title", tabindex: "-1" }, d.name),
-          d.role || d.chip ? h("p.dlg-role", {}, d.chip ? chip(d.chip.kind, d.chip.label, "small") : null, d.role ? ` ${d.role}` : "") : null),
+          d.role || d.chip ? h("p.dlg-role", {}, d.chip ? chip(d.chip.kind, d.chip.label, "small") : null, d.role ? ` ${d.role}` : "") : null,
+          d.trust ? h("p.dlg-trust", {}, trustMeter(d.trust, true)) : null),
         d.closable === false ? null
           : h("button.secondary.dlg-close", { type: "button", onclick: onClose }, "Keep walking", h("kbd", {}, "Esc"))),
       h("div.dlg-lines", { "aria-live": "polite" },
-        (d.lines || []).map((l, i, all) => h(`p.dlg-line${l.quote ? ".quote" : ""}${i === all.length - 1 ? ".last" : ""}`, {}, l.text))),
+        (d.lines || []).map((l, i, all) => h(`p.dlg-line${l.quote ? ".quote" : ""}${l.fresh === false ? "" : ".fresh"}${i === all.length - 1 ? ".last" : ""}`, {}, l.text))),
       d.note ? h("p.fine.dlg-note", {}, d.note) : null,
       d.choices?.length ? h("div.dlg-choices", { role: "group", "aria-label": "What do you do?" },
-        d.choices.map((c) => h(`button.${c.primary ? "primary" : "choice"}`, {
-          type: "button", disabled: Boolean(c.disabled), onclick: c.onclick },
-        c.label, c.cost ? h("span.cost", {}, ` · ${c.cost}`) : null))) : null));
+        d.choices.map((c, i) => h(`button.${c.primary ? "primary" : "choice"}`, {
+          type: "button", disabled: Boolean(c.disabled), onclick: c.onclick, dataset: { tone: c.tone?.toLowerCase() ?? "" } },
+        i < 9 ? h("kbd.dlg-key", { "aria-hidden": "true" }, String(i + 1)) : null,
+        c.tone ? h("span.tone-tag", {}, c.tone) : null, h("span.dlg-say", {}, c.label),
+        c.cost ? h("span.cost", {}, ` · ${c.cost}`) : null))) : null));
+  reveal(el.querySelector(".dlg-lines"));
 }
 
 function personPanel(p, ctx) {
-  const base = { portrait: p.portrait, name: p.name, role: p.role, disc: p.discipline.id,
+  const base = { portrait: p.portrait, name: p.name, role: p.role, disc: p.discipline.id, trust: ctx.gs.trust?.[p.id],
     chip: { kind: p.discipline.id, label: p.discipline.label }, eyebrow: MOODS[p.mood] || "" };
   if (p.recruited) {
     return { ...base, lines: [{ text: ctx.chat(p), quote: true }],
