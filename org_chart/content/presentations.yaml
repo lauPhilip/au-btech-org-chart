@@ -6,6 +6,7 @@
 # its "power" multiplies the fit. A card with "context" also looks at how the
 # quarter has gone: the product's readiness or the problems you walked away from.
 # Named people interrupt with a hard question; the answer moves the mood too.
+# Cards and questions about the product need a brief (product.py).
 
 mood: {start: 0, min: -2, max: 2}
 
@@ -39,6 +40,9 @@ stage_names:
 context:
   readiness: [{from: 0, fit: -2}, {from: 30, fit: -1}, {from: 50, fit: 0}, {from: 75, fit: 1}]
   avoided: {clean: 1, each: -1}
+  # "product" (once a brief is picked): the readiness fit, and "weak" more if
+  # a quality the board values is still weak (product.py).
+  product: {weak: -1}
 
 cards:
   customer_problem: {stage: open, tag: customer, label: Lead with the customer problem,
@@ -47,6 +51,11 @@ cards:
     says: "Three slides, one decision. Here is what I need from you today."}
   big_vision: {stage: open, tag: hype, label: Open with the big vision,
     says: "This will change how the whole industry makes bricks."}
+  # Cards about the product need a brief ("needs: brief") and are offered first.
+  # Their lines fill in {brief}, {short}, {best}, {best_value}, {worst},
+  # {worst_value}, {key}, {key_value} and {feature_risk} (product_debrief.words).
+  product_open: {stage: open, tag: customer, needs: brief, label: Open with the product and who buys it,
+    says: "This is the {brief}, {short}. Let me start with who buys it, and why."}
   team_why: {stage: open, tag: purpose, needs: people, label: Start with the people behind it,
     says: "Twelve people from five departments built this. Here is why they cared."}
 
@@ -58,6 +67,8 @@ cards:
     says: "This is how ready the product is today, and what is left to do."}
   prototype_demo: {stage: case, tag: clarity, power: 2, needs: engineering, label: Show the working prototype,
     says: "Rather than tell you, let me show you. This tray came off the press this morning."}
+  product_card: {stage: case, tag: readiness, needs: brief, context: product, label: Walk through the product card,
+    says: "Here is the {brief} quality by quality. {best} is our strongest at {best_value}. {worst} is at {worst_value}, and here is the plan for it."}
   buzzwords: {stage: case, tag: jargon, label: Explain the AI architecture in detail,
     says: "The retrieval layer feeds a fine-tuned model through a vector pipeline..."}
 
@@ -69,6 +80,8 @@ cards:
     says: "We test the model on last year's orders every week. Here are the misses."}
   clean_record: {stage: risk, tag: record, context: avoided, label: Point to the problems you have solved,
     says: "We have met every problem this quarter head on. Here is the list."}
+  product_risk: {stage: risk, tag: risk, needs: brief, label: Name the risk the product's features bring,
+    says: "{feature_risk}"}
   play_down: {stage: risk, tag: hype, label: Say the risks are under control,
     says: "Honestly, there is nothing to worry about."}
 
@@ -104,6 +117,11 @@ questions:
      answers: [{text: "Here is where it stands, and what is left.", tag: readiness, context: readiness},
                {text: "Not fully. Here is what is missing and when it is done.", tag: risk},
                {text: "Completely ready.", tag: hype}]}
+  - {id: board_product, audience: board, brief: true, speaker: Henrik Dahl, role: Board member, crop: "29% 52%",
+     text: "Which of the product's qualities worries you most, and what are you doing about it?",
+     answers: [{text: "The weakest one is on the card. Here is the owner and the date it is fixed.", tag: risk},
+               {text: "The quality we value most, shown number by number.", tag: readiness, context: product},
+               {text: "None of them, honestly. It is a great product.", tag: hype}]}
   - {id: plant_time, audience: colleagues, speaker: The plant manager, portrait: art/portraits/plant-manager.jpg,
      text: "My people are already stretched. Who does the extra work?",
      answers: [{text: "Rasmus has a plan. Nobody works more than one extra shift.", tag: purpose, needs: operations, power: 2},
