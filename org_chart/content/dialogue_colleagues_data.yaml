@@ -46,6 +46,20 @@ mette:
     - "I'm not angry. I'm writing it down. That's worse."
     - "Three exceptions to the policy this week. An exception every day isn't an exception."
     - "I keep asking where the data came from and getting a shrug. The shrug is not a source."
+  remember:
+    fight_won: ["We won {problem}. I've documented how. It'll help next time.", "You took me to {problem} and we won. I may allow myself one biscuit.", "{problem}, closed. Properly closed. With a record."]
+    fight_lost: ["{problem} beat us. I've written down what went wrong. Calmly.", "We lost to {problem}. Lessons noted. In a folder. With a tab."]
+    head_won: ["{head} is on our side. I'd like that minuted."]
+    misfired: ["There was a misfire against {problem}. I want every AI move signed off next time. Gently insisting."]
+    strong_hit: ["That move against {problem} went exactly as documented. Very satisfying."]
+    fainted: ["I ran out of steam against {problem}. Noted. Not repeated."]
+    benched: ["{weeks} weeks on the bench. I've reviewed everyone's access rights. Everyone's.", "{weeks} weeks without an encounter. I've updated the AI policy twice. Version five.", "It's been {weeks} weeks. I'm not complaining. I'm noting it."]
+    tired: ["I'm tired. I've caught myself writing 'approved' on my shopping list."]
+    exhausted: ["Exhausted. I'm making mistakes in my notes. That's when I stop."]
+    new_recruit: ["I'm on the team. I'll need a list of every tool we use. Today, ideally.", "First week. I've started a register for us. Don't worry, it's short. For now."]
+    story_done: ["It happened, and it's documented. That's the part I like best."]
+    shock_data_leak: ["The chatbot rumour. I'm on it. I'd like to be in the next fight to close it."]
+    office_fire_drill: ["Fire drill. Everyone out in four minutes. I counted heads. Two missing. Both in the canteen."]
 
 kasper:
   greet:
@@ -68,7 +82,7 @@ kasper:
     - "I've got the validation accuracy up two points. Don't ask on which split."
     - "Building a demand forecast. The bricks have seasonality. So do I."
     - "Embedding the product catalogue. Every brick is a vector now. Even the weird ones."
-    - "Ninety-four point three percent. I'm going for ninety-five. For the drama."
+    - "Validation accuracy is at ninety-one. I'm going for ninety-five. For the drama."
   chatty:
     - "I built a model that predicts when the coffee machine breaks. It says Thursday."
     - "{other} keeps asking where my data comes from. Great question. Next question."
@@ -91,6 +105,20 @@ kasper:
     - "Overfitted. Badly. It memorised last year and thinks it's still last year."
     - "Someone asked me to explain the model and I realised I couldn't. Not a great feeling."
     - "I promised ninety-four percent. Reality delivered sixty-one."
+  remember:
+    fight_won: ["You took me to {problem} and we won. I'm still a bit giddy.", "We crushed {problem}! Ninety-nine percent confidence. Okay, ninety.", "{problem}, done. I'd like to fine-tune that win and run it again."]
+    fight_lost: ["{problem} beat us. My model said we'd win. My model has some explaining to do.", "We lost to {problem}. Overfitted to optimism, maybe."]
+    head_won: ["{head} is convinced! I showed them a chart. The chart did it."]
+    misfired: ["About the misfire against {problem}. Yeah. I'd like Mette to look at it next time. Don't tell her I said that.", "My move misfired against {problem}. The model was so sure. That's the problem, isn't it?"]
+    strong_hit: ["Did you see that hit on {problem}? Feature engineering, baby. Sorry. Professional voice: nice."]
+    fainted: ["I crashed against {problem}. Like a notebook with too many cells."]
+    benched: ["{weeks} weeks on the bench. I've trained four models on nothing in particular.", "{weeks} weeks without a fight. My GPU is getting lonely.", "{weeks} weeks! I've built a model predicting when you'll pick me. Confidence is dropping."]
+    tired: ["I'm tired. Loss curve's flattening. Mine, I mean."]
+    exhausted: ["Exhausted. Even my jargon's getting slow."]
+    new_recruit: ["On the team! Want me to automate something? Anything? Please?", "I'm in! First question: how many GPUs does this team come with?"]
+    story_done: ["It shipped. Clean. Signed off. I keep opening the logs to look at it."]
+    office_coffee_machine: ["The coffee machine's broken. My model said Thursday. Nobody listens to the model."]
+    office_server_reboot: ["Server reboot. My training run. Gone. I'm grieving in the canteen."]
 
 priya:
   greet:
@@ -136,3 +164,17 @@ priya:
     - "I said the data wasn't ready. It shipped anyway. Now it's my fault, apparently."
     - "I'm not slow. I'm careful. They look the same from outside."
     - "If I see one more 'quick export to Excel', I'm unplugging something."
+  remember:
+    fight_won: ["We won {problem}. The data held. I checked twice.", "You took me to {problem} and we won. I'll allow a small celebration. No dashboards.", "{problem}, done. Clean result. I like clean results."]
+    fight_lost: ["We lost to {problem}. I've traced where it went wrong. Three steps back.", "{problem} beat us. Garbage in, garbage out. I'll find the garbage."]
+    head_won: ["{head} came round. Probably the clean numbers. I'm choosing to believe that."]
+    misfired: ["Something misfired against {problem}. I'd like to see what it was trained on. Now, please."]
+    strong_hit: ["That move on {problem}. Precise. Like a well-typed column."]
+    fainted: ["I ran out of steam against {problem}. Nightly job, then a fight. Bad combination."]
+    benched: ["{weeks} weeks on the bench. I've cleaned every table we own. And some we don't.", "{weeks} weeks without a fight. The pipeline is spotless. I'm restless.", "{weeks} weeks. I've written documentation nobody will read. It's beautiful."]
+    tired: ["Tired. My queries are getting sloppy. That's my red line."]
+    exhausted: ["Exhausted. I nearly approved a null. Bench me."]
+    new_recruit: ["On the team. First question: where does our data live?", "I've joined. Please tell me nobody's using 'final_v3_REAL'."]
+    story_done: ["It's done, and it's clean. I've never said that about anything before."]
+    shock_data_leak: ["The rumour about customer data and a chatbot. I'm pulling the logs. We need Compliance in the next fight."]
+    office_server_reboot: ["Server reboot. My nightly job had better survive this."]
