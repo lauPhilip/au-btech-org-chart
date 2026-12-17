@@ -1,0 +1,114 @@
+/* The canteen's scenes (web/canteen_scene.js, canteen_board.js, canteen_games.js).
+   The art fills the window behind a panel. Lunch and the noticeboard put the
+   whole picture on a stage (.cn-stage, sized in JS) with people and cards on
+   top; the coffee machine, table football and the Friday bar use the art as a
+   backdrop. The panel sits at the bottom, and at the side on wide screens. */
+
+.cn { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  background: #2A2B33; color: var(--navy); animation: cn-in 300ms ease-out; overflow: hidden; }
+.cn[hidden] { display: none; }
+.cn.leaving { animation: cn-out 240ms ease-in forwards; }
+@keyframes cn-in { from { opacity: 0; } }
+@keyframes cn-out { to { opacity: 0; } }
+.cn-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.cn.staged .cn-bg { filter: blur(18px) brightness(0.8); transform: scale(1.1); }
+.cn-view { position: relative; min-height: 0; }
+.cn-stage { position: absolute; container-type: inline-size; box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.35); }
+.cn-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+
+.cn-panel { position: relative; margin: 0 auto var(--gap); width: min(100% - 2 * var(--gap), 60rem); max-height: 46vh; overflow: auto;
+  padding: clamp(0.8rem, 1.4vw, 1.6rem); background: var(--paper); border-radius: 0.8rem; border-top: 4px solid var(--honey);
+  box-shadow: 0 0.5rem 2rem rgba(28, 39, 64, 0.3); font-size: clamp(1rem, 0.9rem + 0.35vw, 1.6rem); overscroll-behavior: contain; }
+/* Backdrop scenes on wide screens: the panel stands at the right, the art shows beside it. */
+@media (min-aspect-ratio: 4/3) and (min-width: 900px) {
+  .cn:not(.staged) { grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr) minmax(22rem, 36%); }
+  .cn:not(.staged) .cn-panel { align-self: center; margin: var(--gap); width: auto; max-height: calc(100% - 2 * var(--gap)); }
+}
+.cn-head { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 0.6rem; }
+.cn-head h2 { margin: 0; font: 800 1.5em/1.15 var(--head); }
+.cn-head .eyebrow { margin: 0 0 0.2em; }
+.cn-close { min-height: var(--tap); display: inline-flex; gap: 0.5em; align-items: center; white-space: nowrap; }
+.cn-close kbd { font-size: 0.75em; opacity: 0.7; }
+.cn-lead { margin: 0 0 0.6em; line-height: 1.45; }
+.cn-why { margin: 0 0 0.6em; color: var(--bad); font-weight: 600; }
+.cn-note { margin: 0.5em 0 0; color: var(--muted); font-size: 0.9em; }
+.cn-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.6rem; }
+.cn-btn { min-height: var(--tap); font-size: inherit; }
+.cn-lines { margin: 0 0 0.4em; padding-left: 1.2em; line-height: 1.45; }
+.cn-lines li + li { margin-top: 0.3em; }
+.cn :focus-visible { outline: 3px solid var(--honey); outline-offset: 2px; }
+
+/* -- people ------------------------------------------------------------------------ */
+.cn-person { display: inline-flex; flex-direction: column; align-items: center; gap: 0.15em; }
+.cn-person img { width: clamp(40px, 5.2cqw, 160px); aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: var(--paper-2);
+  border: 3px solid var(--c, var(--honey)); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+.cn-person[data-disc] { --c: var(--honey); }
+.cn-person[data-disc="engineering"] { --c: var(--engineering); } .cn-person[data-disc="sales"] { --c: var(--sales); }
+.cn-person[data-disc="finance"] { --c: var(--finance); } .cn-person[data-disc="compliance"] { --c: var(--compliance); }
+.cn-person[data-disc="operations"] { --c: var(--operations); } .cn-person[data-disc="people"] { --c: var(--people); }
+.cn-person[data-disc="data_ai"] { --c: var(--data_ai); }
+.cn-name { font-size: clamp(0.75rem, 1.1cqw, 1.4rem); font-weight: 700; background: var(--paper); padding: 0 0.4em; border-radius: 0.3em; }
+.cn-panel .cn-person img { width: clamp(44px, 3.4vw, 96px); }
+.cn-panel .cn-name { font-size: 0.85em; }
+
+/* -- lunch: the tables on the stage ------------------------------------------------------ */
+.cn-table { position: absolute; transform: translate(-50%, -100%); display: grid; justify-items: center; gap: 0.6cqw; }
+.cn-seats { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4cqw; max-width: 22cqw; }
+.cn-empty { padding: 0.3em 0.7em; border-radius: 0.4em; background: rgba(246, 240, 228, 0.92); font-weight: 700; font-size: clamp(0.8rem, 1.2cqw, 1.5rem); }
+.cn-table .cn-btn { font-size: clamp(0.85rem, 1.25cqw, 1.6rem); padding: 0.3em 0.9em; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+.cn-short { display: none; }
+@container (max-width: 62rem) { .cn-long { display: none; } .cn-short { display: inline; } }
+.cn-table.mine .cn-seats { filter: drop-shadow(0 0 0.6cqw var(--honey)); }
+
+/* -- the noticeboard -------------------------------------------------------------------- */
+.nb-card { position: absolute; display: flex; flex-direction: column; gap: 0.3cqw; padding: 2.2cqw 0.9cqw 0.6cqw; overflow: hidden;
+  background: transparent; border: 0; border-radius: 0.3cqw; color: #2B2A33; text-align: left; cursor: pointer;
+  font: 500 clamp(9px, 1.05cqw, 1.5rem)/1.25 var(--body); touch-action: manipulation; }
+.nb-card:hover { background: rgba(255, 255, 255, 0.18); }
+.nb-head { font: 800 1.1em/1.1 var(--head); color: var(--navy); }
+.nb-line { display: block; }
+.nb-card.sheet { padding-top: 4.6cqw; padding-left: 3cqw; }
+.nb-sheet { margin: 0; padding-left: 1.2em; display: grid; gap: 0.25cqw; font-family: "Segoe Print", "Bradley Hand", cursive; }
+.nb-zoom { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(28, 39, 64, 0.45); padding: 3cqw; }
+.nb-zoomcard { width: min(40rem, 90%); max-height: 90%; overflow: auto; padding: 1.5rem; border-radius: 0.6rem; background: #FFFBEF;
+  box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.35); font-size: clamp(1rem, 1.9cqw, 1.8rem); line-height: 1.45; }
+.nb-zoomcard h3 { margin: 0 0 0.4em; font: 800 1.2em var(--head); }
+.nb-zoomcard p, .nb-zoomcard ol { margin: 0 0 0.6em; }
+.nb-all section h3 { margin: 0.8em 0 0.2em; font: 700 1em var(--head); }
+.nb-all ul { margin: 0; padding-left: 1.2em; }
+
+/* -- the Friday bar ---------------------------------------------------------------------- */
+.cn.evening .cn-bg, .cn.evening .cn-art { filter: sepia(0.35) saturate(1.2) brightness(0.62) hue-rotate(-12deg); }
+.cn.evening::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 20%, rgba(255, 186, 90, 0.35), transparent 60%), linear-gradient(rgba(60, 30, 70, 0.25), rgba(30, 20, 40, 0.35)); }
+.cn-view, .cn-panel { z-index: 2; }
+.cn-lights { position: absolute; left: 0; right: 0; top: 4vh; height: 3rem; z-index: 2; pointer-events: none;
+  background: radial-gradient(circle at 50% 70%, #FFE2A0 0 0.28rem, rgba(255, 200, 110, 0.55) 0.3rem, transparent 0.9rem) 0 0 / 4.5rem 100% repeat-x;
+  border-top: 2px solid rgba(40, 30, 20, 0.5); border-radius: 50% 50% 0 0 / 30% 30% 0 0; animation: cn-glow 3.2s ease-in-out infinite alternate; }
+@keyframes cn-glow { to { opacity: 0.72; } }
+.cn-week { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+.cn-teller { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 0.8rem; align-items: start;
+  padding: 0.6rem; border-radius: 0.6rem; background: #FFFBEF; border: 1px solid var(--line); }
+.cn-teller.low { border-color: var(--honey); background: #FFF4DA; }
+.cn-teller .cn-btn { grid-column: 2; justify-self: start; }
+.cn-said p { margin: 0 0 0.3em; font-style: italic; line-height: 1.4; }
+
+/* -- table football ---------------------------------------------------------------------- */
+.fb-q { margin: 0.8em 0 0.3em; font: 700 1em var(--head); }
+.fb-pick { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.fb-who { min-height: var(--tap); min-width: var(--tap); padding: 0.3rem 0.6rem; border-radius: 0.6rem; border: 2px solid var(--line);
+  background: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.fb-who[aria-checked="true"] { border-color: var(--blue); background: #E6ECFA; }
+.fb-status { margin: 0 0 0.5em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fb-pitch { position: relative; height: clamp(56px, 7vh, 120px); border-radius: 0.6rem; overflow: hidden;
+  background: repeating-linear-gradient(90deg, #3E7A4E 0 10%, #448553 10% 20%); border: 3px solid #E9E2CF; }
+.fb-zone { position: absolute; top: 0; bottom: 0; background: rgba(227, 179, 76, 0.55); border-inline: 3px solid var(--honey); }
+.fb-ball { position: absolute; top: 50%; width: clamp(22px, 2.4vw, 48px); aspect-ratio: 1; border-radius: 50%; background: #fff;
+  transform: translate(-50%, -50%); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4); }
+.fb-said { min-height: 1.5em; margin: 0.4em 0 0; font-weight: 800; }
+.fb-shoot { min-height: 64px; min-width: 10rem; font-size: 1.2em; display: inline-flex; gap: 0.6em; align-items: center; justify-content: center; }
+.fb-shoot kbd { font-size: 0.65em; opacity: 0.8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cn, .cn.leaving, .cn-lights { animation: none; }
+}
