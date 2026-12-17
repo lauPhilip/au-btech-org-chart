@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from . import quarter_log
+from . import quarter_log, trust
 from .campaign_content import VALUES
 
 if TYPE_CHECKING:
@@ -42,6 +42,7 @@ class RecruitMixin:
         spec = self.spec.content.colleagues[cid]
         self.location = self.spec.colleague_rooms[cid]
         self.talk = {"who": cid, "misses": 0}
+        trust.meet(self, cid)
         events = [{"kind": "meet", "who": spec.name, "role": spec.role,
                    "pitches": self.spec.pitches}]
         if chatty:
