@@ -1,0 +1,99 @@
+# What each colleague says in the canteen (org_chart/canteen.py and
+# canteen_social.py), written to docs/voices.md.
+#
+#   table    two lines they might say at your lunch table
+#   week     how their week went at the Friday bar, by how much they trust
+#            you: good, fine or low
+#   unhappy  the hint a colleague who trusts you little drops at the Friday bar
+#   drink    what they say when you buy them a drink
+#   cake     their thanks when you turn up for their birthday cake
+#   missed   what they say next time you meet, if you missed their cake
+#
+# The Friday bar adds the latest beat of their personal story (stories.yaml),
+# so the week's lines also show how far it has come.
+
+colleagues:
+  jonas:
+    table: ["I drew the new connector on a napkin this morning. Then I ate my lunch off the napkin. Lovely week.", "Line two was humming at ten. That's the sound of a mould that's happy with its draft angles."]
+    week: {good: "Good week. The parts came out clean, and the team listened when I said 'give it a minute to cool'.", fine: "A normal week. A few warm parts, a few cold ones. Nothing a napkin couldn't fix.", low: "Quiet week. I sketched a lot and nobody asked to see the sketches."}
+    unhappy: "I'll be honest, since it's Friday. I'm not sure my drawings land anywhere these days."
+    drink: "Can do. A small one. Thank you, that's kind."
+    cake: "You came. That's lovely. Have the corner piece, it has the most icing."
+    missed: "You missed the cake on my birthday. No harm done. There was a napkin drawing of you, though."
+  freja:
+    table: ["Deleted four hundred lines today. Best lunch of the week.", "Someone booked a meeting about the build. I fixed the build. Meeting still on."]
+    week: {good: "Good week. Two meetings. Both short. You did that.", fine: "Fine. Prod stayed up. Mostly.", low: "Long week. Lots of invites. No agendas."}
+    unhappy: "Honest version? Feels like I fix things and nobody asks why they broke."
+    drink: "Fine. Thanks. That's nice of you."
+    cake: "You came. Noted. Thanks."
+    missed: "You missed my birthday cake. It's fine. Put it in a message next time."
+  amira:
+    table: ["Oh, you have to try the rye bread today. Honestly, I promised the Aarhus client a loaf.", "The Aarhus account rang twice this morning, both times to say lovely things. I'm framing the voicemail."]
+    week: {good: "Wonderful week, honestly. The client loved the samples and I only promised one impossible thing.", fine: "Busy week. Lots of Thursdays. I made most of them real.", low: "A tiring week. I smiled so much my face hurts, and not in the nice way."}
+    unhappy: "Can I say something? I feel like I'm promising things on behalf of a team that doesn't quite have my back."
+    drink: "Oh, absolutely, leave it with me. Thank you, that's lovely."
+    cake: "You came! Oh, that's lovely. I saved you the slice with the brick on it."
+    missed: "You missed my birthday cake, you know. Don't worry, I've promised the client you'll be at the next one."
+  mikkel:
+    table: ["You know the guy from the toy shop in Herning? His spaniel ate a sample. Best demo we've ever done.", "Lunch is a sales tool, mate. I just haven't found the buyer at this table yet."]
+    week: {good: "Top week, mate. Three coffees with buyers, two of them said yes, one spaniel liked me.", fine: "Decent week. A few leads, a few pastries. Trust me, it adds up.", low: "Slow week. A lead went cold and I'm taking it personally."}
+    unhappy: "Between us? I keep bringing people in and I'm not sure anyone here notices."
+    drink: "Done. Consider it done. Cheers, mate."
+    cake: "Knew you'd come. I told the whole canteen you'd come."
+    missed: "Missed my birthday cake, mate. I had a speech and everything."
+  soren:
+    table: ["The soup has gone up by two kroner. I've noted it.", "Cake on Tuesday cost four hundred and twelve kroner. It was in the plan."]
+    week: {good: "A good week. The numbers reconciled on the first try. That happens twice a year.", fine: "A normal week. Eleven spreadsheets, one discrepancy. Found it.", low: "A long week. The forecast moved three times and nobody told me why."}
+    unhappy: "For the record, I don't think anyone reads my notes before they spend the money."
+    drink: "It's in the budget. Thank you."
+    cake: "You came. I budgeted for one more slice. Precisely enough."
+    missed: "You missed my birthday cake. The slice I set aside for you was written off on Friday."
+  lin:
+    table: ["I've modelled the canteen queue. If we all came at five past twelve, we'd save nine minutes a day.", "Technically, the rye bread is the best value on the counter. I ran three scenarios."]
+    week: {good: "Good week. My model and Søren's agreed, which I'm choosing to call a scenario of its own.", fine: "Fine. Scenario three held. Scenarios one and two are in a better place now.", low: "Hard week. My model says one thing and nobody wants to hear it."}
+    unhappy: "Can I be honest? I'm not sure my numbers count for much on this team."
+    drink: "The model says yes. Thank you."
+    cake: "You came. I'd put you at eighty percent likely, so this is a nice result."
+    missed: "You missed my birthday cake. I had you at eighty percent. I'll update the model."
+  mette:
+    table: ["I reviewed the canteen's allergen list this morning. It's in order. Precisely in order.", "Birgitte and I have lunch on Wednesdays. Today is not Wednesday, but I'm glad you sat down."]
+    week: {good: "A good week. Everything that shipped was signed off first. In writing.", fine: "A steady week. Two access reviews, both closed. Calmly.", low: "A difficult week. Things moved faster than the paperwork, and I noticed."}
+    unhappy: "I'll say it once, calmly. I don't feel I'm being asked before things are decided."
+    drink: "Yes, thank you. Once it's documented. I'm joking."
+    cake: "You came. I'll note that down. Kindly."
+    missed: "You missed my birthday cake. I'm not upset. I simply noticed."
+  birgitte:
+    table: ["In principle, lunch is a break. Subject to the forecast, of course.", "Version eleven of the vendor contract arrived during the soup. I've read clause nine twice."]
+    week: {good: "A good week, strictly speaking. Nobody signed anything without me.", fine: "A busy week. Version eleven. Possibly twelve by Monday.", low: "A tiring week. Two things were signed before I saw them."}
+    unhappy: "Provided you want my view: I feel the team goes round me rather than through me."
+    drink: "In principle, yes. Thank you."
+    cake: "You came. Strictly speaking, that wasn't required. I'm glad you did."
+    missed: "You missed my birthday cake. Not as drafted, I'd have said."
+  rasmus:
+    table: ["First the soup, then the bread, then back to the board. Done.", "Granulate came on time today. I put it on the board in green."]
+    week: {good: "Good week. The board went green on Thursday. I took a photo.", fine: "Normal week. Two slots slipped, both back on the board.", low: "Rough week. The board is mostly red and nobody looked at it."}
+    unhappy: "Straight answer? It feels like nobody looks at the board until it's too late."
+    drink: "I'll put it on the board. Thanks."
+    cake: "You came. First cake, then coffee, then the board. Good."
+    missed: "You missed my birthday cake. There was a slot for you on the board."
+  nadia:
+    table: ["And how are you, really? You've had a lot on.", "I've got biscuits in my bag if the cake runs out. How come you're asking? You didn't. I'm offering."]
+    week: {good: "A lovely week, really. People checked in on each other without me asking. How was yours?", fine: "A full week. Lots of one-to-ones. And you? How are you holding up?", low: "A heavy week. Everyone's tired at once. Is it just me, or have you noticed it too?"}
+    unhappy: "Can I ask you something? Do you ever check in on me, or only on the team?"
+    drink: "Of course. Thank you. And how are you?"
+    cake: "You came! That means a lot, really. Tea?"
+    missed: "You missed my birthday cake. How come? I'm asking because I care, not to tell you off."
+  kasper:
+    table: ["My coffee-machine predictor says it breaks again Thursday. Ninety-four point two percent.", "Ran a fine-tune over lunch. Loss curve looks gorgeous. I'll show you later."]
+    week: {good: "Massive week. Shipped two models, and Mette only sighed once.", fine: "Good week. The training run finished. The results are... interesting.", low: "Tough week. My model was confidently wrong in front of the plant manager."}
+    unhappy: "Real talk? I feel like I'm the guy you call when the demo needs a chart, and that's it."
+    drink: "Easy. Cheers. Ninety-nine percent sure I'll remember this."
+    cake: "You came! My model predicted it. Okay, I didn't have a model. I hoped."
+    missed: "You missed my birthday cake. My predictor had you at ninety-four percent. Painful."
+  priya:
+    table: ["Someone stored the lunch rota as final_v3_REAL. I've fixed it.", "The nightly job ran clean. I'm having the soup to celebrate."]
+    week: {good: "Good week. No nulls in prod. Kasper used the clean tables.", fine: "Normal week. The 3am job failed once. Once.", low: "Bad week. Someone trained on yesterday's broken extract."}
+    unhappy: "Since you asked. I don't think anyone reads the lineage notes but me."
+    drink: "Yes. After the checks. Thanks."
+    cake: "You came. That's correct."
+    missed: "You missed my birthday cake. It's in the log."

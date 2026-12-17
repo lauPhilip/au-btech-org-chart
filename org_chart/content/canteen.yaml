@@ -1,0 +1,138 @@
+# The canteen (org_chart/canteen.py and canteen_social.py): lunch at the
+# tables, the coffee machine, the noticeboard, table football, the Friday bar
+# and birthday cake. What each colleague says lives in canteen_voices.yaml.
+# Every change to the quarter goes through the outcomes contract
+# (docs/training.md), trust included ({kind: trust}, docs/trust.md). Each
+# trust change's "why" is in whys below and finishes the trust line's sentence.
+
+room: canteen
+
+# Lunch at the tables. Who sits where comes from the world: colleagues in the
+# canteen now, plus a few team members who came over for lunch. The last
+# table is always kept free, so the player can sit alone.
+lunch:
+  tables: 4
+  seats: 4                 # colleagues per table; the player takes the end seat
+  extra: {chance: 0.35, most: 2}   # team members not in the canteen who come for lunch
+  trust: 2                 # trust with each colleague the player sits with
+  story_chance: 0.25       # a team member at your table moves their story on
+  names: [By the window, Under the lamp, The long table, By the sofa corner]
+
+# Two people with friction (relationships.yaml) at one table can get on
+# better or worse. The roll is kinder when the player sits with them.
+friction:
+  together: 0.6            # chance a friction pair at lunch shares a table
+  heal_with_you: 0.7
+  heal_without: 0.35
+  eased: 0.5               # the friction's numbers next encounter, times this
+  worse: 1.5
+  lasts: 1                 # weeks the easing waits for an encounter with both
+
+# The coffee machine on the side counter. When the office event is on, it is
+# broken: an Engineering colleague in the canteen or the squad can fix it, or a
+# recruited one can be called over. Leaving it makes the squad start this
+# week's encounter a little grumpy.
+coffee:
+  event: coffee_machine
+  fixer: engineering
+  fix: {morale: 5, trust: 3, slots: 1}
+  leave: {morale: -4}
+  grab: {per: slot}
+
+# Table football: a short timing game with a colleague in the canteen.
+football:
+  seconds: 20
+  shots: 3
+  trust: 2                 # with your partner, one more per goal
+  rival_trust: 1           # with a second colleague who plays against you
+  slots: 1
+  per: day
+
+# The Friday bar: Friday evening in the canteen, once a week.
+friday:
+  day: Friday
+  slot: evening
+  most: 4                  # colleagues who tell you about their week
+  drink_trust: 4
+  low: -15                 # trust below this (-100 to 100, docs/trust.md) and they hint they are unhappy
+  high: 15                 # trust from this up counts as a good week (and keen on the sign-up sheet)
+
+# Birthday cake in the canteen on the day of the birthday office event.
+birthday:
+  event: birthday
+  morale: 6
+  trust: 3
+  missed: -2
+
+# The noticeboard: no clock cost.
+board:
+  rumours: 2
+  ads: 3
+
+lines:
+  table_empty: "You take the free table by yourself. The soup is good, and nobody asks you about the forecast."
+  table_quiet: "{who} {verb} glad of the company. Lunch is quiet in a good way."
+  lunch_trust: "Lunch with {who}: a little more trust."
+  pair_eased: "{a} and {b} shared a table and, against the odds, a laugh. Their friction will be softer next time they work together."
+  pair_strained: "{a} and {b} shared a table and it did not go well. Their friction will be worse next time they work together."
+  pair_softened: "{a} and {b} have been getting on better since lunch: their friction is softer today."
+  pair_sharpened: "{a} and {b} have not forgotten that lunch: their friction is sharper today."
+  coffee_fixed: "{who} opens the side panel, finds the blocked valve and has the machine grinding again. The canteen cheers, quietly."
+  coffee_left: "You leave the machine alone. The canteen sighs. People will be a bit grumpier until Friday."
+  coffee_grumpy: "No coffee all week: the squad starts {amount} morale down."
+  coffee_called: "{who} is on the way over with a screwdriver."
+  football: "Table football with {who}: {score} of {shots}. {verdict}"
+  football_trust: "{who} enjoyed that: a little more trust."
+  drink: "You buy {who} a drink. {line}"
+  birthday_cake: "You make it to {who}'s birthday cake in the canteen. {who} notices."
+  birthday_missed: "You missed {who}'s birthday cake. {who} noticed."
+  coffee_grab: ["You grab a coffee. It is hot, strong and slightly too much like the rye bread.", "The machine grinds, hisses and hands you a perfectly ordinary coffee. Bliss.", "You grab a coffee and read the noticeboard over the rim of the cup.", "One coffee, black. Someone has written 'descale me' on the machine in marker."]
+  verdict: ["A defeat with dignity.", "Respectable.", "A proper match.", "A clean sweep. Nobody will hear the end of it."]
+
+# Why trust moved: finishes "Kasper trusts you a little more (+2): ...".
+whys:
+  lunch: you sat with them at lunch
+  coffee: you asked them to fix the coffee machine
+  football: you played table football together
+  football_rival: you played table football against them
+  drink: you bought them a drink at the Friday bar
+  cake: you came to their birthday cake
+  missed: you missed their birthday cake
+
+why:
+  room: Walk to the canteen first.
+  busy: Finish what you are doing first.
+  evening: The canteen is closing for the day.
+  lunch: You already had lunch together today.
+  broken_none: "Nobody here can fix it. An Engineering colleague could."
+  fixed: The coffee machine is working again.
+  grabbed: You have just had a coffee. Give it an hour.
+  football_day: You already played table football today.
+  football_nobody: There is nobody in the canteen to play with.
+  friday_not: The Friday bar opens on Friday evening.
+  friday_done: You have already been to this week's Friday bar.
+  friday_nobody: Nobody from the team is at the Friday bar.
+
+# What the noticeboard says. The cards are filled in code.
+board_text:
+  title: The canteen noticeboard
+  events: This week
+  quiet: A quiet week. Someone has drawn a cinnamon swirl.
+  news: Pinned by management
+  rumours: Overheard at lunch
+  signup: Friday bar sign-up
+  signup_none: Nobody has signed up yet.
+  ads: We are hiring
+  ads_none: Every desk is filled. For now.
+  # True hints about the type chart: {discipline} is strong against {type}.
+  rumour: ["Overheard: when it is {type}, get {discipline} in the room.", "Word is that {discipline} make short work of {type}.", "Someone wrote on a napkin: {type}? Ask {discipline}."]
+  # What a job ad says for each value, in plain words.
+  ad_value:
+    purpose: "for someone who wants to know who the product is for"
+    pay: "for someone who likes a bonus that is written down"
+    flexibility: "for someone who likes to choose their own hours"
+    growth: "for someone who wants to learn something new every week"
+  ad: "{discipline} ({room}): a role {value}."
+
+# Who is coming to the Friday bar, by the colleague's mood.
+signup_chance: {chatty: 0.9, focused: 0.5, busy: 0.3, stressed: 0.4}
