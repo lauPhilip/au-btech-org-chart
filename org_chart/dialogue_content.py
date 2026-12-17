@@ -1,6 +1,7 @@
 """Load the dialogue and office-event files and check them against the game.
 
-The lines live in ``content/dialogue_*.yaml`` and ``content/office_events.yaml``.
+The lines live in ``content/dialogue_*.yaml`` and ``content/office_events.yaml``;
+the colleagues' own lines are split over ``dialogue_colleagues*.yaml``.
 This module reads them once, checks that every colleague, problem, room, slot
 and mood they name exists, and that every template only uses known slots, so
 a line can never show a stray ``{brace}`` in the game.
@@ -57,9 +58,21 @@ def _read(name: str) -> dict:
     return yaml.safe_load(path.read_text("utf-8"))
 
 
+def _read_all(prefix: str) -> dict:
+    """Merge every ``<prefix>*.yaml`` file; a key may only appear in one of them."""
+    out: dict = {}
+    folder = resources.files("org_chart").joinpath("content")
+    for path in sorted(folder.iterdir(), key=lambda p: p.name):
+        if path.name.startswith(prefix) and path.name.endswith(".yaml"):
+            part = yaml.safe_load(path.read_text("utf-8")) or {}
+            _need(not set(part) & set(out), f"{path.name}: {sorted(set(part) & set(out))} twice")
+            out.update(part)
+    return out
+
+
 @lru_cache(maxsize=1)
 def load_dialogue() -> Dialogue:
-    data = Dialogue(colleagues=_read("dialogue_colleagues.yaml"),
+    data = Dialogue(colleagues=_read_all("dialogue_colleagues"),
                     shared=_read("dialogue_shared.yaml"),
                     relations=_read("dialogue_relations.yaml"),
                     world=_read("dialogue_world.yaml"),

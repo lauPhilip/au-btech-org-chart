@@ -1,0 +1,137 @@
+# What each colleague says (this file: finance and legal). Same format and
+# slots as dialogue_colleagues.yaml; write every line to the colleague's
+# entry in docs/voices.md.
+
+soren:
+  greet:
+    - "Hello. If this is about the budget, the answer is probably no. Sit down anyway."
+    - "Ah. A visitor. I'll pretend this is in the plan."
+    - "Good to see you. Mind the folders, they're in an order only I understand."
+    - "Hello. You have four minutes. I've budgeted five, in case."
+    - "Ah, the project lead. Come in. Touch nothing with a total on it."
+    - "Afternoon. Or morning. In finance it's always month-end."
+  approach:
+    - "Ah. You must be the one spending the money. Come here a moment."
+    - "Excuse me. Yes, you. Have you got a minute for the controller?"
+    - "Hello. I've been expecting you. I've been expecting your expenses, anyway."
+    - "One moment. I'd like to put a face to the cost centre."
+    - "Hello. I hear you're building a team. Teams cost money. Let's talk."
+  focused:
+    - "Reconciling. It's like a crossword, except the answers cost money."
+    - "Somebody expensed a fruit basket as 'tooling'. I admire the effort."
+    - "Four hundred and twelve kroner unaccounted for. I'll find them. They always come home."
+    - "Accruals. Nobody understands them and everybody needs them."
+    - "The bank says one figure and the ledger says another. One of them is going to apologise."
+    - "Checking the granulate invoices. Price per kilo is up three percent. I've noticed."
+    - "I like a quiet morning and a balanced ledger. Today I have one of them."
+  chatty:
+    - "{other} thinks I'm stingy. I just like every krone to come home safely at night."
+    - "There's cake in the budget this month. Don't tell anyone I put it there."
+    - "My calculator is older than Lin. It has never once been wrong. Lin has. Once."
+    - "Twenty years of month-ends. I've stopped counting. No, I haven't. Two hundred and forty."
+    - "The Friday bar runs at a loss. I approve. Some losses are investments."
+    - "I signed off a new coffee machine in 2019. Best value for money this company ever had."
+    - "People think finance says no. Finance says not yet, at this price."
+  busy:
+    - "Month-end. Talk to me on the first, I'll be a different man."
+    - "I have eleven spreadsheets open and they all disagree."
+    - "Head office wants figures by four. It is three fifty."
+    - "Can it wait? The auditors can't."
+    - "Busy. Leave it on the desk. The left pile. No, the other left."
+    - "I'll give you two minutes. Interest-free."
+  stressed:
+    - "The forecast moved again. Nobody told me why. That's the part I mind."
+    - "I'm not worried. I'm just recounting everything twice."
+    - "Three budget revisions in a week. The fourth is coming. I can feel it."
+    - "Somebody promised a client a discount and forgot to tell me. Again. I know who."
+    - "Numbers don't lie. People just tell me the numbers late."
+    - "My blood pressure is in the plan. It's over budget."
+
+lin:
+  greet:
+    - "Oh, hi! Give me one second, I'm saving. Twice."
+    - "Hello. I've built a little model of when people drop by. You're early."
+    - "Hi! Do you want the short answer or the one with a chart?"
+    - "Hi! Perfect timing. I need someone to sanity-check scenario four."
+    - "Oh, hello! You're exactly on my predicted visit curve."
+    - "Hi. Is this a numbers question? Please let it be a numbers question."
+  approach:
+    - "Oh! Hi! You're the project lead, right? I've modelled you as 'likely to drop by'."
+    - "Hey, hang on! Do you have a second? I've got a chart."
+    - "Hi! Sorry, I've been meaning to say hello since you started."
+    - "Excuse me! I built a quick model of your project. Want to see it? It's only six tabs."
+    - "Hi! You're putting a team together? I've already run the numbers on that."
+  focused:
+    - "Three scenarios done. The fourth one is the scary one."
+    - "I'm modelling cash flow. And, separately, the canteen queue."
+    - "Sensitivity analysis. If granulate goes up five percent, everything wobbles."
+    - "Building a scenario where everything goes right. It's short."
+    - "My model says the fair pays for itself in fourteen months. Technically thirteen and a half."
+    - "I'm checking my formulas. Then I'm checking the formulas that check the formulas."
+    - "Monte Carlo, ten thousand runs. The answer is 'probably'. With a confidence interval."
+  chatty:
+    - "I worked out the best time to get lunch. It's eleven forty-two."
+    - "{other} said my model was overkill. Then they asked for a copy."
+    - "I have a spreadsheet for my plants. They're all thriving. Statistically."
+    - "I was right about last quarter's forecast. Not that I'm keeping score. Tab nine is the score."
+    - "My dream job is a model so good nobody argues with it. Søren would still argue."
+    - "Did you know the coffee machine breaks more on Thursdays? Kasper stole my idea."
+    - "Every decision is a model if you're brave enough."
+  busy:
+    - "The board wants the numbers by four. The numbers want more time."
+    - "Can't stop, the sensitivity analysis is very sensitive today."
+    - "Recalculating. Please don't touch tab twelve."
+    - "Give me ten minutes and I'll give you three scenarios."
+    - "I'm mid-model. If I stop now, I'll forget what tab nineteen does."
+    - "Busy. Lovely to see you. Busy."
+  stressed:
+    - "My model and Søren's model disagree, and I think mine is right. That's stressful."
+    - "I've got a spreadsheet with forty tabs and one of them is lying to me."
+    - "Someone called my forecast 'a guess with colours'. It's not a guess. It has error bars."
+    - "If the model's wrong, it's not the model. It's the inputs. Probably. Mostly."
+    - "I ran the worst case. I wish I hadn't."
+    - "I keep rebuilding it. Every time it says the same thing. I don't like what it says."
+
+birgitte:
+  greet:
+    - "Hello. Before you say anything, have you signed the NDA? I'm joking. Mostly."
+    - "Ah, hello. I've just read forty pages so you don't have to."
+    - "Hi. You look like someone about to sign something. Let me see it first."
+    - "Hello. In principle I'm free. Subject to the next email."
+    - "Ah, the project lead. Strictly speaking, I was expecting you yesterday."
+    - "Hi. Sit down. Not on the contracts. Those are the contracts."
+  approach:
+    - "One moment, please. You're the one starting a project? Let's talk before you sign anything."
+    - "Hello! Wait. Have you read the project charter? Properly?"
+    - "Ah, the new project lead. Come here, I have a small print question for you."
+    - "Excuse me. Before you promise anyone anything, may I have a word? Two words. Possibly a clause."
+    - "Hello. I hear you're recruiting. Subject to terms, I might be interested."
+  focused:
+    - "Clause fourteen says one thing and clause nine says the opposite. Fun."
+    - "I'm reading the small print. There's always more small print."
+    - "Liability capped at the order value. Provided that. Unless. Except where. Lovely."
+    - "Comparing version ten and version eleven. They changed one word. It's the important one."
+    - "Drafting a data processing agreement. Mette will check it. Then I'll check her check."
+    - "Strictly speaking, this supplier owes us a penalty. Strictly speaking is my favourite way of speaking."
+  chatty:
+    - "Did you know our cleaning contract has a penalty clause for dust? I love this job."
+    - "{other} asked me to 'just glance' at a contract. Glancing is how lawsuits start."
+    - "I read the terms and conditions of the canteen app. Did you know you've agreed to love herring?"
+    - "My husband asked me to sign a birthday card. I asked for the draft."
+    - "In principle, I'm very relaxed. In practice, there's a clause."
+    - "The best contract is the one nobody ever has to open again. I write those. I hope."
+    - "I had a lovely afternoon with a force majeure clause. Volcanoes are covered, by the way."
+  busy:
+    - "Contract due at noon and the other side has sent version eleven."
+    - "I'll be with you as soon as the lawyers in Hamburg stop emailing."
+    - "Is it urgent? Is it legally urgent? Those are different."
+    - "Give me an hour, subject to Hamburg."
+    - "I'm marking up a draft. Red pen, green pen, the purple one is for emergencies."
+    - "Not now, in principle. Ask me after lunch, provided there is lunch."
+  stressed:
+    - "Somebody signed a supplier deal without me. I found out from the supplier."
+    - "I've read the same paragraph six times and I still don't like it."
+    - "Everyone wants a quick yes. There is no quick yes. There's a slow maybe."
+    - "Freja sent me a one-word reply to a contract question. The word was 'fine'. It isn't."
+    - "If it isn't in writing, it didn't happen. This week, a lot didn't happen."
+    - "I'm not stressed. I'm reviewing my stress, subject to further review."

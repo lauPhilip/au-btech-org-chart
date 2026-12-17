@@ -30,16 +30,16 @@ words:
 
 # Remarks about the room you are standing in.
 rooms:
-  reception: ["The plant by the door is plastic. It took me two years to notice.", "Visitors always ask about the giant brick in the lobby. It's hollow, by the way."]
-  sales_floor: ["It's never quiet on the sales floor. Someone is always on speaker.", "The samples cabinet is a mess. Every brick in there was promised to someone."]
-  open_office: ["The open office is lovely until someone eats a herring sandwich at their desk.", "Someone turned the radiator up again. It's a quiet war."]
-  meeting_room: ["This room is booked every hour of the week, mostly by people who don't show up.", "The whiteboard in here still has last year's strategy on it. Nobody dares wipe it."]
-  boardroom: ["Even the chairs in the boardroom look disappointed in me.", "I always whisper in here. I don't know why."]
-  finance_office: ["It's so quiet in finance. You can hear the spreadsheets thinking.", "There's a calculator in here older than me, and it's still right."]
-  data_corner: ["The data corner has three monitors per person and no daylight.", "Someone left a sticky note on the screen saying 'do not retrain'. Ominous."]
-  server_room: ["It's always cold in here. The servers like it. I don't.", "Don't lean on that rack. It's held together by optimism and a cable tie."]
-  factory_floor: ["Smell that? Warm plastic. Best smell in Jutland.", "You get used to the noise. Then you go home and the silence is weird."]
-  canteen: ["The rye bread is good today. Get there before sales does.", "The coffee machine makes one good cup an hour. Timing is everything."]
+  reception: ["The plant by the door is plastic. It took me two years to notice.", "Visitors always ask about the giant brick in the lobby. It's hollow, by the way.", "The visitors' book has a page just for people who got lost looking for the factory."]
+  sales_floor: ["It's never quiet on the sales floor. Someone is always on speaker.", "The samples cabinet is a mess. Every brick in there was promised to someone.", "Somebody rang the deal bell by accident. We all clapped anyway."]
+  open_office: ["The open office is lovely until someone eats a herring sandwich at their desk.", "Someone turned the radiator up again. It's a quiet war.", "Every desk in here has one plant, one mug and one opinion about the window."]
+  meeting_room: ["This room is booked every hour of the week, mostly by people who don't show up.", "The whiteboard in here still has last year's strategy on it. Nobody dares wipe it.", "The chairs in here are designed for meetings of exactly twenty minutes."]
+  boardroom: ["Even the chairs in the boardroom look disappointed in me.", "I always whisper in here. I don't know why.", "There's a portrait of the founder in here. He looks like he'd want the minutes."]
+  finance_office: ["It's so quiet in finance. You can hear the spreadsheets thinking.", "There's a calculator in here older than me, and it's still right.", "Finance keeps the good biscuits. They're in the budget, apparently."]
+  data_corner: ["The data corner has three monitors per person and no daylight.", "Someone left a sticky note on the screen saying 'do not retrain'. Ominous.", "The data corner runs warm. Three GPUs and Kasper's enthusiasm."]
+  server_room: ["It's always cold in here. The servers like it. I don't.", "Don't lean on that rack. It's held together by optimism and a cable tie.", "Somebody labelled one server 'do not touch, ask Freja'. Nobody asks Freja."]
+  factory_floor: ["Smell that? Warm plastic. Best smell in Jutland.", "You get used to the noise. Then you go home and the silence is weird.", "Line two has a rhythm. After a week you start walking in time with it."]
+  canteen: ["The rye bread is good today. Get there before sales does.", "The coffee machine makes one good cup an hour. Timing is everything.", "Thursday is meatballs. You can tell by the queue."]
 
 # Remarks about the time of day.
 slots:
@@ -50,11 +50,11 @@ slots:
 
 # Remarks about the day of the week.
 days:
-  Monday: ["Monday. Everyone's inbox is a crime scene.", "New week, same backlog."]
-  Tuesday: ["Tuesday is the day things actually get done. Nobody knows why.", "Tuesday. Too late to plan, too early to panic."]
-  Wednesday: ["Wednesday. Halfway to the weekend, halfway through the to-do list. Not quite.", "Is it Wednesday? Feels like a Thursday."]
-  Thursday: ["Thursday. Somebody's going to book a Friday meeting. I can feel it.", "Thursday is when the week tells you what it really thinks of your plans."]
-  Friday: ["Friday! Nobody start anything big.", "It's Friday, so naturally every system has decided to break."]
+  Monday: ["Monday. Everyone's inbox is a crime scene.", "New week, same backlog.", "Monday. The heath looks especially grey on a Monday."]
+  Tuesday: ["Tuesday is the day things actually get done. Nobody knows why.", "Tuesday. Too late to plan, too early to panic.", "Tuesday. The day the delivery trucks remember we exist."]
+  Wednesday: ["Wednesday. Halfway to the weekend, halfway through the to-do list. Not quite.", "Is it Wednesday? Feels like a Thursday.", "Wednesday. Rye bread day. Well, every day is rye bread day."]
+  Thursday: ["Thursday. Somebody's going to book a Friday meeting. I can feel it.", "Thursday is when the week tells you what it really thinks of your plans.", "Thursday. The coffee machine's least favourite day."]
+  Friday: ["Friday! Nobody start anything big.", "It's Friday, so naturally every system has decided to break.", "Friday. Half the building is already thinking about the Friday bar."]
 
 # Remarks about how much of the quarter is left.
 pressure:

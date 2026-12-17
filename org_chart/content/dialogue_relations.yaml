@@ -16,81 +16,107 @@ max_per_slot: 2
 pairs:
   kasper+priya:
     about:
-      kasper: ["{other} won't let me near the clean tables. I've been demoted to the dirty ones.", "{other} is brilliant, but she'd clean the data until the sun burns out."]
-      priya: ["{other} trains models on whatever he finds lying around. Like a raccoon with a GPU.", "I like {other}. I'd like him more if he read the data dictionary."]
+      kasper: ["{other} won't let me near the clean tables. I've been demoted to the dirty ones.", "{other} is brilliant, but she'd clean the data until the sun burns out.", "When {other} says the data's ready, I trust it. She says it about twice a year.", "I bought {other} a mug. She added a footnote to it."]
+      priya: ["{other} trains models on whatever he finds lying around. Like a raccoon with a GPU.", "I like {other}. I'd like him more if he read the data dictionary.", "{other} is fast. I'm right. Together we're fast and right, on a good day.", "Don't tell {other}, but his feature ideas are good. The data under them isn't."]
     overheard:
       - [{priya: "Who touched the pipeline?"}, {kasper: "Define touched."}]
       - [{kasper: "The model is ninety-four percent accurate!"}, {priya: "On which version of the data?"}]
       - [{priya: "There are nulls in your training set."}, {kasper: "There are nulls in everyone's training set."}]
       - [{kasper: "Can I ship it if I promise to clean it later?"}, {priya: "No."}]
+      - [{kasper: "I found a great new dataset!"}, {priya: "Where?"}]
+      - [{priya: "I've fixed the date formats."}, {kasper: "All of them? You're a hero."}]
 
   kasper+mette:
     about:
-      kasper: ["{other} is always nearby when I'm about to do something fun. It's uncanny.", "{other} asked for my model's audit trail. I asked what an audit trail was. Wrong answer."]
-      mette: ["I keep an eye on {other}. Nicely. He's clever, and clever people skip steps.", "{other} has stopped hiding his browser tabs from me. That's progress."]
+      kasper: ["{other} is always nearby when I'm about to do something fun. It's uncanny.", "{other} asked for my model's audit trail. I asked what an audit trail was. Wrong answer.", "Honestly, since {other} signs off my models, nobody's shouted at me. It's nice.", "{other} has a folder with my name on it. I'm scared to ask what's in it."]
+      mette: ["I keep an eye on {other}. Nicely. He's clever, and clever people skip steps.", "{other} has stopped hiding his browser tabs from me. That's progress.", "{other} asked me to review a model before he shipped it. I wrote the date down.", "{other} will be very good once he's a little less sure of himself."]
     overheard:
       - [{mette: "What data is that model trained on?"}, {kasper: "Good data. Nice data. Mostly ours."}]
       - [{kasper: "I wasn't going to upload anything."}, {mette: "I didn't say anything."}]
       - [{mette: "Is that the approved tool?"}, {kasper: "It's approved in spirit."}]
+      - [{kasper: "Can you sign this off today?"}, {mette: "Can you tell me what it does?"}]
+      - [{mette: "Who has access to the model?"}, {kasper: "Me. And the model, I suppose."}]
 
   mette+priya:
     about:
-      mette: ["{other} documents everything. I could hug her. I won't, but I could."]
-      priya: ["{other} is the only one who reads my data lineage notes. We're basically best friends."]
+      mette: ["{other} documents everything. I could hug her. I won't, but I could.", "If {other} says where the data came from, I don't need to check. I still check."]
+      priya: ["{other} is the only one who reads my data lineage notes. We're basically best friends.", "{other} asks the questions everyone else forgets. I like that in a person."]
     overheard:
       - [{mette: "Where did this table come from?"}, {priya: "I can tell you exactly. Grab a chair, it's a long story."}]
+      - [{priya: "I've written down every source."}, {mette: "That's the nicest thing anyone's said to me this week."}]
+      - [{mette: "Is the customer data masked?"}, {priya: "Twice. Once for you, once for me."}]
 
   lin+soren:
     about:
-      soren: ["{other} has a model for everything. I have a calculator and twenty years. We're both right.", "Don't tell {other}, but her forecast was closer than mine last quarter."]
-      lin: ["{other} does it all in his head and he's annoyingly accurate.", "{other} calls my scenario plan 'the choose your own adventure'. It's not a compliment."]
+      soren: ["{other} has a model for everything. I have a calculator and twenty years. We're both right.", "Don't tell {other}, but her forecast was closer than mine last quarter.", "{other} uses forty tabs. I use one. Mine has a total at the bottom."]
+      lin: ["{other} does it all in his head and he's annoyingly accurate.", "{other} calls my scenario plan 'the choose your own adventure'. It's not a compliment.", "When {other} nods at my model, I frame the moment. Mentally."]
     overheard:
       - [{lin: "My model says we're fine."}, {soren: "Your model has never met the sales team."}]
       - [{soren: "That's forty tabs, Lin."}, {lin: "Forty-one. The last one explains the first forty."}]
       - [{lin: "Can I add a Monte Carlo simulation?"}, {soren: "Can you add a sum that matches the bank?"}]
+      - [{soren: "What's the worst case?"}, {lin: "Tab six. Bring tissues."}]
+      - [{lin: "You rounded."}, {soren: "I estimated. With experience."}]
 
   amira+mikkel:
     about:
-      amira: ["{other} knows every buyer's dog by name. I know their birthdays. We make a good team."]
-      mikkel: ["{other} promises the moon a day early. I just make sure someone's waiting there with coffee."]
+      amira: ["{other} knows every buyer's dog by name. I know their birthdays. We make a good team.", "{other} opens the door, I close the deal. Then I promise them Thursday."]
+      mikkel: ["{other} promises the moon a day early. I just make sure someone's waiting there with coffee.", "If {other} says leave it with me, I start making a backup plan. Lovingly."]
     overheard:
       - [{amira: "I may have told the client Thursday."}, {mikkel: "Which Thursday?"}]
       - [{mikkel: "I got us a meeting with the Odense chain!"}, {amira: "I got them a discount. Sorry."}]
+      - [{amira: "What's the buyer's dog called again?"}, {mikkel: "Bobby. Spaniel. Loves ham."}]
+      - [{mikkel: "Two-metre brick tower for the fair stand?"}, {amira: "Only if it's in the quote."}]
 
   jonas+rasmus:
     about:
-      jonas: ["{other} plans the line and I keep the moulds happy. When it works, nobody notices us."]
-      rasmus: ["{other} is the calmest man on the floor. I've put him on the board as 'load-bearing'."]
+      jonas: ["{other} plans the line and I keep the moulds happy. When it works, nobody notices us.", "{other} has never once been late with a plan. The plan is sometimes late with him."]
+      rasmus: ["{other} is the calmest man on the floor. I've put him on the board as 'load-bearing'.", "When {other} says a mould needs a day, it needs a day. I plan two."]
     overheard:
       - [{rasmus: "Can line two run Wednesday?"}, {jonas: "If the mould cools, yes. If not, ask me Thursday."}]
       - [{jonas: "I drew you a new layout."}, {rasmus: "On a napkin?"}]
+      - [{rasmus: "The granulate's late again."}, {jonas: "Then the mould gets a holiday. It's earned one."}]
+      - [{jonas: "Changeover in thirty?"}, {rasmus: "Twenty-eight. I've timed it."}]
 
   freja+kasper:
     about:
-      freja: ["{other} breaks things in production and calls it an experiment."]
-      kasper: ["{other} fixes my code before I even know it's broken. Bit humbling, honestly."]
+      freja: ["{other} breaks things in production and calls it an experiment.", "{other} is fun. Fun is expensive in prod."]
+      kasper: ["{other} fixes my code before I even know it's broken. Bit humbling, honestly.", "{other} reviews my pull requests in one word. Usually 'no'."]
     overheard:
       - [{freja: "Did you deploy on a Friday?"}, {kasper: "Technically, Thursday night."}]
       - [{kasper: "The server is slow."}, {freja: "The server is fine. Your query is doing a lap of the database."}]
+      - [{kasper: "Can you look at my code?"}, {freja: "I already did. I fixed it."}]
+
+  freja+birgitte:
+    about:
+      freja: ["{other} sent me a meeting invite to discuss her meeting invites.", "{other} is right about the contracts. I just wish she'd say it in a message."]
+      birgitte: ["{other} answers legal questions with 'fine'. In principle, that's not an answer.", "{other} declines my meetings within four seconds. I've timed it. I admire it, a little."]
+    overheard:
+      - [{birgitte: "Could we have a short meeting about the licence terms?"}, {freja: "Could we not?"}]
+      - [{freja: "Is the open-source library okay to use?"}, {birgitte: "In principle. Let's set up a call."}]
+      - [{birgitte: "You didn't read clause four."}, {freja: "I read the summary. You wrote the summary."}]
 
   birgitte+mette:
     about:
-      birgitte: ["{other} and I have lunch on Wednesdays and read terms and conditions. For fun."]
-      mette: ["{other} reads the contract, I read the policy, and between us nobody gets fined."]
+      birgitte: ["{other} and I have lunch on Wednesdays and read terms and conditions. For fun.", "{other} reads the policy, I read the contract, and between us it's in writing."]
+      mette: ["{other} reads the contract, I read the policy, and between us nobody gets fined.", "{other} has a caveat for everything. I have a footnote. We get on."]
     overheard:
       - [{birgitte: "Did you see clause nine?"}, {mette: "I've been waiting all day for someone to ask."}]
+      - [{mette: "Is the chatbot vendor's contract signed?"}, {birgitte: "Signed, in principle. Read, by me."}]
 
   nadia+rasmus:
     about:
-      nadia: ["{other} has scheduled his own lunch break on the whiteboard. I'm proud of him."]
-      rasmus: ["{other} keeps adding 'breathe' to my board. I keep moving it to next week."]
+      nadia: ["{other} has scheduled his own lunch break on the whiteboard. I'm proud of him.", "When did {other} last take a day off? Do you know? I've asked three times."]
+      rasmus: ["{other} keeps adding 'breathe' to my board. I keep moving it to next week.", "{other} asks how I am and then waits for the answer. It's unnerving. It's nice."]
     overheard:
       - [{nadia: "When did you last take a day off?"}, {rasmus: "It's on the board. Somewhere."}]
+      - [{rasmus: "Can I book a training day for line two?"}, {nadia: "Yes. Can I book a day off for you?"}]
 
 care:
   - ["Hey, {b}. Got five minutes? I'll bring the biscuits.", "Five minutes. Maybe ten."]
   - ["{b}, you've gone quiet. Want to walk and talk?", "Yeah. That would actually help."]
   - ["How are you doing, really?", "Honestly? Not great. Thanks for asking."]
+  - ["{b}, I've put the kettle on. No agenda.", "No agenda sounds perfect."]
+  - ["You don't have to fix it all this week, {b}.", "Can you put that in writing?"]
 
 rooms:
   canteen:
@@ -121,3 +147,6 @@ generic:
   - ["I like your plan.", "Which one? I have several."]
   - ["Are you coming to the Friday bar?", "Is there cake?"]
   - ["Who's {other}'s new desk neighbour?", "Me. Send help."]
+  - ["Is it raining?", "It's Jutland. Yes."]
+  - ["Did you finish that report?", "Define finish."]
+  - ["Coffee?", "Always."]
