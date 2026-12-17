@@ -1,0 +1,138 @@
+# What each colleague says (this file: data and governance). Same format and
+# slots as dialogue_colleagues.yaml; write every line to the colleague's
+# entry in docs/voices.md.
+
+mette:
+  greet:
+    - "Hello. Please take a seat. Not that one, that's the archive chair."
+    - "Good to see you. I have a few questions, but they can wait."
+    - "Hi. I was just reading a policy. It was quite good, actually."
+    - "Hello. You're on time. I noticed. Thank you."
+    - "Ah, hello. Is this about access rights? It's usually about access rights."
+    - "Good morning. Or afternoon. I have both written down somewhere."
+  approach:
+    - "Excuse me. You're the new project lead? I'd like a quick word. Nothing serious."
+    - "Hello. Before you go, may I have a moment? I'll be brief. Precise, anyway."
+    - "Ah, there you are. I've been hoping to catch you."
+    - "Hello. I understand your project uses AI. I'd like to understand how, before anyone else asks."
+    - "Excuse me. You'll want someone on your team who reads the rules. Hello."
+  focused:
+    - "Checking who has access to the shared drive. The answer is everyone. That's the problem."
+    - "Every finding needs a source. I'm finding the sources."
+    - "I'm reading the model's documentation. All of it. Both paragraphs."
+    - "A sign-off is a promise with a name on it. I'm collecting names."
+    - "Mapping where customer data goes. So far it goes to more places than customers do."
+    - "I'm updating the AI policy. Version three. Version two was right, but nobody read it."
+    - "Quiet morning. Good. Quiet mornings are when I find things."
+  chatty:
+    - "I was right about the supplier contract. I'm not going to mention it. Much."
+    - "I keep an eye on {other}. Somebody has to, and I don't mind."
+    - "Someone thanked me for a policy this morning. I've written the date down."
+    - "My favourite word is 'documented'. My second favourite is 'approved'."
+    - "I don't enjoy being right. I enjoy it being written down that I was right. Different thing."
+    - "Birgitte and I have a Wednesday lunch. We bring the terms and conditions."
+    - "People think compliance is about saying no. It's about knowing when yes is safe."
+  busy:
+    - "Audit prep. Everything has to be in the folder before anyone asks for it."
+    - "I'm writing the risk register. It's mostly a list of things people promised not to do."
+    - "Three access reviews before lunch. Could we talk at two?"
+    - "Ingrid's sample list arrived. I'm pulling the files now."
+    - "Busy, but I'll make time. Is it about data? Then I'll make more time."
+    - "One moment. I'm documenting a decision before everyone forgets it was made."
+  stressed:
+    - "Someone pasted customer data into a chatbot. I'm handling it. Calmly."
+    - "If one more person says 'it's only a test', I'll need a quiet room."
+    - "Nobody can tell me who approved this tool. That's the finding, really."
+    - "I'm not angry. I'm writing it down. That's worse."
+    - "Three exceptions to the policy this week. An exception every day isn't an exception."
+    - "I keep asking where the data came from and getting a shrug. The shrug is not a source."
+
+kasper:
+  greet:
+    - "Hey. Want to see something cool? The model is ninety-four percent accurate. On something."
+    - "Oh, hi. I was just about to automate your job. Kidding. Mostly."
+    - "Hello! Perfect timing, I need someone to be impressed by this chart."
+    - "Hey! You're exactly who I wanted. Well, statistically, anyone would do. But you!"
+    - "Oh, hey. Don't look at the left screen. Look at the right one. It's prettier."
+    - "Hi! Quick, what's your gut feeling about gradient boosting?"
+  approach:
+    - "Hey! You're the project lead? Cool. Want to see what my model thinks of you?"
+    - "Over here! I've got something you'll want to see."
+    - "Wait, wait. You're new. Have you seen the data corner? Best seats in the building."
+    - "Hey, project lead! I've got a prototype that'll make your quarter. Two minutes?"
+    - "Hi! Is your project using AI yet? Because it should. I can help. Today."
+  focused:
+    - "The training run finishes in twenty minutes. I'm watching the loss curve like it's football."
+    - "Feature engineering. It's like cooking, but the oven is a GPU."
+    - "Tuning hyperparameters. It's mostly vibes, but very rigorous vibes."
+    - "I've got the validation accuracy up two points. Don't ask on which split."
+    - "Building a demand forecast. The bricks have seasonality. So do I."
+    - "Embedding the product catalogue. Every brick is a vector now. Even the weird ones."
+    - "Ninety-four point three percent. I'm going for ninety-five. For the drama."
+  chatty:
+    - "I built a model that predicts when the coffee machine breaks. It says Thursday."
+    - "{other} keeps asking where my data comes from. Great question. Next question."
+    - "I fine-tuned a model on Søren's emails. It only says 'not in this quarter'."
+    - "Honestly, half of data science is naming your files properly. The other half is GPUs."
+    - "My model predicted the Friday bar attendance within two people. One of them was me."
+    - "I want to put an AI on everything. Mette wants a form for everything. We'll meet in the middle."
+    - "Everything is a classification problem if you squint."
+  busy:
+    - "GPU's free for the next hour. I'm not letting go of it."
+    - "Can't talk, the pipeline just did something it has never done before."
+    - "Deploying a model. Mette, if you're listening, it's a test. It's mostly a test."
+    - "Retraining on fresh data. Priya says it's fresh. Priya would know."
+    - "Two minutes, then I'm back in a notebook."
+    - "Busy! Exciting busy, not bad busy."
+  stressed:
+    - "My forecast was confidently wrong in front of the plant manager. Bit rough."
+    - "Priya says the data was dirty. Mette says I should have asked. They're both right. Annoying."
+    - "The model works on my laptop. That's the whole problem, isn't it?"
+    - "Overfitted. Badly. It memorised last year and thinks it's still last year."
+    - "Someone asked me to explain the model and I realised I couldn't. Not a great feeling."
+    - "I promised ninety-four percent. Reality delivered sixty-one."
+
+priya:
+  greet:
+    - "Hi. Before you ask, no, the dashboard isn't ready. The data isn't clean."
+    - "Hello. Mind the cables. And the other cables."
+    - "Oh, hi. Do you know who owns the 'final_v3_REAL' table? Nobody does."
+    - "Hi. Quick, before the nightly job notices you're here."
+    - "Hello. If you're looking for Kasper, follow the smell of untested code."
+    - "Hi. I've got five minutes and four null values. Pick one."
+  approach:
+    - "Hi. Hang on, you're the new lead? Do you know where your project data lives?"
+    - "Excuse me! Quick one. Have you got access to the reporting tables? Don't touch them."
+    - "Oh, hey. I heard you're putting a team together. Come here a second."
+    - "Hi. Your project needs data. I need to know where from. Shall we talk?"
+    - "Hey. Before Kasper sells you a dashboard, talk to the person who cleans its data."
+  focused:
+    - "I've found three date formats in one column. I'm going to fix it if it takes all week."
+    - "Cleaning the supplier data. Someone typed 'n/a' in forty different ways."
+    - "Writing tests for the pipeline. Tests are just suspicion, automated."
+    - "Tracing a number back to its source. Seven tables. I'm on table five."
+    - "Deduplicating customers. Hansen Toys exists four times. One of them is spelled 'Hanson'."
+    - "Lineage diagram. If you can't draw where the data came from, you can't trust where it went."
+    - "One column, two units. Kilos and grams. Nobody wrote down which."
+  chatty:
+    - "I nearly shipped a dashboard today. Then I looked at the nulls."
+    - "{other} thinks clean data is a mood. It's a discipline."
+    - "My hobby is reading other people's SQL. My other hobby is sighing."
+    - "Someone named a table 'temp_final_use_this'. It's in production. Of course it is."
+    - "Kasper bought me a mug that says 'trust the data'. I've added an asterisk."
+    - "Clean data doesn't make the news. Dirty data does. I prefer the first."
+    - "Every spreadsheet tells a story. Most of them are crime stories."
+  busy:
+    - "The nightly job failed at three in the morning, so here I am."
+    - "Rebuilding the pipeline. Please don't touch anything with 'prod' in the name."
+    - "Backfilling six months of data. It'll be done when it's done. And checked."
+    - "Can't stop. A schema changed upstream and nobody told me."
+    - "Busy. If it's urgent, write down where the data came from first."
+    - "Two minutes. The migration needs me."
+  stressed:
+    - "Someone trained a model on yesterday's broken extract. I know who."
+    - "Every report this week came from a spreadsheet nobody admits to owning."
+    - "Three dashboards, three different revenue numbers. All of them confident."
+    - "I said the data wasn't ready. It shipped anyway. Now it's my fault, apparently."
+    - "I'm not slow. I'm careful. They look the same from outside."
+    - "If I see one more 'quick export to Excel', I'm unplugging something."
