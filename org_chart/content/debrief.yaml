@@ -107,9 +107,27 @@ panels:
         text: Pairs that clash shared your squad {friction} times. In a real project friction you never address costs more than the skills it brings.
       - text: "{top} came up {top_times} and won {top_wins} of them. In a real project the pairs that trust each other are the ones you build the team around."
 
+  # brief, best, best_value, worst, worst_value, key, key_value, weak, features,
+  # cut, decided, defaulted, visits_good, visits_missed. Only with a brief.
+  product:
+    title: The product you took to the board
+    alt: "The {brief} at the end of the quarter: {list}."
+    sentences:
+      - when: {defaulted: 1}
+        text: One product decision was made for you because nobody decided in time. In real product work not deciding is a decision too, and rarely the best one.
+      - when: {defaulted: {min: 2}}
+        text: "{defaulted} product decisions were made for you because nobody decided in time. In real product work not deciding is a decision too, and rarely the best one."
+      - when: {weak: {min: 1}}
+        text: The board valued {key} most and found it weak at {key_value}. In real product work the brief says what matters, and the team has to plan the quarter around it.
+      - when: {visits_missed: {min: 1}}
+        text: A customer left reception without meeting anyone. In real product work the feedback you skip is the feedback that comes back at launch.
+      - text: The {brief} ended strongest on {best} ({best_value}) and weakest on {worst} ({worst_value}). Real product teams make the same trades every week. A brief says what to value, every feature is a bet with a risk attached, and the customer, the board and the rules all have to be satisfied before launch.
+
 # Reflection questions for students, chosen in order: up to three that match
 # the quarter. Questions with no "when" always match.
 questions:
+  - when: {panel: product, metric: weak, min: 1}
+    text: The board found a quality it valued weak. What would you have cut or added in week one to protect it?
   - when: {panel: problems, metric: dodged, min: 1}
     text: Which problem did you walk away from, and what would a real project team have needed to face it instead?
   - when: {panel: governance, metric: misfires, min: 1}
