@@ -16,7 +16,7 @@ const r1 = (n) => Math.round(n * 10) / 10;
 export function fairCard(fair) {
   if (!fair) return null;
   return h("section.fair-card", { dataset: { tier: fair.tier }, "aria-labelledby": "fair-title" },
-    img("art/scenes/trade-fair.jpg", "", "fair-art"),
+    img("art/scenes/trade-fair-crowd.jpg", "", "fair-art"),
     h("div.fair-text", {},
       h("p.eyebrow", {}, `The spring trade fair · ${TIER[fair.tier]}`),
       h("h2", { id: "fair-title" }, fair.headline),
