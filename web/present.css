@@ -1,0 +1,111 @@
+/* Presentations at the lectern (web/present.js). The audience fills the
+   screen, seen from the lectern; the argument cards sit in a band below it.
+   On portrait screens the scene keeps its 16:9 shape at the top and the band
+   takes the rest. */
+
+.present { position: fixed; inset: 0; z-index: 40; background: var(--navy); color: var(--paper); }
+.present[hidden] { display: none; }
+.pr-view { position: relative; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.pr-scene { position: relative; grid-row: 1 / -1; grid-column: 1; overflow: hidden; }
+.pr-mood { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%;
+  opacity: 0; transition: opacity 900ms ease; }
+.pr-mood.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .pr-mood { transition: none; } }
+
+.pr-top { grid-row: 1; grid-column: 1; align-self: start; z-index: 2; display: flex; flex-wrap: wrap; gap: 0.75rem;
+  align-items: center; padding: 0.75rem var(--gap);
+  background: linear-gradient(rgba(28, 39, 64, 0.88), rgba(28, 39, 64, 0)); }
+.pr-what { flex: 1 1 16rem; min-width: 0; }
+.pr-what .eyebrow { color: var(--honey); margin: 0; }
+.pr-view h1 { font-family: var(--head); font-size: clamp(1.25rem, 2.4vw, 2.6rem); margin: 0.1rem 0 0; line-height: 1.1; }
+.pr-leave { min-height: var(--tap); display: inline-flex; gap: 0.4rem; align-items: center; }
+.pr-leave kbd { font-size: 0.75em; opacity: 0.8; }
+
+.pr-meter { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.75rem; border-radius: 999px;
+  background: rgba(28, 39, 64, 0.82); color: var(--paper); font-weight: 600; }
+.pr-meter-label { font-size: 0.85rem; opacity: 0.8; }
+.pr-pips { display: inline-flex; gap: 0.25rem; }
+.pr-pip { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid rgba(246, 240, 228, 0.6); }
+.pr-pip.m0 { --c: #C0533A; } .pr-pip.m1 { --c: #D98A5A; } .pr-pip.m2 { --c: #F6F0E4; }
+.pr-pip.m3 { --c: #8BC3A2; } .pr-pip.m4 { --c: #3E9E72; }
+.pr-pip.on { background: var(--c); border-color: var(--c); transform: scale(1.25); }
+.pr-mood-word { min-width: 5.5em; }
+
+/* What was just said, and a hard question from someone in the room. */
+.pr-said { grid-row: 1; grid-column: 1; align-self: end; z-index: 2; margin: 0 var(--gap) 0.75rem; max-width: 46rem;
+  display: grid; gap: 0.35rem; }
+.pr-line { margin: 0; padding: 0.45rem 0.8rem; border-radius: var(--radius); background: rgba(28, 39, 64, 0.84); line-height: 1.35; }
+.pr-line.react { background: var(--paper); color: var(--navy); font-style: italic; justify-self: start; }
+.pr-line.present_question { background: var(--honey); color: var(--navy); font-weight: 600; }
+.pr-line.error { background: var(--bad); }
+.pr-said .pr-line:not(:last-child) { opacity: 0.7; }
+
+.pr-speech { grid-row: 1; grid-column: 1; z-index: 3; justify-self: end; align-self: center; margin: 4rem var(--gap) 0;
+  width: min(30rem, 90%); display: flex; gap: 0.9rem; align-items: center; padding: 0.9rem;
+  background: var(--paper); color: var(--navy); border-radius: 1rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  border-left: 0.5rem solid var(--honey); animation: pr-pop 300ms ease-out; }
+.pr-face { flex: none; width: clamp(4rem, 7vw, 7rem); height: clamp(4rem, 7vw, 7rem); border-radius: 50%; object-fit: cover;
+  border: 3px solid var(--navy); }
+.pr-crop { display: block; background-size: 700%; }
+.pr-speech-who { margin: 0; font-family: var(--head); font-weight: 700; }
+.pr-speech-who span { font-family: var(--body); font-weight: 400; color: var(--muted); }
+.pr-speech-text { margin: 0.3rem 0 0; font-size: 1.1rem; line-height: 1.35; }
+@keyframes pr-pop { from { transform: translateY(0.6rem); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pr-speech { animation: none; } }
+
+/* The band at the lectern: the presenter, the round and the cards. */
+.pr-panel { grid-row: 2; grid-column: 1; z-index: 2; position: relative; padding: 0.75rem var(--gap) max(0.9rem, env(safe-area-inset-bottom));
+  padding-left: calc(var(--gap) + clamp(4.5rem, 8vw, 8rem)); background: rgba(28, 39, 64, 0.94);
+  border-top: 3px solid var(--honey); }
+.pr-presenter { position: absolute; left: var(--gap); bottom: 0.9rem; margin: 0; text-align: center; width: clamp(3.8rem, 7vw, 7rem); }
+.pr-presenter img { width: 100%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 3px solid var(--honey); background: var(--paper-2); }
+.pr-presenter figcaption { font-size: 0.8rem; margin-top: 0.15rem; }
+.pr-stage { margin: 0 0 0.5rem; font-family: var(--head); font-weight: 700; color: var(--honey); font-size: 1.05rem; }
+.pr-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 0.6rem; }
+.pr-card { min-height: max(var(--tap), 3.6rem); padding: 0.7rem 0.9rem; border-radius: var(--radius); text-align: left;
+  font: inherit; font-weight: 600; cursor: pointer; background: var(--paper); color: var(--navy);
+  border: 2px solid transparent; display: flex; flex-direction: column; justify-content: center; gap: 0.2rem; touch-action: manipulation; }
+.pr-card:hover { border-color: var(--honey); }
+.pr-card:focus-visible { outline: 3px solid var(--honey); outline-offset: 2px; }
+.pr-card.special { background: #FFF6DE; border-color: var(--honey); }
+.pr-unlock { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #8A6514; }
+.pr-answer { font-weight: 500; }
+
+.pr-confirm { position: absolute; inset: auto 0 0 0; z-index: 6; padding: 1rem var(--gap); background: var(--paper); color: var(--navy);
+  display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: flex-end; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.3); }
+.pr-confirm[hidden] { display: none; }
+.pr-confirm p { flex: 1 1 18rem; margin: 0; font-weight: 600; }
+.pr-confirm button, .pr-actions button { min-height: var(--tap); }
+
+/* The lobby before a talk and the result after it. */
+.pr-over .pr-scene { filter: saturate(0.85) brightness(0.72); }
+.pr-result { grid-row: 1 / -1; grid-column: 1; z-index: 2; align-self: center; justify-self: center; width: min(36rem, 92vw);
+  max-height: 92%; overflow: auto; background: var(--paper); color: var(--navy); border-radius: 1rem; padding: 1.4rem 1.6rem;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4); }
+.pr-result .eyebrow { color: var(--blue); margin: 0; }
+.pr-result .pr-meter { margin: 0.75rem 0; }
+.pr-outcome { padding-left: 1.1rem; line-height: 1.45; }
+.pr-why { padding: 0.6rem 0.8rem; border-radius: var(--radius); background: var(--paper-2); font-weight: 600; }
+.pr-pick { font-weight: 700; margin-bottom: 0.4rem; }
+.pr-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.5rem; }
+.pr-person { --c: var(--navy); display: flex; gap: 0.5rem; align-items: center; min-height: var(--tap); padding: 0.35rem;
+  border-radius: var(--radius); border: 2px solid var(--line); background: #fff; color: var(--navy); font: inherit; cursor: pointer; text-align: left; }
+.pr-person[data-disc] { --c: var(--navy); }
+.pr-person img { width: 2.6rem; height: 2.6rem; border-radius: 50%; object-fit: cover; }
+.pr-person span { display: grid; }
+.pr-person small { color: var(--muted); }
+.pr-person[aria-checked="true"] { border-color: var(--blue); outline: 3px solid var(--honey); }
+.pr-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+
+@media (orientation: portrait) {
+  .pr-view { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .pr-scene { grid-row: 1; height: 60vh; height: 60dvh; }
+  .pr-mood { object-position: 50% 70%; }
+  .pr-top { grid-row: 1; }
+  .pr-speech { grid-row: 1; align-self: end; justify-self: center; margin: 0 var(--gap) 0.9rem; }
+  .pr-said { grid-row: 2; align-self: end; }
+  .pr-panel { grid-row: 3; }
+  .pr-over .pr-scene { grid-row: 1 / -1; aspect-ratio: auto; }
+}
+.projector .pr-line, .projector .pr-card { font-size: 1.1rem; }
+.projector .pr-card { border-width: 3px; }
