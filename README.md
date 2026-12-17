@@ -22,7 +22,7 @@ pytest              # the tests
 org-chart           # one battle in the terminal
 ```
 
-To run the browser version locally, run `web/build.sh` and serve the `_site` folder.
+To run the browser version locally, run `web/build.sh` and serve the `_site` folder. The first visit downloads about 6 MB, mostly the Python engine. After that a service worker (`web/sw.js`) starts the game from the device, so it loads faster and also works offline; when a new version is deployed, players get a small "reload" notice instead of a swap in the middle of a game. Saves stay in the browser's local storage and are never touched by an update.
 
 ## How it is built
 
