@@ -20,11 +20,10 @@ export function trustMeter(t, compact = false) {
     compact ? null : h("span.trust-meaning", {}, t.meaning));
 }
 
-/** Traits and the one battle quirk, for a Team card. */
-export function personTag(p, t) {
+/** Traits and the one battle quirk, under a Team card's "More" (the trust meter sits on the card). */
+export function personTag(p) {
   if (!p) return null;
   return h("span.persona", {},
-    trustMeter(t, true),
     h("span.persona-traits", {}, p.traits.map((x) => h("span.trait", {}, x))),
     h("span.persona-quirk", {}, h("strong", {}, `${p.quirk.name}: `), p.quirk.text));
 }
