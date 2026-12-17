@@ -8,6 +8,7 @@ import { setupSite, showMap, note as toast, say } from "./site.js";
 import { ambience } from "./walker.js";
 import { renderTeam, renderFinal } from "./team.js";
 import { renderMeter } from "./meter.js";
+import { renderDebrief } from "./debrief.js";
 import { startIntro, introRunning, introSeen, skip as skipIntro } from "./intro.js";
 
 const SAVE_KEY = "oc-campaign";
@@ -57,12 +58,13 @@ function act(req) {
 /** Show a campaign screen, drawn from the latest state. */
 export function go(next) {
   screen = next;
-  $("gamebar").hidden = next === "title" || next === "final";
+  $("gamebar").hidden = next === "title" || next === "final" || next === "debrief";
   $("to-title").hidden = next === "title";
   $("to-picker").hidden = true;
   if (!$("gamebar").hidden) { renderGamebar(gs.header, next, { go }); renderMeter(gs.header); }
   if (next === "team") renderTeam(gs.squad, cat, { save: saveSquad });
-  if (next === "final") renderFinal(gs.final, { newGame: openTitle });
+  if (next === "final") renderFinal(gs.final, { newGame: openTitle, debrief: () => go("debrief") });
+  if (next === "debrief") renderDebrief(gs.final, { back: () => go("final"), newGame: openTitle });
   show(next);
   if (next === "map") { showMap(place); place = false; }
   ambience(next === "map");
