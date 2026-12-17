@@ -27,6 +27,10 @@ export async function ambience(on) {
   try { s?.setAmbience?.(Boolean(on && s.isEnabled?.())); } catch { /* fine */ }
 }
 
+/** How far down a room's floor the token stands on arriving: placed (a new
+ *  game, a reload) and walked in. spots.js keeps people clear of both. */
+export const ENTRY = [0.82, 0.78];
+
 const rectAt = (P, p) => Object.values(P.rooms).find((r) =>
   p.x >= r.rect[0] && p.x <= r.rect[0] + r.rect[2] && p.y >= r.rect[1] && p.y <= r.rect[1] + r.rect[3])?.id ?? null;
 
@@ -147,7 +151,7 @@ export function createWalker(P, layers, stage, hooks) {
 
   function walkToRoom(id) {
     const [x, y, w, hh] = mainFloor(P.rooms[id]);
-    walkTo(x + w / 2, y + hh * 0.7);
+    walkTo(x + w / 2, y + hh * ENTRY[1]);
   }
 
   /** Walk to just beside a spot, on the side nearer the token, then open it. */
@@ -171,7 +175,7 @@ export function createWalker(P, layers, stage, hooks) {
   /** Put the token in a room without walking (a new game, a reload). */
   function placeIn(id) {
     const [x, y, w, hh] = mainFloor(P.rooms[id]);
-    pos = { x: x + w / 2, y: y + hh * 0.75 };
+    pos = { x: x + w / 2, y: y + hh * ENTRY[0] };
     room = id;
     nearKeys = "";
     draw();
