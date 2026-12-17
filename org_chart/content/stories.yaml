@@ -1,0 +1,247 @@
+# Personal stories: every colleague wants one thing from the quarter. A story
+# unfolds in three beats: they mention it when you talk to them on the team,
+# a progress beat, and the moment it comes true. Completing a story unlocks
+# their Lead move early (from level 7) or gives them a level, and they get
+# a line at the AGM and a note in the debrief.
+#
+# Conditions are checked when an encounter ends. A step (progress or
+# complete) is a list of alternatives; one that holds is enough. Each
+# alternative is either a set of checks on the encounter just fought:
+#   won: true          the encounter was won
+#   member: id         this colleague was in the squad
+#   members: [ids]     all of them were in the squad
+#   move_discipline: d the member used a move of this discipline (not Coffee Break)
+#   move: id           the member used this move ...
+#   times: n           ... at least n times (default 1)
+#   no_move: id        nobody used this move
+#   problem: id        the encounter included this problem (heads count)
+#   problem_type: t    the encounter included a problem of this type
+#   head: id           the encounter was this department head
+#   no_misfire: true   no Data & AI move misfired
+#   no_faint: true     nobody ran out of morale
+#   safeguard: true    governance was in place at the end
+#   discipline: d      someone of this discipline was in the squad
+#   discipline_any: [] someone of one of these disciplines was in the squad
+# or a streak over weeks, counted from when the story started and reset when
+# it breaks:
+#   streak: kept_away  the member fought nothing in these rooms or modes
+#     rooms: [...], modes: [head], weeks: n
+#   streak: rested     nobody on the team reached this tiredness
+#     fatigue_below: n, weeks: n
+# A streak's progress beat comes at half its weeks. A kept_away streak only
+# counts weeks the member spent in the squad.
+
+# A finished story unlocks the Lead move early for a colleague from this
+# level up (Lead is normally level 10); anyone else gains a level instead.
+reward:
+  lead_early_from: 7
+
+stories:
+
+  kasper:
+    goal: One model that ships without a misfire
+    ask: How is the model coming along?
+    how: Win with Kasper using a Data & AI move, governance in place and no misfire.
+    progress: [{member: kasper, move_discipline: data_ai}]
+    complete: [{won: true, member: kasper, move_discipline: data_ai, safeguard: true, no_misfire: true}]
+    beats:
+      intro: Kasper admits he wants one model that ships without a single misfire. Just one.
+      progress: Kasper's model ran in a real encounter. Now it needs governance around it.
+      done: Kasper's model shipped clean, signed off and with no misfire. He is almost humble about it.
+    talk:
+      active: ["Honestly? I want one model that ships without a misfire. Put someone from Compliance next to me and watch."]
+      progress: ["It ran. It mostly worked. Next time I want it signed off before it ships."]
+      done: ["Signed off, shipped, no misfire. I keep looking at the logs just to enjoy them."]
+    agm: Kasper tells the board the model was governed from day one, and means it.
+    debrief: Kasper learned that a model only counts once it is governed and trusted.
+
+  freja:
+    goal: A week with no meetings
+    ask: Did you get your quiet week?
+    how: Give Freja three weeks of squad work away from the meeting room and department heads, or win against tech debt with her.
+    progress:
+      - {streak: kept_away, member: freja, rooms: [meeting_room], modes: [head], weeks: 3}
+      - {member: freja, problem_type: tech_debt}
+    complete:
+      - {streak: kept_away, member: freja, rooms: [meeting_room], modes: [head], weeks: 3}
+      - {won: true, member: freja, problem_type: tech_debt}
+    beats:
+      intro: Freja would like one week without meetings, so she can actually fix things.
+      progress: Freja is getting real work done. Her calendar is suspiciously empty.
+      done: Freja got her quiet weeks and fixed the thing nobody else could. She did not schedule a meeting to say so.
+    talk:
+      active: ["What I want? One week without a single meeting. Let me fix the ERP instead of talking about it."]
+      progress: ["Two days without a meeting invite. I shipped three fixes. Coincidence? No."]
+      done: ["I had my quiet weeks. The legacy code is a little less legacy. Thank you for guarding my calendar."]
+    agm: Freja answers the board's technical question in one sentence and sits down.
+    debrief: Freja's story showed that deep work needs protecting from meetings.
+
+  rasmus:
+    goal: The backlog cleared
+    ask: How is the backlog looking?
+    how: Solve the late granulate shipment with Rasmus in the squad.
+    progress: [{member: rasmus}]
+    complete: [{won: true, member: rasmus, problem: late_granulate}]
+    beats:
+      intro: Rasmus wants the granulate backlog cleared before it eats the whole quarter.
+      progress: Rasmus has a new whiteboard just for the backlog. It is getting shorter.
+      done: The granulate backlog is cleared. Rasmus wipes a whiteboard clean for the first time in months.
+    talk:
+      active: ["The granulate is late again and the backlog grows every day. Help me clear it and I'll owe you."]
+      progress: ["The backlog board is down to one column. Nearly there."]
+      done: ["Empty whiteboard. I took a photo. I may frame it."]
+    agm: Rasmus shows the board one empty whiteboard, and they understand.
+    debrief: Rasmus showed that operations fixes the flow, not just the symptom.
+
+  mette:
+    goal: An audit passed clean
+    ask: Any word on the audit?
+    how: Win against the auditor with Mette in the squad and nobody running out of morale.
+    progress: [{member: mette, problem_type: audit}, {won: true, member: mette}]
+    complete: [{won: true, member: mette, problem: surprise_audit, no_faint: true}]
+    beats:
+      intro: Mette wants one audit passed clean, with no findings and nobody in tears.
+      progress: Mette's audit trail is getting tidier by the week.
+      done: The audit came back clean. Mette allows herself one small, precise smile.
+    talk:
+      active: ["I would like one audit passed clean. No findings, no drama, nobody crying in the meeting room."]
+      progress: ["The paperwork is in order. Mostly. I am being generous with the word mostly."]
+      done: ["Zero findings. I have read the letter four times. It is very well written."]
+    agm: Mette hands the board a clean audit letter before they can ask for it.
+    debrief: Mette's clean audit came from preparation, not luck.
+
+  nadia:
+    goal: Nobody exhausted at month's end
+    ask: Any closer to a month with nobody exhausted?
+    how: Go four weeks without anyone on the team becoming exhausted.
+    progress: [{streak: rested, fatigue_below: 3, weeks: 4}]
+    complete: [{streak: rested, fatigue_below: 3, weeks: 4}]
+    beats:
+      intro: Nadia's goal is simple to say and hard to do. Nobody on the team exhausted at month's end.
+      progress: Two weeks and nobody is exhausted. Nadia is quietly counting.
+      done: A whole month and nobody burnt out. Nadia brings cake, and for once it is not a coping mechanism.
+    talk:
+      active: ["What I want this quarter? Nobody exhausted at month's end. Rotate people, and let them rest."]
+      progress: ["Halfway through the month and everyone is still standing. Keep resting people."]
+      done: ["A full month without anyone exhausted. That is the best number I have seen this year."]
+    agm: Nadia tells the board the team got here without burning out, which is rarer than it sounds.
+    debrief: Nadia's month showed that rotation keeps a team going all quarter.
+
+  soren:
+    goal: A quarter under budget
+    ask: Are we still under budget?
+    how: Solve the quarterly forecast with Søren in the squad.
+    progress: [{member: soren}]
+    complete: [{won: true, member: soren, problem: quarterly_forecast}]
+    beats:
+      intro: Søren wants one quarter that comes in under budget. He has wanted it for six years.
+      progress: Søren's spreadsheet has turned from red to amber.
+      done: The forecast is solved and the quarter is under budget. Søren buys the whole office coffee. The cheap kind.
+    talk:
+      active: ["One quarter under budget. That is all I ask. Help me get through the forecast."]
+      progress: ["Amber. The spreadsheet is amber. Do not tell anyone I said it was nearly green."]
+      done: ["Under budget. I checked it three times and then once more for luck."]
+    agm: Søren gives the board the numbers before they ask, and the numbers are good.
+    debrief: Søren's forecast showed that finance is a partner, not a gatekeeper.
+
+  lin:
+    goal: A model Søren trusts
+    ask: Has Søren looked at your model yet?
+    how: Win an encounter with Lin and Søren in the same squad, friction and all.
+    progress: [{members: [lin, soren]}, {won: true, member: lin}]
+    complete: [{won: true, members: [lin, soren]}]
+    beats:
+      intro: Lin wants Søren to trust one of her models. Just one.
+      progress: Lin's model is getting noticed. Søren has opened the file, which is a start.
+      done: Lin and Søren won together. Søren now quotes her model in meetings as if it were his own.
+    talk:
+      active: ["I want Søren to trust one of my models. Put us in the same squad and I'll prove it works."]
+      progress: ["Søren asked for my assumptions tab. That is practically a compliment."]
+      done: ["Søren used my model in the board pack. He did not credit me, but he used it."]
+    agm: Lin and Søren present one set of numbers to the board, and they agree.
+    debrief: Lin's story showed that friction between colleagues can still produce trust.
+
+  amira:
+    goal: A deal she does not have to discount
+    ask: Any luck with that full-price deal?
+    how: Win against the rival pitch with Amira in the squad and without using Discount.
+    progress: [{won: true, member: amira}]
+    complete: [{won: true, member: amira, problem_type: rival_pitch, no_move: discount}]
+    beats:
+      intro: Amira wants one deal closed at full price, without a discount.
+      progress: Amira is winning people over without reaching for the discount.
+      done: Amira beat the rival at full price. She tells everyone, twice.
+    talk:
+      active: ["Just once I want to close a deal without a discount. Brickworks Nord undercuts us at every fair."]
+      progress: ["I nearly said the word discount yesterday. I didn't. Growth."]
+      done: ["Full price. No discount. I am going to talk about this until the summer."]
+    agm: Amira tells the board the product sells at full price, and has the contract to prove it.
+    debrief: Amira learned that value beats price when the product is ready.
+
+  mikkel:
+    goal: A stand at the trade fair
+    ask: Any news about the fair stand?
+    how: Win the sales director over with Mikkel in the squad.
+    progress: [{won: true, member: mikkel}]
+    complete: [{won: true, member: mikkel, head: sales_director}]
+    beats:
+      intro: Mikkel wants a proper stand at the spring trade fair, with the company logo and good lighting.
+      progress: Mikkel has sketched the stand. Twice. With the dogs of Herning in the background.
+      done: The sales director signed off the fair stand. Mikkel has already called half of Herning.
+    talk:
+      active: ["I want a stand at the trade fair. A real one. Get the sales director on side and I'll do the rest."]
+      progress: ["I have a stand layout and three suppliers who owe me a favour."]
+      done: ["We have a stand! I have invited everyone. Some of them are dogs."]
+    agm: Mikkel shows the board the trade fair stand plan, booked and paid for.
+    debrief: Mikkel's stand showed how sales turns a product into a presence.
+
+  priya:
+    goal: Clean data, for once
+    ask: Is the data clean yet?
+    how: Win with Priya and Kasper in the same squad and no misfire.
+    progress: [{members: [priya, kasper]}, {won: true, member: priya}]
+    complete: [{won: true, members: [priya, kasper], no_misfire: true}]
+    beats:
+      intro: Priya wants the data clean before anyone builds on it. Especially Kasper.
+      progress: Priya's pipeline is getting cleaner. Kasper has started asking before he models.
+      done: Priya and Kasper shipped a result on clean data with no misfire. Priya almost ships a dashboard.
+    talk:
+      active: ["I want clean data. Put me in a squad with Kasper and I'll clean it before he models it."]
+      progress: ["The pipeline is cleaner. Not clean. Cleaner."]
+      done: ["Clean data, a model that worked and no misfire. I may even publish the dashboard."]
+    agm: Priya answers the board's data question with a chart she actually trusts.
+    debrief: Priya's story showed that good AI starts with clean data.
+
+  jonas:
+    goal: His napkin sketch, built
+    ask: How is the napkin sketch?
+    how: Win the plant manager over with Jonas using an Engineering move.
+    progress: [{won: true, member: jonas}]
+    complete: [{won: true, member: jonas, head: plant_manager, move_discipline: engineering}]
+    beats:
+      intro: Jonas has a napkin sketch of a new mould. He wants to see it built this quarter.
+      progress: Jonas has moved the napkin sketch onto proper paper. Progress.
+      done: The plant manager approved Jonas's mould. The napkin is pinned above his desk.
+    talk:
+      active: ["See this napkin? It's a better mould. Win the plant manager over and we build it."]
+      progress: ["I copied the sketch onto proper paper. It still has a coffee ring."]
+      done: ["The first parts came off the new mould this morning. I kept the napkin."]
+    agm: Jonas passes the board a part from the new mould and the napkin it started on.
+    debrief: Jonas's mould showed how engineering turns an idea into something that ships.
+
+  birgitte:
+    goal: One contract read in full
+    ask: Did you get to read a contract properly?
+    how: Win an encounter where Birgitte uses Contract Review three times.
+    progress: [{member: birgitte, move: contract_review}]
+    complete: [{won: true, member: birgitte, move: contract_review, times: 3}]
+    beats:
+      intro: Birgitte wants to read one contract in full this quarter, every clause, before anyone signs it.
+      progress: Birgitte got halfway through a contract before someone signed it. Closer.
+      done: Birgitte read a contract in full and it saved the encounter. She mentions clause 14.3 often now.
+    talk:
+      active: ["I would like to read one contract in full before someone signs it. Just one. Every clause."]
+      progress: ["I reached clause nine before they signed. Nine. That is a personal best."]
+      done: ["Every clause, read and understood. Clause 14.3 alone was worth it."]
+    agm: Birgitte reminds the board of clause 14.3, and it is the right moment.
+    debrief: Birgitte's story showed that reading the small print prevents expensive surprises.
