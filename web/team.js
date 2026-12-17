@@ -2,6 +2,7 @@
 // final screen at the end of the quarter.
 
 import { h, img, fill, chip, bar } from "./ui.js";
+import { personTag } from "./people.js";
 
 let picked = null;
 let pickedFrom = "";
@@ -25,7 +26,7 @@ function card(c, on, full, toggle, sq) {
     h("span.person-quirk", {}, c.to ? `${into} of ${span} xp to level ${c.level + 1}` : "Top level"),
     c.next_rank ? h("span.person-quirk", {}, `${c.next_rank} at level ${c.next_rank_level}: a new move`) : null,
     h("span.rc-moves", {}, c.moves.join(" · ")),
-    tiredTag(c.fatigue), storyTag(sq.stories?.[c.id]),
+    tiredTag(c.fatigue), storyTag(sq.stories?.[c.id]), personTag(c.person, c.trust),
     sick ? h("span.sick-tag", {}, `Off sick · back in ${sick} week${sick === 1 ? "" : "s"}`) : null));
 }
 

@@ -1,0 +1,112 @@
+# How each colleague works, and how they take the way you talk to them.
+# org_chart/personalities.py reads this file; docs/personalities.md explains it.
+#
+# tones: what the player can sound like in a conversation.
+# traits: work-style traits. For each tone a trait gives a trust change; a
+#   tone given as {warm_plus: N, otherwise: M} lands only once the colleague
+#   trusts you (Warm or Loyal). "hurt" is how the trait shows a bad landing:
+#   withdraws (goes quiet, a worried look) or bristles (an annoyed look).
+#   "pitch" is how loud a recruiting pitch they like: low, medium or high.
+# colleagues: two or three traits each (written to docs/voices.md), the
+#   pitch intensity they prefer, and one small battle quirk:
+#   power: N        their moves hit N harder (0.1 is +10%), only when
+#     risky_only      the move is a risky Data & AI move
+#     below: M        their own morale is under M
+#     settled         they stayed on the floor: their last turn was a move, not a swap in
+#     first_move      it is their first move of the encounter
+#     from_turn: T    the encounter has reached turn T
+#     against: [...]  the problem is one of these types
+#   misfire: N      while they are on the floor, the misfire chance is multiplied by N
+#   undercut: N     while they are on the floor, an undercut costs N times the credibility
+#   start_morale: N they start every encounter N morale up
+
+tones: [warm, direct, curious, joking]
+tone_labels: {warm: Warm, direct: Direct, curious: Curious, joking: Joking}
+reactions: [pleased, calm, worried, annoyed]
+
+traits:
+  bold:           {label: Bold, tones: {warm: 1, direct: 2, curious: 1, joking: 2}, hurt: bristles, pitch: high}
+  impatient:      {label: Impatient, tones: {warm: -1, direct: 3, curious: -2, joking: 0}, hurt: bristles, pitch: high}
+  cautious:       {label: Cautious, tones: {warm: 2, direct: 1, curious: 2, joking: -1}, hurt: withdraws, pitch: low}
+  principled:     {label: Principled, tones: {warm: 1, direct: 3, curious: 1, joking: -1}, hurt: bristles, pitch: low}
+  people_pleaser: {label: People-pleaser, tones: {warm: 3, direct: -2, curious: 1, joking: 2}, hurt: withdraws, pitch: high}
+  optimistic:     {label: Optimistic, tones: {warm: 2, direct: 0, curious: 1, joking: 2}, hurt: withdraws, pitch: high}
+  introverted:    {label: Introverted, tones: {warm: 1, direct: -4, curious: 1, joking: -2}, hurt: withdraws, pitch: low}
+  focused:        {label: Focused, tones: {warm: 0, direct: 1, curious: 2, joking: -1}, hurt: withdraws, pitch: medium}
+  sceptical:      {label: Sceptical, tones: {warm: -1, direct: 2, curious: 1, joking: {warm_plus: 4, otherwise: -3}}, hurt: bristles, pitch: low}
+  loyal:          {label: Loyal, tones: {warm: 2, direct: 1, curious: 1, joking: 0}, hurt: withdraws, pitch: medium}
+  caring:         {label: Caring, tones: {warm: 3, direct: -1, curious: 2, joking: 1}, hurt: withdraws, pitch: medium}
+  perceptive:     {label: Perceptive, tones: {warm: 1, direct: 0, curious: 3, joking: 0}, hurt: withdraws, pitch: medium}
+  analytical:     {label: Analytical, tones: {warm: 0, direct: 1, curious: 3, joking: -1}, hurt: bristles, pitch: medium}
+  defensive:      {label: Defensive, tones: {warm: 2, direct: -3, curious: 1, joking: -1}, hurt: bristles, pitch: medium}
+  meticulous:     {label: Meticulous, tones: {warm: 0, direct: 2, curious: 2, joking: -1}, hurt: bristles, pitch: low}
+  dry:            {label: Dry, tones: {warm: -1, direct: 2, curious: 0, joking: 3}, hurt: bristles, pitch: low}
+  practical:      {label: Practical, tones: {warm: -1, direct: 3, curious: 0, joking: 1}, hurt: bristles, pitch: medium}
+  blunt:          {label: Blunt, tones: {warm: -1, direct: 3, curious: -1, joking: 1}, hurt: bristles, pitch: medium}
+  creative:       {label: Creative, tones: {warm: 1, direct: -1, curious: 3, joking: 2}, hurt: withdraws, pitch: medium}
+  easy_going:     {label: Easy-going, tones: {warm: 2, direct: 0, curious: 1, joking: 2}, hurt: withdraws, pitch: medium}
+  showman:        {label: Showman, tones: {warm: 1, direct: 0, curious: 1, joking: 3}, hurt: bristles, pitch: high}
+  impulsive:      {label: Impulsive, tones: {warm: 0, direct: 1, curious: -1, joking: 2}, hurt: bristles, pitch: high}
+  careful:        {label: Careful, tones: {warm: 1, direct: 0, curious: 2, joking: -1}, hurt: withdraws, pitch: low}
+
+colleagues:
+  jonas:
+    traits: [creative, easy_going]
+    pitch: medium
+    quirk: {name: Calm under pressure, effects: {power: 0.1, below: 40},
+            text: "When his morale drops under 40, his moves hit 10% harder."}
+  freja:
+    traits: [introverted, focused]
+    pitch: low
+    quirk: {name: Heads-down, effects: {power: 0.1, settled: true, against: [audit]},
+            text: "In an audit, left on the floor without a swap, her moves hit 10% harder: her tests are the documentation."}
+  amira:
+    traits: [people_pleaser, optimistic]
+    pitch: high
+    quirk: {name: Sunny start, effects: {start_morale: 5},
+            text: "Shakes off tiredness: starts every encounter 5 morale up, never above full."}
+  mikkel:
+    traits: [showman, impulsive]
+    pitch: high
+    quirk: {name: Big entrance, effects: {power: 0.15, first_move: true},
+            text: "His first move in an encounter hits 15% harder."}
+  soren:
+    traits: [sceptical, loyal]
+    pitch: low
+    quirk: {name: Seen it before, effects: {power: 0.1, against: [rival_pitch]},
+            text: "Sees through a glossy pitch: 10% harder against rival pitches."}
+  lin:
+    traits: [analytical, defensive]
+    pitch: medium
+    quirk: {name: The model warms up, effects: {power: 0.1, from_turn: 4},
+            text: "From the fourth turn of an encounter her moves hit 10% harder."}
+  mette:
+    traits: [cautious, principled]
+    pitch: low
+    quirk: {name: By the book, effects: {power: 0.1, against: [shadow_ai]},
+            text: "10% harder against shadow AI."}
+  birgitte:
+    traits: [careful, principled]
+    pitch: low
+    quirk: {name: Reads the small print, effects: {undercut: 0.8},
+            text: "While she is on the floor, an undercut costs 20% less credibility."}
+  rasmus:
+    traits: [practical, blunt]
+    pitch: medium
+    quirk: {name: Knows the line, effects: {power: 0.1, against: [supply_crisis]},
+            text: "10% harder against supply crises."}
+  nadia:
+    traits: [caring, perceptive]
+    pitch: medium
+    quirk: {name: Reads the room, effects: {power: 0.1, against: [burnout_wave]},
+            text: "10% harder against a burnout wave."}
+  kasper:
+    traits: [bold, impatient]
+    pitch: high
+    quirk: {name: Bold when cornered, effects: {power: 0.1, risky_only: true, below: 40},
+            text: "Under 40 morale, his risky AI moves hit 10% harder."}
+  priya:
+    traits: [meticulous, dry]
+    pitch: low
+    quirk: {name: Checks the inputs, effects: {misfire: 0.5},
+            text: "Her own AI moves misfire half as often."}
