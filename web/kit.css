@@ -16,7 +16,7 @@
   --sp-1: 0.25rem; --sp-2: 0.5rem; --sp-3: 0.75rem; --sp-4: 1rem; --sp-5: 1.5rem;
   --card: #FBF8F1;
   --risk: #A3341F; /* only for genuine risk: a risk line, a weak spot, a warning */
-  --good: #23704F;
+  --good: #1D6144;
 }
 @media (min-width: 1200px) and (min-height: 600px) { :root { --t-body: max(18px, 1.06rem); } }
 
