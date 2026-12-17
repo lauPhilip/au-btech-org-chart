@@ -41,6 +41,7 @@ class Campaign(RecruitMixin):
     stats: dict = field(default_factory=dict)  # counts for the final debrief
     stories: dict = field(default_factory=dict)  # id -> personal story state (stories.py)
     shocks: dict = field(default_factory=dict)  # active, done and log (shocks.py)
+    training: dict = field(default_factory=dict)  # tasks, workshops, queued fight (outcomes.py)
     result: str | None = None
     pending: dict | None = field(default=None, repr=False)
 
@@ -195,7 +196,8 @@ class Campaign(RecruitMixin):
         return self._begin({"mode": "agm", "id": "agm"}, phases)
 
     def _begin(self, pending: dict, phases: list[str]) -> Battle:
-        scale = self.spec.scale_for(pending["mode"], pending["id"])
+        # An outcome may queue a fight at its own strength (outcomes.py).
+        scale = self.spec.scale_for(pending["mode"], pending["id"]) * float(pending.pop("scale", 1))
         if pending["mode"] == "agm":  # the board looks at how ready the product is
             scale *= readiness.agm_scale(self)
         battle = Battle.start(self.spec.content, self.squad_levels(), phases,

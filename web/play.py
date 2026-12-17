@@ -20,8 +20,9 @@ import bridge
 import canteen
 import effects
 import play_state as view
+import training
 from world_play import advance, catch_up, clock, flags  # noqa: F401 (flags is read by tests)
-from org_chart import approach, breaks, shocks, stories
+from org_chart import approach, breaks, outcomes, shocks, stories
 from org_chart.approach import Approaches
 from org_chart.campaign import Campaign
 from org_chart.campaign_lines import line as camp_line
@@ -65,10 +66,10 @@ def snapshot(s: Session) -> dict:
            "map": view.site_map(s), "talk": view.talk(s), "squad": view.squad(s),
            "final": view.final(s), "approach": view.approach(s),
            "clock": clock(s), "battle": None, "breaks": canteen.view(s),
-           "news": shocks.view(camp)}  # shocks in play, for the news strip and header
+           "news": shocks.view(camp), "training": training.view(s)}  # shocks for the news strip
     out["squad"].update(stories=stories.view(camp), sick=shocks.sick(camp))
     if out["final"]:
-        out["final"]["debrief"] += stories.debrief(camp) + shocks.debrief(camp)
+        out["final"]["debrief"] += stories.debrief(camp) + shocks.debrief(camp) + outcomes.debrief(camp)
     if camp.pending:
         out["battle"] = {"state": bridge.state(), "context": dict(s.mode or {})}
     return out
@@ -273,3 +274,4 @@ def _break(s: Session, req: dict) -> str:
 ACTIONS = {"visit": _visit, "advance": _advance, "approach": _approach, "effects": _effects, "talk": _talk,
            "pitch": _pitch, "squad": _squad, "face": _face, "avoid": _avoid, "challenge": _challenge, "agm": _agm,
            "act": _act, "break": _break}
+ACTIONS.update(training.ACTIONS)  # outcomes, tasks and workshops (web/training.py)

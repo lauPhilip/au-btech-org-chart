@@ -77,3 +77,9 @@ def avoided(camp: "Campaign", problem_id: str, solved: bool) -> None:
 def pitch(camp: "Campaign", cid: str, value: str, hit: bool) -> None:
     """Call for every pitch made to win a colleague over."""
     log(camp)["pitches"].append({"who": cid, "value": value, "hit": hit, "week": camp.week})
+
+
+def outcome(camp: "Campaign", source: str, kinds: list[str]) -> None:
+    """Call for every outcome applied between encounters (outcomes.py)."""
+    log(camp).setdefault("outcomes", []).append({"source": source, "kinds": list(kinds),
+                                                 "week": camp.week})
