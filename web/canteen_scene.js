@@ -79,7 +79,7 @@ function frame(kind, { art, stage = false, evening = false, eyebrow = "", title 
   const panel = h("div.cn-panel", { role: "region", "aria-labelledby": "cn-title" },
     h("div.cn-head", {}, h("div", {}, eyebrow ? h("p.eyebrow", {}, eyebrow) : null,
       h("h2", { id: "cn-title", tabindex: "-1" }, title)),
-    h("button.secondary.cn-close", { type: "button", onclick: close }, "Back to the site", h("kbd", {}, "Esc"))),
+    h("button.secondary.cn-close", { type: "button", onclick: close }, "Back to the map", h("kbd", {}, "Esc"))),
     h("div.cn-body", { "aria-live": "polite" }));
   const stageEl = stage ? h("div.cn-stage", {}, h("img.cn-art", { src: art, alt: "" })) : null;
   const view = h("div.cn-view", {}, stageEl);
@@ -102,13 +102,13 @@ function result(body, lines, lead = "") {
   run.locked = false;
   fill(body, lead ? h("p.cn-lead", {}, lead) : null,
     h("ul.cn-lines", {}, (lines || []).map((l) => h("li", {}, l))),
-    h("div.cn-actions", {}, btn("Back to the site", close, { primary: true })));
+    h("div.cn-actions", {}, btn("Back to the map", close, { primary: true })));
   body.closest(".cn-panel").scrollTop = 0;
   body.querySelector(".cn-btn")?.focus({ preventScroll: true });
 }
 
 function failed(body, out) {
-  fill(body, h("p.cn-why", {}, out.error || "Not right now."), h("div.cn-actions", {}, btn("Back to the site", close, { primary: true })));
+  fill(body, h("p.cn-why", {}, out.error || "Not right now."), h("div.cn-actions", {}, btn("Back to the map", close, { primary: true })));
   body.querySelector(".cn-btn")?.focus();
 }
 

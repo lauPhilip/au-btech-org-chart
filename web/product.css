@@ -109,8 +109,10 @@
 
 /* The debrief's product panel (product_end.js) */
 .dproduct { display: grid; gap: 0.8rem; }
-.dproduct-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.4rem 1.2rem; font-size: 0.9rem; }
-.dproduct-lists h3 { font-size: 0.92rem; margin: 0 0 0.2rem; }
+.dproduct-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.4rem 1.2rem; font-size: max(15px, var(--t-sm)); }
+.dproduct-lists h3 { font-size: max(15px, var(--t-sm)); margin: 0 0 0.2rem; }
+.dproduct-features .risk-line { display: block; } /* under the feature's name, as on the whiteboard */
+.dproduct-features :is(.risk-line, .disclosure-body), .dproduct-features .disclosure > summary { font-size: inherit; }
 .dproduct-lists ul { margin: 0; padding-left: 1.1rem; }
 .dproduct-lists p { margin: 0; color: var(--muted); }
 .dproduct-lists li.cut { color: var(--muted); text-decoration: line-through; }

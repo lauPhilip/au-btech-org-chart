@@ -223,7 +223,7 @@ function debrief(out, ctx) {
   fill($("result-more").querySelector("ul"), items.map(li));
   $("again").hidden = $("new-squad").hidden = true;
   $("to-site").hidden = false;
-  $("to-site").textContent = gs.final ? "See how the quarter ended" : "Back to the site";
+  $("to-site").textContent = gs.final ? "See how the quarter ended" : "Back to the map";
   debriefing = true;
   $("result").showModal();
   $("result-title").focus();

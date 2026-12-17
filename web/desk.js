@@ -65,7 +65,7 @@ function desktop(title, app, ...body) {
   return h("div.dk-desktop", {},
     h("div.dk-bar", {}, h("span.dk-brand", { "aria-hidden": "true" }, h("i"), h("i")), h("span", {}, "Klods & Co. workspace"),
       h("span.dk-clock", {}, `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`),
-      h("button.dk-close", { type: "button", onclick: leave, "aria-label": "Stand up from the desk" }, "Stand up", h("kbd", {}, "Esc"))),
+      h("button.dk-close", { type: "button", onclick: leave }, "Back to the map", h("kbd", {}, "Esc"))),
     h("div.dk-window", { role: "dialog", "aria-labelledby": "dk-title" },
       h("div.dk-titlebar", {}, h("span.dk-dots", { "aria-hidden": "true" }, h("i"), h("i"), h("i")),
         h("span.dk-app", {}, app), h("h2", { id: "dk-title", tabindex: "-1" }, title)),
@@ -137,7 +137,7 @@ async function choose(t, c) {
     h("p.dk-teaches", {}, h("strong", {}, "What this teaches: "), r.teaches),
     h("div.dk-actions", {},
       queued ? h("button.dk-btn.primary", { type: "button", onclick: () => finish(true) }, `Face ${queued.name} now`) : null,
-      h(`button.dk-btn${queued ? "" : ".primary"}`, { type: "button", onclick: () => finish() }, queued ? "Later" : "Back to the site")),
+      h(`button.dk-btn${queued ? "" : ".primary"}`, { type: "button", onclick: () => finish() }, queued ? "Later" : "Back to the map")),
     queued ? h("p.dk-later", {}, `Later keeps ${queued.name} waiting: you can face it from the map whenever you are ready.`) : null),
   t.title, "Done");
   await wait(50);
@@ -178,7 +178,7 @@ export async function openDesk(d) {
     run.done = true;
     draw(h("div.dk-result", {}, h("p.dk-eyebrow", {}, d.name),
       h("p.dk-reply", {}, out.error || "Nothing needs you on this computer right now."),
-      h("div.dk-actions", {}, h("button.dk-btn.primary", { type: "button", onclick: () => finish() }, "Back to the site"))), "All caught up", "Desk");
+      h("div.dk-actions", {}, h("button.dk-btn.primary", { type: "button", onclick: () => finish() }, "Back to the map"))), "All caught up", "Desk");
     root().querySelector(".dk-btn")?.focus();
     return;
   }

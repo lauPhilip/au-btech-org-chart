@@ -43,7 +43,8 @@ function live(box, panel) {
       if (!w || Number(e.target.dataset.w) === w) continue;
       e.target.dataset.w = String(w);
       const fs = parseFloat(getComputedStyle(e.target).fontSize) || 16;
-      e.target.replaceChildren(CHARTS[e.target._panel.id](e.target._panel, { w, fs: fs * 0.92 }));
+      // The smallest chart labels are 0.78 of fs: keep them at 15px or more on screen.
+      e.target.replaceChildren(CHARTS[e.target._panel.id](e.target._panel, { w, fs: Math.max(fs * 0.92, 15 / 0.78) }));
     }
   });
   observer.observe(box);

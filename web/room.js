@@ -57,7 +57,7 @@ export function renderDialogue(el, d, onClose) {
           d.trust || d.status?.length ? h("p.dlg-status", {}, (d.status || []).map(statusTag),
             d.trust ? trustMeter(d.trust, true) : null) : null),
         d.closable === false ? null
-          : h("button.secondary.dlg-close", { type: "button", onclick: onClose }, "Keep walking", h("kbd", {}, "Esc"))),
+          : h("button.secondary.dlg-close", { type: "button", onclick: onClose }, "Back to the map", h("kbd", {}, "Esc"))),
       h("div.dlg-lines", { "aria-live": "polite" }, lineNodes(d.lines || [])),
       d.body ?? null, // richer content, such as the product card (product.js)
       d.note ? h("p.fine.dlg-note", {}, d.note) : null,
