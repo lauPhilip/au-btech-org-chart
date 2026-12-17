@@ -207,7 +207,8 @@ class Campaign(RecruitMixin):
         stories.prepare(self, battle)
         canteen_battle.prepare(self, battle)  # lunch tables and the coffee machine
         if pending["mode"] == "agm":  # colleagues whose story came true speak up
-            battle.opening += stories.agm_lines(self, battle) + board.opening(self, battle)
+            battle.opening += (presentations.agm_lines(self) + stories.agm_lines(self, battle)
+                               + board.opening(self, battle))
             battle.log = list(battle.opening)
         fatigue.note_start(self, battle)
         trust_effects.start(self, battle, pending["mode"])  # Loyal colleagues go in a little higher

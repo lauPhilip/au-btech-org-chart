@@ -59,7 +59,7 @@ function drawWorld(animate = false) {
   const model = spotModel(P, state, api.more);
   const sid = state.approach?.seeker?.id;
   spots.sync(model, state.here, model.find((s) => s.id === sid && s.kind !== "head")?.key ?? null, animate);
-  renderSide(state, api.cat, { walkToRoom: (id) => walker.walkToRoom(id), agm: api.agm, help: P.help });
+  renderSide(state, api.cat, { walkToRoom: (id) => walker.walkToRoom(id), agm: api.agm, help: P.help, queued: api.queued });
   ambient.update(state);
   walker.refresh();
   return model.reduce((ms, s) => Math.max(ms, spots.moving(s.key)), 0);

@@ -137,7 +137,8 @@ async function choose(t, c) {
     h("p.dk-teaches", {}, h("strong", {}, "What this teaches: "), r.teaches),
     h("div.dk-actions", {},
       queued ? h("button.dk-btn.primary", { type: "button", onclick: () => finish(true) }, `Face ${queued.name} now`) : null,
-      queued ? null : h("button.dk-btn.primary", { type: "button", onclick: () => finish() }, "Back to the site"))),
+      h(`button.dk-btn${queued ? "" : ".primary"}`, { type: "button", onclick: () => finish() }, queued ? "Later" : "Back to the site")),
+    queued ? h("p.dk-later", {}, `Later keeps ${queued.name} waiting: you can face it from the map whenever you are ready.`) : null),
   t.title, "Done");
   await wait(50);
   root().querySelector(".dk-actions .dk-btn")?.focus();

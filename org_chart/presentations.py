@@ -260,6 +260,16 @@ def agm_scale(camp: "Campaign") -> float:
     return float(camp.stats.get("agm_opening", {}).get("scale", 1.0))
 
 
+def agm_lines(camp: "Campaign") -> list[dict]:
+    """The AGM battle's opening line for how the opening presentation landed."""
+    if "agm_opening" not in camp.stats:
+        return []
+    pct = round((1 - agm_scale(camp)) * 100)
+    how = "easier" if pct > 0 else "harder" if pct < 0 else "no easier and no harder"
+    text = spec()["lines"]["agm_remembered"].format(how=how, pct=f"{abs(pct)}%")
+    return [{"kind": "agm_remembered", "pct": pct, "text": text.replace(" (0%)", "")}]
+
+
 def line(event: dict) -> str:
     """The written line for a presentation event."""
     lines = spec()["lines"]

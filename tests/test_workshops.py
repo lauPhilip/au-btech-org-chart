@@ -174,3 +174,56 @@ def test_tasks_add_little_readiness_each_week_but_setbacks_count_in_full():
     tasks.start(camp, "kasper_validation")
     tasks.choose(camp, "kasper_validation", "speed")
     assert camp.readiness == 10 + cap
+
+
+# -- scenes cut short by a reload, and the AGM remembering the opening ---------------
+
+def test_a_practice_fight_or_a_talk_cut_short_by_a_reload_is_forfeited():
+    import present
+    from org_chart import presentations as P
+    play.new(json.dumps({"starter": "mette", "seed": 5}))
+    s = play._s
+    faced(s.camp)
+    s.here = "meeting_room"
+    assert do(action="workshop", type="audit")["practice"]
+    saved = play.save_data(s)
+    out = json.loads(play.load(json.dumps(saved)))  # the page was reloaded mid-fight
+    assert [e["kind"] for e in out["events"]] == ["forfeit"] and out["lines"][0]
+    t = outcomes.state(play._s.camp)
+    assert not t.get("practice") and t["workshops"][str(play._s.camp.week)] == 1  # it counts, with no experience
+    assert do(action="workshop", type="audit")["practice"]  # the second of the week is still there
+    # A meeting-room talk: every step carries the save, and a reload uses up the week's talk.
+    play.new(json.dumps({"starter": "mette", "seed": 6}))
+    out = json.loads(present.start(json.dumps({"audience": "colleagues"})))
+    assert out["save"]["campaign"]["stats"]["presenting"]["audience"] == "colleagues"
+    out = json.loads(play.load(json.dumps(out["save"])))
+    assert out["events"][0]["kind"] == "forfeit" and P.why_not(play._s.camp)
+    assert present._talk is None and "presenting" not in play._s.camp.stats
+    # The board's opening: counted as given, with no view either way.
+    out = json.loads(present.start(json.dumps({"audience": "board"})))
+    out = json.loads(play.load(json.dumps(out["save"])))
+    assert play._s.camp.stats["agm_opening"]["scale"] == 1.0
+    assert json.loads(present.options(json.dumps({"audience": "board"})))["given"]
+    # A save with nothing going on loads with no forfeit.
+    assert json.loads(play.load(json.dumps(out["save"])))["events"] == []
+
+
+def test_the_agm_opening_log_states_the_presentation_modifier():
+    camp = team("soren", "kasper")
+    camp.week = camp.spec.quarter_weeks
+    camp.stats["agm_opening"] = {"mood": 2, "scale": 0.92}
+    battle = camp.agm()
+    note = next(e for e in battle.opening if e["kind"] == "agm_remembered")
+    assert "easier" in line(note) and "8%" in line(note) and note in battle.log
+    camp2 = team("soren")
+    camp2.week = camp2.spec.quarter_weeks
+    assert not any(e["kind"] == "agm_remembered" for e in camp2.agm().opening)  # no opening, no line
+
+
+def test_the_early_agm_prompt_counts_weeks_in_good_english():
+    play.new(json.dumps({"starter": "mette", "seed": 2}))
+    play._s.camp.week = play._s.camp.spec.quarter_weeks - 1
+    early = do(action="visit", room="reception")["state"]["training"]["early"]
+    assert "with 1 week to spare" in early["confirm"]
+    play._s.camp.week = 3
+    assert "weeks to spare" in do(action="visit", room="reception")["state"]["training"]["early"]["confirm"]

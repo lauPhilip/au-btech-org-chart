@@ -90,12 +90,32 @@ def _reply(events: list[dict]) -> str:
     ctx = P.context(s.camp)
     body = {"talk": view(ctx), "events": events, "lines": _lines(events)}
     if _talk.done:
+        s.camp.stats.pop("presenting", None)
         done, effects = P.finish(s.camp, _talk)
         after = _apply(s, effects)
         body["outcome"] = {"events": done + after, "effects": effects,
                            "lines": [P.line(e) for e in done] + [camp_line(e) for e in after if camp_line(e)]}
-        body.update({k: v for k, v in json.loads(play._reply(s)).items() if k in ("state", "save")})
+    # Every step carries the save, so a reload knows a talk was going on (``forfeit``).
+    body.update({k: v for k, v in json.loads(play._reply(s)).items() if k in ("state", "save")})
     return json.dumps(body)
+
+
+def forfeit(s) -> list[dict]:
+    """After loading a save: a talk that was going on is forfeited like walking
+    away. A meeting-room talk uses up the week's talk; the board's opening
+    counts as given, with no view either way."""
+    global _talk
+    _talk = None
+    live = s.camp.stats.pop("presenting", None)
+    if not live:
+        return []
+    lines = P.spec()["lines"]
+    if live["audience"] == "board":
+        s.camp.stats.setdefault("agm_opening", {"mood": 0, "scale": 1.0, "forfeit": True})
+        return [{"kind": "forfeit", "text": lines["forfeit_board"]}]
+    rec = P._record(s.camp)
+    rec["weeks"] = sorted(set(rec["weeks"]) | {int(live["week"])})
+    return [{"kind": "forfeit", "text": lines["forfeit"]}]
 
 
 def _error(err: Exception) -> str:
@@ -132,6 +152,7 @@ def start(request: str) -> str:
         topic = _topic(s.camp, audience)
         seed = s.camp.seed * 1009 + s.camp.week
         _talk, events = P.start(topic, who, s.camp._name(who), P.context(s.camp), seed)
+        s.camp.stats["presenting"] = {"audience": audience, "week": s.camp.week}
         return _reply(events)
     except (ValueError, KeyError, IndexError) as err:
         return _error(err)
@@ -162,5 +183,7 @@ def abandon(request: str = "{}") -> str:
     if _talk and not _talk.done and _talk.audience == "colleagues" and play._s:
         rec = P._record(play._s.camp)  # the week's talk is used up
         rec["weeks"] = sorted(set(rec["weeks"]) | {play._s.camp.week})
+    if play._s:
+        play._s.camp.stats.pop("presenting", None)
     _talk = None
     return json.dumps({"ok": True})
