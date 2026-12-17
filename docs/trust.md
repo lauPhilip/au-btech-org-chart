@@ -43,6 +43,10 @@ outcomes.apply(camp, [{"kind": "trust", "who": "freja", "amount": -6,
 
 `who` is one colleague id, recruited or not, or `"squad"` for everyone in the active squad. `why` is required. An amount above the limit is refused before anything is applied. From the browser the same effect goes through the `outcome` action of `web/play.py`.
 
+## What trust changes
+
+Someone who is Cold towards the player hears one pitch fewer when the player tries to recruit them. A pitch at exactly the intensity they like adds 3 trust as they join, and one that is two steps off costs 2 (docs/personalities.md).
+
 ## In the browser
 
 Every snapshot of `web/play.py` carries `state.trust`, a map from colleague id to `{level, label, band, meaning, recruited}` for every recruited and met colleague. The Team cards and the dialogue panel read it to show a small meter and the band's label.

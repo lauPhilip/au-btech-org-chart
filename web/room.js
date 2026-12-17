@@ -61,17 +61,21 @@ function personPanel(p, ctx) {
     choices: [{ label: `Ask ${p.name} to join the team`, primary: true, onclick: () => ctx.talk(p.id) }] };
 }
 
+let heard = []; // the recruiting talk's lines already shown, so only new ones are paced
+
 /** The recruiting talk, with ``outcome`` once it ends. */
 export function talkPanel(t, ctx) {
   const done = Boolean(t.outcome);
+  const seen = t.said.slice(0, heard.length).every((x, i) => x === heard[i]) ? heard.length : 0;
+  heard = [...t.said];
   const base = { portrait: t.portrait, name: t.name, role: t.role, disc: t.discipline.id,
-    chip: { kind: t.discipline.id, label: t.discipline.label },
-    lines: t.said.map((text) => ({ text, quote: text.startsWith("“") })) };
+    chip: { kind: t.discipline.id, label: t.discipline.label }, trust: ctx.gs.trust?.[t.id],
+    lines: t.said.map((text, i) => ({ text, quote: text.startsWith("“"), fresh: i >= seen && !text.startsWith("You:") })) };
   if (!done) {
     return { ...base, closable: false, eyebrow: `Pitches left: ${t.left} of ${t.left + t.misses}`,
-      note: t.known ? `You have heard ${t.name} cares about ${t.known}.` : "",
-      choices: t.pitches.map((p) => ({ label: p.value === t.known ? `${p.label} ★` : p.label, disabled: t.tried.includes(p.value),
-        onclick: () => ctx.pitch(p.value) })) };
+      note: `${t.known ? `You have heard ${t.name} cares about ${t.known}. ` : ""}How you say it matters too: a cautious person distrusts a big sell, and a showman finds a low-key pitch flat.`,
+      choices: t.pitches.map((p) => ({ label: p.value === t.known ? `${p.text} ★` : p.text, tone: p.label,
+        disabled: p.disabled || t.tried.includes(p.id), onclick: () => ctx.pitch(p.id) })) };
   }
   const yes = t.outcome === "yes";
   return { ...base, eyebrow: yes ? `${t.name} is in` : `${t.name} says not now`,

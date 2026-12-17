@@ -1,5 +1,6 @@
-"""Tests for branching conversations (org_chart/conversations.py, web/convos.py).
-tests/test_trust.py would pass 300 lines, so these live here."""
+"""Tests for branching conversations (org_chart/conversations.py, web/convos.py)
+and recruiting in your own words (org_chart/pitches.py). tests/test_trust.py
+would pass 300 lines, so these live here."""
 
 import json
 import sys
@@ -116,3 +117,64 @@ def test_the_map_offers_it_and_plays_it_through_play_do():
     out = json.loads(play.do(json.dumps({"action": "convo_pick", "choice": 2})))
     assert out["convo"]["end"] and out["state"]["training"]["queued"]["problem"] == "shadow_chatbot"
     assert not json.loads(talk.greet(who="kasper"))["options"][0]["id"].startswith("convo:")
+
+
+# -- recruiting in your own words (org_chart/pitches.py) ----------------------------
+
+from org_chart import pitches  # noqa: E402
+
+
+def sit_down(cid, seed=2):
+    camp, _ = Campaign.new("mette", seed=seed)
+    room = camp.spec.colleague_rooms[cid]
+    if room not in camp.unlocked:
+        camp.unlocked.append(room)
+    camp.meet(cid)
+    return camp
+
+
+def test_pitch_lines_cover_every_value_shuffled_and_in_their_words():
+    camp = sit_down("soren")
+    opts = pitches.options(camp, "soren")
+    assert sorted(o["value"] for o in opts) == sorted(["purpose", "pay", "flexibility", "growth"])
+    assert all(o["label"] in ("Low-key", "Measured", "Big sell") and "{" not in o["text"] for o in opts)
+    assert opts == pitches.options(camp, "soren")  # seeded: the same draw twice
+    data = pitches.rules()["pitches"]["data_ai"]["growth"]["medium"]
+    assert data == "You'd own the data pipeline from day one, and the model that runs on it."
+
+
+def test_the_right_value_said_too_loudly_misses_a_cautious_person():
+    camp = sit_down("soren")  # values purpose, likes a low-key pitch
+    events = camp.pitch("purpose:high")
+    assert camp.talk and any(e["kind"] == "pitch_tone" for e in events)
+    assert "too good to be true" in line(events[-1]) and line(events[0]).startswith("You: “")
+    assert trust.level(camp, "soren") == trust.start("soren") - 2
+    opts = pitches.options(camp, "soren", ["purpose:high"])
+    again = next(o for o in opts if o["value"] == "purpose")
+    assert again["intensity"] != "high" and not again["disabled"]
+    events = camp.pitch("purpose:low")
+    assert any(e["kind"] == "recruited" for e in events) and "soren" in camp.roster
+    assert trust.level(camp, "soren") == trust.start("soren") - 2 + 3  # pitched just right
+
+
+def test_bare_values_still_recruit_and_wrong_values_grey_out():
+    camp = sit_down("kasper")
+    wrong = next(v for v in ("purpose", "pay", "flexibility", "growth")
+                 if v != camp.spec.content.colleagues["kasper"].values)
+    camp.pitch(f"{wrong}:medium")
+    assert next(o for o in pitches.options(camp, "kasper", [f"{wrong}:medium"]) if o["value"] == wrong)["disabled"]
+    assert any(e["kind"] == "recruited" for e in camp.pitch(camp.spec.content.colleagues["kasper"].values))
+    with pytest.raises(ValueError):
+        sit_down("jonas").pitch("growth:enormous")
+
+
+def test_someone_cold_hears_one_pitch_fewer():
+    camp, _ = Campaign.new("mette", seed=2)
+    camp.stats["trust"] = {"lin": -60}
+    camp.unlocked.append(camp.spec.colleague_rooms["lin"])
+    camp.meet("lin")
+    assert camp.talk["limit"] == camp.spec.pitches - 1
+    wrong = [v for v in ("purpose", "pay", "flexibility", "growth") if v != camp.spec.content.colleagues["lin"].values]
+    camp.pitch(wrong[0])
+    events = camp.pitch(wrong[1])
+    assert events[-1]["kind"] == "not_now"

@@ -210,7 +210,7 @@ def _pitch(s: Session, req: dict) -> str:
     s.said += [camp_line(e) for e in events]
     outcome = ("yes" if any(e["kind"] == "recruited" for e in events)
                else "no" if any(e["kind"] == "not_now" for e in events) else "maybe")
-    reply = {"kind": "recruit_reply", "speaker": cid, "value": req["value"], "outcome": outcome}
+    reply = {"kind": "recruit_reply", "speaker": cid, "value": req["value"].split(":")[0], "outcome": outcome}
     return _reply(s, events, reply=reply)
 
 
