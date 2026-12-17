@@ -88,6 +88,7 @@ function ctx() {
   return { gs: gs(), P, cat: api.cat, more: api.more, chat: (p) => chatLine(P, p), go: api.go,
     talk: startTalk, pitch, face: (id) => leave(() => api.face(id)),
     challenge: (id) => leave(() => api.challenge(id)), agm: () => leave(api.agm), present: (a) => leave(() => api.present(a)),
+    train: { act: api.act, practice: (out) => leave(() => api.practice(out)), open: (d) => open(d, "train"), close, toast },
     avoid: (id) => { const out = api.act({ action: "avoid", problem: id }); if (!out.error) { close(); drawWorld(); } },
     rest: (kind) => { const out = api.act({ action: "break", kind }); if (!out.error) { close(); drawWorld(true); toast((out.notes || []).join(" ")); } } };
 }
