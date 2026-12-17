@@ -94,10 +94,14 @@ function thingPanel(t, ctx) {
   const hd = ctx.gs.header;
   const room = ctx.cat.rooms.find((r) => r.id === t.room);
   const agm = t.agm && (hd.agm_open || hd.agm_due);
+  // A break in the canteen (org_chart/breaks.py): lunch or a proper rest.
+  const rest = t.break && (ctx.gs.breaks || []).find((b) => b.kind === t.break);
+  const choices = agm ? [{ label: "Call the AGM", primary: true, onclick: () => ctx.agm() }]
+    : rest ? [{ label: rest.label, cost: rest.cost, primary: true, disabled: Boolean(rest.why), onclick: () => ctx.rest(rest.kind) }] : [];
   return { art: sceneFor(t.room, room?.scene), name: t.name, role: room?.name ?? "",
-    eyebrow: agm ? "The end of the quarter" : "You take a closer look",
+    eyebrow: agm ? "The end of the quarter" : rest ? "Time for a break?" : "You take a closer look",
     lines: [{ text: t.text }, ...(agm ? [{ text: "The board asks about everything you avoided or never met. Win and the product goes to the fair." }] : [])],
-    choices: agm ? [{ label: "Call the AGM", primary: true, onclick: () => ctx.agm() }] : [] };
+    note: rest?.why || "", choices };
 }
 
 /** The panel for a spot on the map, or null if there is nothing to show. */
