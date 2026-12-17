@@ -75,7 +75,15 @@ export function renderSide(gs, cat, { walkToRoom, agm, help }) {
   const scene = document.getElementById("here-scene");
   const src = sceneFor(r.id, r.scene || info?.scene);
   if (scene.getAttribute("src") !== src) scene.src = src;
-  fill(document.getElementById("here-lines"), r.lines.slice(-3).map((t) => h("p", {}, t)));
+  // Refill only when something changed, so a slot of the clock does not repeat
+  // the same lines (and a screen reader does not read them out again).
+  const lines = r.lines.slice(-3);
+  const hereLines = document.getElementById("here-lines");
+  if (hereLines.dataset.text !== lines.join("\n")) {
+    hereLines.dataset.text = lines.join("\n");
+    fill(hereLines, lines.map((t) => h("p", {}, t)));
+  }
+  headlines(gs.news);
   document.getElementById("walk-help").textContent = hd.agm_due ? "" : hd.agm_open
     ? "The boardroom is open. Call the AGM at the board table when you are ready, or keep building the team."
     : help;
@@ -101,12 +109,39 @@ export function renderPrompt(nearby, open) {
     `${VERB[s.kind]} ${s.name.split(",")[0]}`, i ? null : h("kbd", { "aria-label": "or press E" }, "E"))));
 }
 
+/** On big screens the map takes the height left under the bars. */
+export function fitChrome() {
+  const walk = document.querySelector(".walk");
+  if (!walk || document.getElementById("map").hidden) return;
+  const gap = parseFloat(getComputedStyle(document.querySelector("main")).paddingBottom) || 16;
+  const top = walk.getBoundingClientRect().top + window.scrollY;
+  document.documentElement.style.setProperty("--chrome", `${Math.ceil(top + gap)}px`);
+}
+
+/** A news item is a line of text, or { text, kind } from the stories. */
+const asItem = (n) => (typeof n === "string" ? { text: n } : { text: n?.text, kind: n?.kind });
+const newsLine = (f) => h(`p.news-line${f.kind ? `.news-${f.kind}` : ""}`, { dataset: { kind: f.kind ?? "" } }, f.text);
+
 /** The latest lines from the campaign and the roaming colleagues. */
 export function renderNews(lines) {
+  const items = lines.map(asItem).filter((f) => f.text);
   const news = document.getElementById("news");
-  if (news) fill(news, lines.slice(-5).map((t) => h("p.news-line", {}, t)));
-  feed = [...lines.filter(Boolean).reverse().map((text) => ({ text })), ...feed];
+  if (news) fill(news, items.slice(-5).map(newsLine));
+  feed = [...items.reverse(), ...feed];
   drawToday();
+}
+
+const shown = new Set(); // stories already in the strip
+
+/** The campaign's own ``news`` list (colleague stories, mid-quarter shocks),
+ *  when the state has one: new items go to the top of the strip and the
+ *  side panel. Without it, nothing changes. */
+export function headlines(list) {
+  if (!Array.isArray(list) || !list.length) return;
+  const fresh = list.map(asItem).filter((f) => f.text && !shown.has(f.text));
+  if (!fresh.length) return;
+  fresh.forEach((f) => shown.add(f.text));
+  renderNews(fresh);
 }
 
 // -- "Today at Klods & Co.": the strip under the map on wide screens ----------------
@@ -130,5 +165,5 @@ function drawToday() {
   fill(el, office ? h("p.today-line.now", {}, h("strong", {}, office.name), ` ${office.where}`) : null,
     feed.map((f) => (f.who
       ? h("p.today-line.heard", {}, h("strong", {}, f.who), ` ${f.where}: “${f.text}”`)
-      : h("p.today-line", {}, f.text))));
+      : h(`p.today-line${f.kind ? `.news-${f.kind}` : ""}`, { dataset: { kind: f.kind ?? "" } }, f.text))));
 }
