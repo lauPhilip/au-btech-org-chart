@@ -76,7 +76,7 @@ export function spotModel(P, gs, more, memory = SEATS) {
       put({ key: `h:${hid}`, kind: "head", id: hid, x, y, name: heads[hid]?.name ?? hid, portrait: heads[hid]?.portrait });
     }
     for (const t of P.things.filter((t) => t.room === r.id)) {
-      put({ key: `t:${t.id}`, kind: "thing", id: t.id, x: t.at[0], y: t.at[1], name: t.name });
+      put({ key: `t:${t.id}`, kind: "thing", id: t.id, x: t.at[0], y: t.at[1], name: t.name, use: t.desk ? "desk" : t.present ? "lectern" : "" });
     }
     // Keep clear of where a problem or head would stand even when there is
     // none, so the places never change with what the room holds today.
@@ -100,7 +100,7 @@ function face(spot) {
 function build(spot, onTap) {
   const el = h(`button.spot.spot-${spot.kind}`, {
     type: "button", tabindex: "-1", "aria-hidden": "true",
-    dataset: { key: spot.key, disc: spot.disc ?? "" },
+    dataset: { key: spot.key, disc: spot.disc ?? "", use: spot.use ?? "" },
     onclick: (e) => { e.stopPropagation(); onTap(spot.key); },
   }, face(spot),
   spot.kind === "problem" || spot.kind === "roamer" ? h("span.spot-flag", {}, "!") : null,
