@@ -1,0 +1,223 @@
+# Small tasks: short work dilemmas between encounters (org_chart/tasks.py).
+# Every tasks_*.yaml file adds to the same list; the format is in
+# docs/training.md. In short: who asks (a colleague id), where it can happen
+# (a room id or any), which desk screen shows it (none for a conversation in
+# the dialogue panel), a hook line, setup lines, the screen's content, two or
+# three choices with a reply and effects (the outcomes contract), an optional
+# "ask" choice that appears when someone of a discipline is in the room or
+# the squad, and the one line it teaches. A choice marked good gives the
+# colleague more experience. {who} in a line is the colleague's name.
+
+tasks:
+
+  kasper_chatbot:
+    who: kasper
+    where: data_corner
+    screen: none
+    title: The chatbot and the customer database
+    hook: "Got five minutes? I have the best idea I've had all week."
+    setup:
+      - "Kasper spins his screen round. The chatbot from the sales floor is running in a test window."
+      - "\u201cIf I connect it to the customer database, it can answer order questions on its own. Names, addresses, order history. It would take me an afternoon.\u201d"
+    choices:
+      - id: connect
+        text: Go on then, connect it.
+        reply: "\u201cBrilliant. You won't regret it.\u201d By three o'clock the chatbot is quoting a customer's home address to the wrong customer."
+        effects:
+          - {kind: readiness, amount: -2, why: the chatbot leaked customer data}
+          - {kind: fight, problem: shadow_chatbot, scale: 0.6}
+      - id: check
+        text: Not before we know what data it may see. Write down what it needs first.
+        good: true
+        reply: "Kasper sighs, then opens a document. \u201cFine. Order status only, no addresses. It is a better design anyway.\u201d"
+        effects:
+          - {kind: readiness, amount: 2, why: the chatbot only sees what it needs}
+          - {kind: matchup, discipline: compliance, type: shadow_ai}
+      - id: no
+        text: "No. We are not doing AI on customer data this quarter."
+        reply: "\u201cRight.\u201d Kasper closes the window a little harder than he needs to."
+        effects:
+          - {kind: morale, who: kasper, amount: -6}
+    ask:
+      discipline: compliance
+      text: "Let's ask {helper} to look at it with you before anything is connected."
+      reply: "{helper} pulls up a chair. Twenty minutes later there is a short data agreement, a log of every question the bot gets, and a Kasper who is almost grateful."
+      effects:
+        - {kind: readiness, amount: 3, why: the chatbot is governed before it ships}
+        - {kind: story, who: kasper, step: progress}
+    teaches: Put governance around an AI system before it meets customer data, not after.
+
+  kasper_validation:
+    who: kasper
+    where: data_corner
+    screen: code
+    title: A small change to the demand model
+    hook: "Can you approve a pull request? It's tiny. Really tiny."
+    setup:
+      - "Kasper's pull request is titled \u201cspeed up nightly run\u201d. It is four lines long."
+    code:
+      file: models/demand_forecast.py
+      diff:
+        - "  def nightly_run(data):"
+        - "-     report = validate(data)        # checks for gaps and outliers"
+        - "-     if report.failed: raise DataError(report)"
+        - "+     # validation is slow, skip it for the fair"
+        - "      return model.predict(data)"
+      note: The nightly run feeds the production plan.
+    choices:
+      - id: approve
+        text: Approve it. Fast is good.
+        reply: "The run is twelve minutes quicker. On Thursday a week of missing sensor data goes straight into the plan, and nobody notices until the presses are idle."
+        effects:
+          - {kind: readiness, amount: -2, why: the forecast ran on broken data}
+          - {kind: fatigue, who: kasper, amount: 1}
+      - id: speed
+        text: Keep the check, and make the check faster instead.
+        good: true
+        reply: "\u201cOh. I could cache the outlier test.\u201d The run is nine minutes quicker and the check stays."
+        effects:
+          - {kind: readiness, amount: 2, why: the forecast is still checked every night}
+          - {kind: matchup, discipline: data_ai, type: tech_debt}
+      - id: ask_priya
+        text: Ask Priya what the check actually catches.
+        reply: "Priya scrolls back through three months of failed checks without a word. Kasper withdraws the pull request."
+        effects:
+          - {kind: morale, who: priya, amount: 6}
+    teaches: A model is only as good as the data under it, so the checks on that data are part of the model.
+
+  priya_duplicates:
+    who: priya
+    where: data_corner
+    screen: sheet
+    title: The customer table before the dashboard
+    hook: "Before the dashboard goes out, can you look at something with me?"
+    setup:
+      - "Priya has the customer table open. Sales want the new dashboard on the wall by Monday."
+    sheet:
+      title: customers_master.xlsx
+      columns: [Customer, City, Orders this year, Revenue (DKK)]
+      rows:
+        - [Byggeleg ApS, Vejle, "14", "412,000"]
+        - [Klodsekassen, Aarhus, "9", "236,500"]
+        - [Byggeleg A/S, Vejle, "14", "412,000"]
+        - [Herning Toys, Herning, "6", "98,200"]
+      suspicious: [2, 0]
+      note: Two rows look like the same customer.
+    choices:
+      - id: ship
+        text: Ship the dashboard. Nobody will notice one customer.
+        reply: "The sales director notices within an hour. Byggeleg is suddenly the biggest customer in Jutland, twice."
+        effects:
+          - {kind: readiness, amount: -1, why: the dashboard counted a customer twice}
+          - {kind: morale, who: priya, amount: -6}
+      - id: clean
+        text: Merge the duplicates and add a rule so it can't happen again.
+        good: true
+        reply: "Priya writes the rule, then a test for the rule. \u201cThe dashboard goes out Tuesday. It will be right.\u201d"
+        effects:
+          - {kind: readiness, amount: 2, why: the customer data is clean}
+          - {kind: story, who: priya, step: progress}
+      - id: delete
+        text: Delete one of the rows quietly.
+        reply: "The total looks right now. Nobody knows which row was the real one, including Priya."
+        effects:
+          - {kind: fatigue, who: priya, amount: 1}
+    teaches: Fix bad data at the source, with a rule, rather than patching the report.
+
+  priya_two_days:
+    who: priya
+    where: any
+    screen: none
+    title: Two days for the pipeline
+    hook: "I need two days. Can I have two days?"
+    setup:
+      - "\u201cThe data pipeline drops rows when the factory sensors reboot. I can fix it properly in two days. Kasper wants his training data tomorrow.\u201d"
+    choices:
+      - id: rush
+        text: Kasper's deadline wins. Patch it for now.
+        reply: "Priya patches it. The patch holds until the next reboot, which is Thursday."
+        effects:
+          - {kind: fatigue, who: priya, amount: 1}
+          - {kind: morale, who: kasper, amount: 4}
+      - id: two_days
+        text: Take the two days. I'll tell Kasper why.
+        good: true
+        reply: "Kasper grumbles, then admits the model would only have learned the gaps. Priya's fix goes in on Wednesday."
+        effects:
+          - {kind: readiness, amount: 2, why: the pipeline no longer drops data}
+          - {kind: matchup, discipline: data_ai, type: supply_crisis}
+      - id: both
+        text: Can you do both if you stay late?
+        reply: "She can, technically. She does not look at you on her way out at nine."
+        effects:
+          - {kind: fatigue, who: priya, amount: 2}
+          - {kind: readiness, amount: 1, why: the pipeline was fixed late at night}
+    teaches: Clean data takes time, and that time belongs in the plan.
+
+  mette_decision_log:
+    who: mette
+    where: any
+    screen: none
+    title: The decision log
+    hook: "A small thing. A small, important thing."
+    setup:
+      - "\u201cWhen the auditor asks why we chose this AI vendor, what will we show them? Right now the answer is an email thread and Kasper's memory.\u201d"
+    choices:
+      - id: later
+        text: We'll write it up after the fair.
+        reply: "\u201cOf course.\u201d Mette writes \u201cafter the fair\u201d on a sticky note and attaches it to your monitor, where it stays."
+        effects:
+          - {kind: morale, who: mette, amount: -5}
+      - id: now
+        text: Let's write the log now, while we still remember.
+        good: true
+        reply: "It takes forty minutes. Mette makes you write down two decisions you had already forgotten making."
+        effects:
+          - {kind: readiness, amount: 2, why: every AI decision is written down}
+          - {kind: matchup, discipline: compliance, type: audit}
+          - {kind: story, who: mette, step: progress}
+      - id: kasper
+        text: Ask Kasper to write it. He made the decisions.
+        reply: "Kasper writes three lines. Mette reads them and sends back eleven questions."
+        effects:
+          - {kind: fatigue, who: kasper, amount: 1}
+          - {kind: readiness, amount: 1, why: there is at least a start on the decision log}
+    teaches: Keep the audit trail while you work, not the night before the audit.
+
+  mette_access:
+    who: mette
+    where: any
+    screen: sheet
+    title: Who still has the keys?
+    hook: "I ran the access review. You should see this before I send it."
+    setup:
+      - "Mette's quarterly access review for the production systems, with one row highlighted in yellow."
+    sheet:
+      title: access_review_Q1.xlsx
+      columns: [User, Role, System, Access, Last login]
+      rows:
+        - [rasmus.p, Planner, MES, Write, Today]
+        - [freja.k, Developer, ERP, Admin, Yesterday]
+        - [t.holm, Left in October, ERP, Admin, Last week]
+        - [kasper.d, Data, Warehouse, Read, Today]
+      suspicious: [2, 4]
+      note: Someone who left in October logged in last week.
+    choices:
+      - id: ignore
+        text: Probably a shared account. Leave it for now.
+        reply: "Mette looks at you for a long moment, then adds a line to her report with your name in it."
+        effects:
+          - {kind: readiness, amount: -2, why: an old account was left open}
+      - id: revoke
+        text: Close the account today and find out who used it.
+        good: true
+        reply: "It was a contractor using an old password from a sticky note. The account is closed by lunch, and the sticky note is in the shredder."
+        effects:
+          - {kind: readiness, amount: 2, why: nobody who left can still log in}
+          - {kind: matchup, discipline: compliance, type: audit}
+      - id: email
+        text: Email IT and ask them to look at it when they can.
+        reply: "IT replies on Friday. The account has been closed for a day by then, and used for three."
+        effects:
+          - {kind: morale, who: mette, amount: -4}
+    teaches: Access that nobody reviews is access that nobody controls.

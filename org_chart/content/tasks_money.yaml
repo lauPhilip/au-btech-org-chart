@@ -1,0 +1,211 @@
+# Small tasks about numbers, budgets and customer promises. The format is
+# at the top of tasks_governance.yaml and in docs/training.md.
+
+tasks:
+
+  lin_rounding:
+    who: lin
+    where: finance_office
+    screen: sheet
+    title: The forecast that rounds up
+    hook: "The board pack is due. Can you sign off my forecast?"
+    setup:
+      - "Lin's forecast for the trade fair, ready for the board pack. One number looks rounder than the others."
+    sheet:
+      title: fair_forecast_v7.xlsx
+      columns: [Line, Low, Expected, Sent to board]
+      rows:
+        - [Orders at the fair (units), "1,400", "1,800", "1,800"]
+        - [Average price (DKK), "212", "219", "219"]
+        - [Revenue (DKK m), "0.30", "0.39", "0.52"]
+        - [Margin, "31%", "34%", "34%"]
+      suspicious: [2, 3]
+      note: 1,800 units at 219 kroner is not 0.52 million.
+    choices:
+      - id: send
+        text: Send it. The board likes a confident number.
+        reply: "The board does like it. They also remember it, in detail, when the real orders come in."
+        effects:
+          - {kind: readiness, amount: -2, why: the board was given a number that was too good}
+          - {kind: fight, problem: quarterly_forecast, scale: 0.5}
+      - id: range
+        text: Show the board the range, low to expected, and say why.
+        good: true
+        reply: "Lin rewrites the line as \u201c0.30 to 0.39 million, depending on the fair\u201d. It looks smaller. It also looks true."
+        effects:
+          - {kind: readiness, amount: 2, why: the forecast is honest}
+          - {kind: matchup, discipline: finance, type: budget_freeze}
+      - id: ask
+        text: Why is it 0.52?
+        reply: "Lin goes pink. \u201cI rounded up the optimism, not the maths.\u201d She fixes it, but the pack goes out a day late."
+        effects:
+          - {kind: readiness, amount: 1, why: the forecast was corrected in time}
+          - {kind: fatigue, who: lin, amount: 1}
+    ask:
+      discipline: finance
+      text: "Ask {helper} to check the numbers with Lin before it goes out."
+      reply: "{helper} reads the sheet once, taps the third row and says nothing. Lin fixes it. They agree on the range together, which surprises everyone."
+      effects:
+        - {kind: readiness, amount: 2, why: the forecast was checked by two people}
+        - {kind: morale, who: lin, amount: 6}
+    teaches: A forecast is only useful if it is honest, even when the honest number is worse.
+
+  lin_skip_review:
+    who: lin
+    where: any
+    screen: none
+    title: Skipping Søren
+    hook: "Quick question, and I would like you to say yes."
+    setup:
+      - "\u201cSøren takes a week to review any model. A week! Can I send the pricing model straight to sales and let him read it afterwards?\u201d"
+    choices:
+      - id: skip
+        text: Yes. Sales need it now.
+        reply: "Sales use it by lunchtime. Søren finds out by two. The meeting about it lasts until four."
+        effects:
+          - {kind: morale, who: soren, amount: -8}
+          - {kind: fatigue, who: lin, amount: 1}
+      - id: sit_down
+        text: Book an hour with Søren and walk him through it together.
+        good: true
+        reply: "It takes an hour and twenty minutes. Søren asks for the assumptions tab and, at the end, says \u201cfine\u201d, which from Søren is a standing ovation."
+        effects:
+          - {kind: morale, who: lin, amount: 6}
+          - {kind: matchup, discipline: finance, type: rival_pitch}
+      - id: wait
+        text: Wait the week. That is the process.
+        reply: "Lin waits the week. She builds a model of how long Søren's reviews take while she waits."
+        effects:
+          - {kind: morale, who: lin, amount: -5}
+    teaches: Trust between colleagues is built by explaining your work, not by going round each other.
+
+  soren_budget_line:
+    who: soren
+    where: finance_office
+    screen: sheet
+    title: The trade fair budget
+    hook: "You'll want to see what the fair is costing us. Sit down first."
+    setup:
+      - "Søren has the trade fair budget open. Every line has a receipt, except one."
+    sheet:
+      title: tradefair_budget.xlsx
+      columns: [Item, Budget (DKK), Spent (DKK), Receipt]
+      rows:
+        - [Stand rental, "85,000", "85,000", "Yes"]
+        - [Lighting and print, "22,000", "19,400", "Yes"]
+        - [AI demo licence, "0", "48,000", "No"]
+        - [Travel and hotel, "30,000", "12,800", "Yes"]
+      suspicious: [2, 2]
+      note: Nobody budgeted for an AI licence.
+    choices:
+      - id: absorb
+        text: Hide it under lighting and print. It's for the fair anyway.
+        reply: "Søren looks at you over his glasses. \u201cI did not hear that.\u201d He puts it on its own line anyway."
+        effects:
+          - {kind: morale, who: soren, amount: -8}
+      - id: find_out
+        text: Find out who bought it, and whether we need it.
+        good: true
+        reply: "Mikkel bought it on a trial that quietly turned into a year. The licence is cancelled, and two thirds of the money comes back."
+        effects:
+          - {kind: readiness, amount: 2, why: the budget has no surprises left}
+          - {kind: story, who: soren, step: progress}
+      - id: approve
+        text: Approve it. We need a demo for the fair.
+        reply: "Søren signs it, slowly, the way people sign things they want remembered."
+        effects:
+          - {kind: readiness, amount: -1, why: the fair went over budget}
+    teaches: Every krone spent should buy something the team can point to.
+
+  soren_cheap_granulate:
+    who: soren
+    where: any
+    screen: none
+    title: The cheaper granulate
+    hook: "I've found us money. You'll like this. Rasmus won't."
+    setup:
+      - "\u201cA new supplier will sell us granulate at thirty percent less. They're not certified for toys yet. They say it's coming.\u201d"
+    choices:
+      - id: buy
+        text: Thirty percent is thirty percent. Order it.
+        reply: "The first delivery is cheap. The second one has the wrong melt index, and the presses spend a day producing very affordable scrap."
+        effects:
+          - {kind: readiness, amount: -2, why: uncertified granulate stopped the presses}
+          - {kind: fight, problem: late_granulate, scale: 0.6}
+      - id: trial
+        text: Order a test batch and let Rasmus run it on one press first.
+        good: true
+        reply: "Rasmus runs the trial. The batch is fine for the grey baseplates and not for the bricks. Søren saves money on one line and nobody loses a day."
+        effects:
+          - {kind: readiness, amount: 1, why: the cheaper granulate was tested before it was trusted}
+          - {kind: matchup, discipline: operations, type: supply_crisis}
+      - id: no
+        text: Not until they are certified.
+        reply: "\u201cResponsible,\u201d says Søren, in the tone other people use for \u201cexpensive\u201d."
+        effects:
+          - {kind: morale, who: soren, amount: -4}
+    teaches: A saving is not a saving if it puts quality or safety at risk.
+
+  amira_friday:
+    who: amira
+    where: sales_floor
+    screen: inbox
+    title: Can you deliver by Friday?
+    hook: "A customer wants an answer today. I want to say yes. Can I say yes?"
+    setup:
+      - "Amira has a reply half typed. The customer is Klodsekassen, one of the three big orders on the board."
+    inbox:
+      from: Hanne Bach, Klodsekassen
+      subject: Samples by Friday?
+      body:
+        - "Hi Amira,"
+        - "We are deciding on our spring range on Monday. Could you get us 500 sample sets by Friday? If not, we will go with the other supplier."
+        - "Best, Hanne"
+    choices:
+      - id: yes
+        text: "Reply: Yes, of course, Friday."
+        reply: "Rasmus learns about it from the customer's thank-you email. The samples go out on Saturday by courier, at a price nobody wants to talk about."
+        effects:
+          - {kind: fatigue, who: squad, amount: 1}
+          - {kind: readiness, amount: -1, why: a promise was kept at a high cost}
+      - id: check
+        text: "Reply: You'll have an answer by two, after we check with production."
+        good: true
+        reply: "Rasmus can do 300 by Friday and the rest on Tuesday. Hanne says that works. Amira looks almost disappointed at how easy it was."
+        effects:
+          - {kind: readiness, amount: 2, why: the customer got a promise the factory can keep}
+          - {kind: matchup, discipline: sales, type: rival_pitch}
+      - id: no
+        text: "Reply: Friday is not possible, sorry."
+        reply: "Hanne thanks Amira for her honesty and goes with the other supplier."
+        effects:
+          - {kind: morale, who: amira, amount: -6}
+    teaches: Promise what the team can deliver, then deliver a little more.
+
+  amira_discount:
+    who: amira
+    where: any
+    screen: none
+    title: Just a small discount
+    hook: "I'm so close on the Herning Toys deal. I just need one little thing from you."
+    setup:
+      - "\u201cIf I give them fifteen percent, they sign today. Brickworks Nord is offering ten.\u201d"
+    choices:
+      - id: discount
+        text: Fifteen percent. Get the signature.
+        reply: "They sign. At the next meeting they ask for fifteen percent on everything else too."
+        effects:
+          - {kind: readiness, amount: 1, why: a deal was signed at a discount}
+      - id: value
+        text: Show them what they get that Brickworks Nord can't give them.
+        good: true
+        reply: "Amira takes Jonas along to show them the new mould. They sign the next week, at full price, and ask for a factory tour."
+        effects:
+          - {kind: morale, who: amira, amount: 8}
+          - {kind: story, who: amira, step: progress}
+      - id: wait
+        text: Let them think about it over the weekend.
+        reply: "They think about it. They also talk to Brickworks Nord again."
+        effects:
+          - {kind: morale, who: amira, amount: -4}
+    teaches: A discount is a price you keep paying. Sell the value first.
