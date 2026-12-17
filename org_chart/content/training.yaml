@@ -1,0 +1,46 @@
+# Training between encounters: what an outcome may do, and the written line
+# for each one. An outcome is a list of effects written as data, applied by
+# org_chart/outcomes.py. Small tasks (tasks_*.yaml), workshops, the AGM
+# rehearsal and the desk and presentation scenes all hand their results to
+# the same function, so they all change the quarter the same way.
+# See docs/training.md for the contract.
+
+outcomes:
+  morale_cap: 30        # the most morale one colleague can bank for the next encounter
+  readiness_limit: 10   # one effect moves readiness by at most this much either way
+  xp_limit: 60          # one effect gives at most this much experience
+  fatigue_limit: 2      # one effect changes tiredness by at most this much either way
+  scale_range: [0.3, 1.2]  # the strength a queued fight may have
+
+# The written line for every outcome event. {who} is a name or a list of
+# names ("Kasper and Priya"), {amount} a number, {problem} a problem's name,
+# {discipline} and {type} labels, {word} how a matchup lands, {value} what a
+# colleague cares about, {text} a lesson.
+lines:
+  boosted: "{who} will go into the next encounter with more spirit (+{amount} morale)."
+  dampened: "{who} will go into the next encounter a little flat ({amount} morale)."
+  wearied: "That took something out of {who}. More tiredness."
+  breather: "That gave {who} a breather. A little less tiredness."
+  matchup: "Noted in the notebook: {discipline} is {word} against {type}."
+  fight_queued: "{problem} will not wait. It comes to a head right away."
+  value_revealed: "Now you know: {who} cares about {value}."
+  lesson: "Lesson: {text}"
+
+# How a matchup reads in the notebook line.
+matchup_words: {"2.0": strong, "1.0": even, "0.5": weak}
+
+# Lessons an outcome can record for the debrief. Tasks and scenes may also
+# name their own lesson and carry its text with the effect.
+lessons:
+  govern_before_ship: Put governance around an AI system before it meets customer data, not after.
+  honest_numbers: A forecast is only useful if it is honest, even when the honest number is worse.
+  safety_first: A skipped safety check saves minutes and can cost months.
+  promise_less: Promise what the team can deliver, then deliver a little more.
+  protect_focus: Deep work needs protecting from meetings that could have been a message.
+  notice_people: Noticing who has gone quiet is part of leading a team.
+  read_the_contract: The small print is where the expensive surprises live.
+  spend_with_purpose: Every krone spent should buy something the team can point to.
+  clean_data: A model is only as good as the data under it.
+  design_for_use: Design for the person who will use the product, not for the meeting.
+  stunts_need_substance: A sales stunt works only if the product behind it is real.
+  audit_trail: Keep the audit trail while you work, not the night before the audit.
