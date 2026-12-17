@@ -2,7 +2,7 @@
 // encounters and the end of the quarter. Every action goes to web/play.py, and the
 // reply carries the whole state and a save, which is stored after each action.
 
-import { h, img, fill, show } from "./ui.js";
+import { h, fill, show } from "./ui.js";
 import { renderGamebar, renderNews } from "./map.js";
 import { setupSite, showMap, note as toast, say } from "./site.js";
 import { ambience } from "./walker.js";
@@ -15,6 +15,7 @@ import { runTask } from "./tasks.js";
 import { runConvo } from "./convo.js";
 import { openDesk } from "./desk.js";
 import { openCanteen } from "./canteen_scene.js";
+import { setupTitle, refreshTitle, confirmStart, getStarter, setStarter, seedValue } from "./title.js";
 
 const SAVE_KEY = "oc-campaign";
 const $ = (id) => document.getElementById(id);
@@ -24,7 +25,6 @@ let game = null;
 let cat = null;
 let gs = null;
 let screen = "title";
-let starter = null;
 let place = false; // put the token in the campaign's room when the map shows
 let siteReady = null;
 let debriefing = false; // the result dialog is showing a campaign debrief
@@ -79,34 +79,9 @@ export function go(next) {
 
 // -- title ---------------------------------------------------------------------
 
-function renderStarters() {
-  starter ??= cat.starters[0].id;
-  fill($("starters"), cat.starters.map((c) => h("button.person.starter", {
-    type: "button", role: "radio", "aria-checked": String(c.id === starter),
-    dataset: { id: c.id, disc: c.discipline.id },
-    onclick: () => { starter = c.id; renderStarters(); $(`starters`).querySelector(`[data-id="${c.id}"]`).focus(); },
-  },
-  h("span.person-photo", {}, img(c.portrait, "")),
-  h("span.person-text", {},
-    h("span.person-head", {}, h("span.person-name", {}, c.name),
-      h(`span.chip.chip-${c.discipline.id}`, {}, c.discipline.label)),
-    h("span.person-role", {}, c.role),
-    h("span.person-quirk", {}, c.quirk)))));
-}
-
 export function openTitle() {
   if ($("result").open) $("result").close();
-  renderStarters();
-  const saved = readSave();
-  $("continue-row").hidden = !saved;
-  if (saved) {
-    try {
-      const s = JSON.parse(saved).campaign;
-      $("continue-note").textContent = s.result
-        ? "Your last quarter is over. See how it ended."
-        : `Week ${Math.min(s.week + 1, 13)}, ${s.heads_beaten.length} department head${s.heads_beaten.length === 1 ? "" : "s"} won over.`;
-    } catch { $("continue-note").textContent = ""; }
-  }
+  refreshTitle(); // web/title.js: the buttons, the save's progress and the starter badges
   $("title-note").textContent = "";
   go("title");
 }
@@ -114,15 +89,14 @@ export function openTitle() {
 /** Play again from the final screen: same starter, a new or the same seed. */
 function restart(seed, who) {
   $("game-seed").value = String(seed);
-  starter = who || starter;
-  if (!starter) return openTitle(); // no starter known: pick one first
+  setStarter(who);
+  if (!getStarter()) return openTitle(); // no starter known: pick one first
   newGame();
 }
 
 async function newGame() {
   await siteReady;
-  const seed = Math.max(0, parseInt($("game-seed").value, 10) || 0);
-  const out = apply(game.new({ starter, seed }));
+  const out = apply(game.new({ starter: getStarter(), seed: seedValue() }));
   if (out.error) return;
   deps.engine.talk.restore(null);
   place = true;
@@ -254,7 +228,8 @@ export function setupGame(d) {
   siteReady = setupSite({ state: () => gs, cat, more: d.engine.catalog(), act, go, speak: d.speak, talk: d.engine.talk,
     active: () => screen === "map" && !$("map").hidden, quiet: introRunning, face, challenge, agm, present, task, convo, queued, practice, desk,
     canteen, missed });
-  $("new-game").addEventListener("click", newGame);
+  setupTitle(cat, readSave);
+  $("new-game").addEventListener("click", () => confirmStart(newGame)); // asks before replacing a save
   $("continue").addEventListener("click", continueGame);
   $("replay-intro").addEventListener("click", replayIntro);
   $("quick-battle").addEventListener("click", () => deps.toPicker());

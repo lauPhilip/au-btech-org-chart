@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="walk.css">
   <link rel="stylesheet" href="intro.css">
   <link rel="stylesheet" href="loading.css">
+  <link rel="stylesheet" href="title.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231C2740'/%3E%3Crect x='7' y='7' width='8' height='8' rx='1.5' fill='%23E3B34C'/%3E%3Crect x='17' y='17' width='8' height='8' rx='1.5' fill='%23F6F0E4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="present.css">
   <link rel="stylesheet" href="desk.css">
@@ -70,33 +71,91 @@
     </section>
 
     <section id="title" data-screen hidden aria-labelledby="title-name">
-      <div class="title-hero">
-        <img src="art/scenes/cover-exterior.jpg" alt="" class="title-art" decoding="async">
-        <div class="title-card">
-          <p class="eyebrow">Klods &amp; Co. · one quarter to the spring trade fair</p>
+      <!-- web/title.js fills the buttons and the badges; title.css lays it out. -->
+      <div class="tt-hero">
+        <div class="tt-node">
           <h1 id="title-name" tabindex="-1" data-focus>Org Chart</h1>
-          <p class="title-lead">You are the new project lead. Walk the site, win colleagues over,
-            face the problems a real company throws at you and get past the department heads.
-            In week 13 the board decides at the AGM.</p>
-          <div id="continue-row" class="title-actions" hidden>
-            <button type="button" id="continue" class="primary">Continue your quarter</button>
-            <button type="button" id="replay-intro" class="secondary">Replay the introduction</button>
-            <p id="continue-note" class="fine"></p>
+          <p class="tt-role">A game about teams, problems and AI at work</p>
+          <p class="tt-pitch">You are the new project lead at Klods &amp; Co., a small toy factory on the
+            Jutland heath. You have 13 weeks to get a new product to the spring trade fair.</p>
+          <div class="tt-actions">
+            <button type="button" id="continue" class="primary tt-main" hidden>
+              <span id="continue-title" class="tt-btn-title">Continue your quarter</span>
+              <span class="tt-btn-detail"><span id="continue-note"></span>
+                <span id="continue-pips" class="tt-pips" aria-hidden="true"></span></span>
+            </button>
+            <button type="button" id="new-game" class="primary tt-main">
+              <span class="tt-btn-title">Start a new quarter</span>
+              <span id="new-game-note" class="tt-btn-detail"></span>
+            </button>
+          </div>
+          <div class="tt-quiet">
+            <button type="button" id="replay-intro" class="tt-link" hidden>Replay the introduction</button>
+            <details id="tt-code" class="tt-code">
+              <summary class="tt-link">Playing in class? Enter a class code</summary>
+              <label class="tt-code-field">Class code
+                <input id="game-seed" type="number" inputmode="numeric" min="0" value="1"
+                       aria-describedby="tt-code-help">
+              </label>
+              <p id="tt-code-help" class="tt-help">Everyone who uses the same code plays the same quarter.</p>
+            </details>
           </div>
         </div>
+        <figure class="tt-art">
+          <img src="art/scenes/cover-exterior.jpg" alt="The Klods &amp; Co. factory on the heath in winter"
+               decoding="async" fetchpriority="high">
+        </figure>
+        <ul class="tt-facts" aria-label="About the game">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>About 30 minutes</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c0-3 2.2-5 5-5s5 2 5 5M11 19c0-3 2.2-5 5-5s5 2 5 5"/></svg>Solo, or teams of 3 to 5</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>Laptop, iPad or projector</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>No account, saved on this device</li>
+        </ul>
       </div>
-      <div class="title-setup">
-        <h2 id="starter-title">Pick who starts with you</h2>
-        <div id="starters" class="starters" role="radiogroup" aria-labelledby="starter-title"></div>
-        <div class="title-start">
-          <label class="seed">Seed
-            <input id="game-seed" type="number" inputmode="numeric" min="0" value="1">
-          </label>
-          <button type="button" id="new-game" class="primary start">Start a new quarter</button>
-          <button type="button" id="quick-battle" class="secondary">Quick battle</button>
+
+      <div class="tt-team">
+        <div class="tt-team-head">
+          <h2 id="starter-title">Pick who starts with you</h2>
+          <p id="starter-hint" class="tt-hint"></p>
         </div>
+        <div id="starters" class="tt-badges" role="radiogroup" aria-labelledby="starter-title"
+             aria-describedby="starter-hint"></div>
         <p id="title-note" class="note" role="status"></p>
       </div>
+
+      <section class="tt-how" aria-labelledby="how-title">
+        <h2 id="how-title">How a quarter works</h2>
+        <ol class="tt-steps">
+          <li><img src="art/scenes/site-map.jpg" alt="" loading="lazy" decoding="async">
+            <h3>Walk and recruit</h3><p>Explore the site and win colleagues over to your team.</p></li>
+          <li><img src="art/scenes/audit-meeting-room.jpg" alt="" loading="lazy" decoding="async">
+            <h3>Face problems</h3><p>Audits, tech debt, a rival&rsquo;s pitch. Send the right people.</p></li>
+          <li><img src="art/scenes/present-meeting-room-neutral.jpg" alt="" loading="lazy" decoding="async">
+            <h3>Win over the heads</h3><p>Three department heads test whether your team really works.</p></li>
+          <li><img src="art/scenes/agm-board.jpg" alt="" loading="lazy" decoding="async">
+            <h3>Convince the board</h3><p>In week 13 the board decides at the AGM.</p></li>
+        </ol>
+      </section>
+
+      <section class="tt-teach" aria-labelledby="teach-title">
+        <h2 id="teach-title">For teachers</h2>
+        <p>Made for MSc engineering classes on cross-functional teams and AI governance. Students play
+          alone in about 30 minutes, or in teams of 3 to 5 around one screen.</p>
+        <p>Give the class one code and everyone plays the same quarter, so the debrief compares like
+          with like. <button type="button" id="tt-code-open" class="tt-link">Enter a class code</button></p>
+        <p>Short on time? A quick battle is one encounter without the quarter.
+          <button type="button" id="quick-battle" class="tt-link">Play a quick battle</button></p>
+      </section>
+
+      <footer class="tt-foot">
+        <p>Made at Aarhus University, BTECH in Herning, alongside
+          <a href="https://github.com/lauPhilip/au-btech-open-door">Open Door</a>.
+          <a href="https://github.com/lauPhilip/au-btech-org-chart">Source on GitHub</a>, MIT licence.</p>
+        <div class="tt-switches">
+          <button type="button" id="tt-sound" class="secondary" aria-pressed="false">Sound off</button>
+          <button type="button" id="tt-projector" class="secondary" aria-pressed="false">Projector mode</button>
+        </div>
+      </footer>
     </section>
 
     <section id="map" data-screen hidden aria-labelledby="map-title">
@@ -173,6 +232,15 @@
       <p class="keys fine">Keys: 1–4 use a move, Shift with 1–4 swaps in a colleague, W waits a turn.</p>
     </section>
   </main>
+
+  <dialog id="start-over" class="tt-confirm" aria-labelledby="start-over-title" aria-describedby="start-over-text">
+    <h2 id="start-over-title">Start a new quarter?</h2>
+    <p id="start-over-text"></p>
+    <div class="tt-confirm-actions">
+      <button type="button" id="start-over-keep" class="primary" value="keep">Keep my quarter</button>
+      <button type="button" class="secondary tt-danger" value="start">Start over</button>
+    </div>
+  </dialog>
 
   <dialog id="result" aria-labelledby="result-title">
     <div class="result-art"><img id="result-img" alt=""></div>
