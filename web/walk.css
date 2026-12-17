@@ -127,9 +127,6 @@
   border: 0; background: var(--blue); color: #fff; font-weight: 700; box-shadow: 0 3px 8px rgba(28, 39, 64, 0.3); }
 .act:not(.first) { background: var(--navy); }
 kbd { font: inherit; font-size: 0.78em; padding: 0 0.45em; border-radius: 0.3em; background: rgba(255, 255, 255, 0.25); }
-.walk-toast { position: absolute; top: 0.6rem; left: 50%; z-index: 7; transform: translateX(-50%); max-width: calc(100% - 1.2rem);
-  padding: 0.5rem 1rem; border-radius: var(--radius); background: var(--navy); color: var(--paper); font-weight: 600;
-  box-shadow: 0 4px 12px rgba(28, 39, 64, 0.35); }
 .dialogue { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; max-height: 66%; overflow: auto; display: grid;
   grid-template-columns: clamp(5.5rem, 13vw, 13rem) minmax(0, 1fr); gap: 1rem; padding: 1rem clamp(0.9rem, 2vw, 2rem) 1.1rem;
   background: var(--paper); border-top: 5px solid var(--honey); box-shadow: 0 -10px 30px rgba(28, 39, 64, 0.3);

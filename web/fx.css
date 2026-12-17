@@ -18,7 +18,7 @@
 .fx-float.tone-bad { color: #FF9B87; }
 .fx-stamp {
   padding: 0.3em 0.6em; border: 3px solid currentColor; border-radius: 0.3rem;
-  font-size: clamp(1rem, 1.5vw, 1.7rem); text-transform: uppercase; letter-spacing: 0.04em;
+  font-size: clamp(1.1rem, 1.6vw, 1.9rem); letter-spacing: 0.01em;
   background: rgba(246, 240, 228, 0.94); color: var(--navy);
   animation: fx-stamp 1.4s ease-out forwards;
 }
