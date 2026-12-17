@@ -78,6 +78,10 @@ TEMPLATES = {
         "lunch_table", "lunch_alone", "pair_eased", "pair_strained", "pair_softened", "pair_sharpened",
         "coffee_fixed", "coffee_left", "coffee_called", "coffee_grabbed", "coffee_grumpy",
         "football", "friday_week", "unhappy_hint", "drink", "birthday_cake", "birthday_missed")},
+    # The product (product.py, product_events.py, product.yaml, product_events.yaml).
+    **{kind: "{text}" for kind in (
+        "product_brief", "product_feature", "product_cut", "product_milestone", "product_decision",
+        "product_decided", "customer", "customer_met", "customer_left")},
 }
 
 

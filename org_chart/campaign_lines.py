@@ -8,6 +8,7 @@ events fall through to ``lines.line``, so a front end can read one stream.
 from __future__ import annotations
 
 from . import lines as battle_lines
+from .product import label as product_label
 
 PITCH_WORDS = {
     "purpose": "what the product means for the people who use it",
@@ -48,6 +49,7 @@ READINESS_WHY = {
     "solved": "{what} is solved", "head": "{what} backs the product",
     "lost": "the encounter was lost", "avoided": "you walked away from {what}",
     "task": "{what}", "early": "the board likes a team that is ready early",
+    "feature": "{what} was added", "cut": "{what} was cut",
 }
 
 
@@ -72,6 +74,10 @@ def line(event: dict) -> str:
         what = event["what"]
         what = "the " + what[4:] if what.startswith("The ") else what
         why = READINESS_WHY[event["why"]].format(what=what)
+        if event.get("qualities"):  # with a brief: the product qualities that moved (product.py)
+            why += "; " + ", ".join(f"{product_label(q).lower()} {v:+d}" for q, v in event["qualities"].items())
+        if not event["change"]:
+            return f"The product holds at {event['value']}% ready ({why})."
         if event["change"] > 0:
             return (f"The product is {event['value']}% ready for the fair "
                     f"(+{event['change']}: {why}).")
