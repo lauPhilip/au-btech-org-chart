@@ -19,6 +19,7 @@ from importlib import resources
 
 import yaml
 
+from . import trust
 from .routines import path
 
 KINDS = {"approached", "seeking", "gave_up"}
@@ -64,6 +65,8 @@ def modes(camp, world) -> dict[str, str]:
         return {}
     out = {}
     for cid in world.site.routines:
+        if cid in camp.spec.content.colleagues and trust.band(camp, cid)["id"] == "cold":
+            continue  # someone Cold towards you keeps their distance (trust.py)
         if cid in camp.roster:
             out[cid] = "recruited"
         elif camp.can_meet(cid):

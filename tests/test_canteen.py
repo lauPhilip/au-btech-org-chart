@@ -92,6 +92,7 @@ def test_friction_at_one_table_eases_or_sharpens_the_next_encounter(monkeypatch)
     assert seen == {"eased", "worse"}
     # An eased pair starts with half the friction; the flag is used up.
     canteen.state(camp)["pairs"] = {"model_wars": {"how": "eased", "week": camp.week}}
+    camp.stats["trust"] = {}  # thirty lunches make them Loyal, and Loyal starts higher (trust_effects.py)
     battle = camp.face("crunch_week")
     soft = next(e for e in battle.opening if e["kind"] == "pair_softened")
     assert line(soft) and battle.squad[1].morale == 95 and battle.squad[2].morale == 95
