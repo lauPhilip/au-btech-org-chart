@@ -160,6 +160,22 @@ def test_the_room_panel_says_you_arrived_only_when_you_walk_in():
     assert lines[0].startswith("You are now")
 
 
+def test_the_arrival_line_always_names_the_room_you_are_in():
+    """A save whose room moved without a walk (a reload, a crafted save, being
+    sent back after an encounter) must not keep the old room's arrival line."""
+    saved = new()["save"]
+    assert saved["here"] == "reception"
+    saved["here"] = "open_office"
+    state = json.loads(play.load(json.dumps(saved)))["state"]
+    assert state["room"]["name"] == "Open office"
+    assert not any("reception" in t for t in state["room"]["lines"])
+    lines = do(action="visit", room="reception")["state"]["room"]["lines"]
+    assert lines[0] == "You are now at reception."
+    play._s.here = "open_office"  # moved by anything but a walk
+    lines = json.loads(play._reply(play._s))["state"]["room"]["lines"]
+    assert lines and not any(t.startswith("You are now") for t in lines)
+
+
 def test_someone_you_walked_up_to_does_not_come_over_again_that_day():
     new()
     play._s.approach.moved = True
