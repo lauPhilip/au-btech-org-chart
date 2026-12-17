@@ -6,6 +6,7 @@
 
 import { h, img, fill, chip } from "./ui.js";
 import { sceneFor } from "./map.js";
+import { trainPanel } from "./train.js";
 
 const MOODS = { focused: "Focused", chatty: "Chatty", busy: "Busy", stressed: "Stressed" };
 
@@ -91,6 +92,8 @@ function headPanel(x, ctx) {
 }
 
 function thingPanel(t, ctx) {
+  const trained = trainPanel(t, ctx); // workshops, the rehearsal and the early AGM (train.js)
+  if (trained) return trained;
   const hd = ctx.gs.header;
   const room = ctx.cat.rooms.find((r) => r.id === t.room);
   const agm = t.agm && (hd.agm_open || hd.agm_due);
