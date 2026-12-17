@@ -29,6 +29,9 @@
 .dlg-choices [data-tone="direct"] { --tone: #CFDCEB; }
 .dlg-choices [data-tone="curious"] { --tone: #D9E9D2; }
 .dlg-choices [data-tone="joking"] { --tone: #F3E3B0; }
+.dlg-choices [data-tone="low-key"] { --tone: #DCE3D8; }
+.dlg-choices [data-tone="measured"] { --tone: #D6DDEA; }
+.dlg-choices [data-tone="big sell"] { --tone: #F1CFA6; }
 .dlg-art { position: sticky; top: 0; align-self: start; }
 .dlg-art img { transition: box-shadow 0.4s ease, filter 0.4s ease; }
 .dlg-art[data-mood="pleased"] img { box-shadow: 0 0 0 4px #7FB069; }
