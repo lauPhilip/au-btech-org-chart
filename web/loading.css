@@ -1,0 +1,104 @@
+/* The loading screen (web/loading.js) and the "new version" toast. */
+
+#boot {
+  min-height: calc(100dvh - var(--masthead) - 2 * var(--gap));
+  display: grid; place-items: center;
+  margin: calc(-1 * var(--gap)); padding: var(--gap);
+  background: var(--navy); color: var(--paper);
+}
+/* While loading, the whole page is navy, down to the bottom edge. */
+body:has(#boot:not([hidden])) { background: var(--navy); }
+.loader-card {
+  width: min(40rem, 100%);
+  display: grid; gap: clamp(0.8rem, 1.6vh, 1.4rem);
+}
+.loader-card .eyebrow { color: var(--honey); letter-spacing: 0.08em; text-transform: uppercase;
+  font-size: 0.8rem; font-weight: 600; margin: 0; }
+.loader-card h1 {
+  font-family: var(--head); font-weight: 800; margin: 0; line-height: 1.02;
+  font-size: clamp(2rem, 3.6vw + 0.5rem, 3.8rem); color: var(--paper);
+}
+.loader-bar {
+  height: 0.7rem; border-radius: 999px; overflow: hidden;
+  background: rgba(246, 240, 228, 0.14);
+}
+/* A sheen that runs on the compositor, so the bar stays alive even while
+   Python's start-up keeps the page busy. */
+.loader-bar { position: relative; }
+.loader-bar::after {
+  content: ""; position: absolute; inset: 0; width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(246, 240, 228, 0.28), transparent);
+  animation: loader-sheen 1.6s linear infinite;
+}
+@keyframes loader-sheen { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+.loader-bar span {
+  display: block; height: 100%; width: 0; border-radius: inherit;
+  background: var(--honey); transition: width 0.3s ease-out;
+}
+.loader-stages {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem;
+}
+.loader-stages li {
+  display: flex; align-items: center; gap: 0.45rem;
+  font-size: 0.9rem; color: rgba(246, 240, 228, 0.55);
+  transition: color 0.3s;
+}
+.loader-stages li::before {
+  content: ""; flex: none; width: 0.75rem; height: 0.75rem; border-radius: 50%;
+  border: 2px solid currentColor; box-sizing: border-box;
+}
+.loader-stages li[data-state="active"] { color: var(--paper); }
+.loader-stages li[data-state="active"]::before { border-color: var(--honey);
+  animation: loader-pulse 1.2s ease-in-out infinite; }
+.loader-stages li[data-state="done"] { color: var(--paper); }
+.loader-stages li[data-state="done"]::before { background: var(--honey); border-color: var(--honey); }
+@keyframes loader-pulse { 50% { transform: scale(0.6); } }
+.loader-status { margin: 0; min-height: 1.4em; color: var(--paper); font-weight: 500; }
+
+.loader-tip {
+  margin: 0.4rem 0 0; padding: 1rem 1.2rem; border-radius: var(--radius);
+  background: var(--paper); color: var(--navy);
+  border-left: 0.4rem solid var(--honey); min-height: 5.2rem;
+}
+.loader-tip p { margin: 0.25rem 0 0; font-family: var(--head); font-weight: 600;
+  font-size: clamp(1.05rem, 1vw + 0.7rem, 1.6rem); line-height: 1.25; }
+.loader-tip .eyebrow { color: #8A6A1F; }
+.loader-tip.in p { animation: loader-tip 0.5s ease-out; }
+@keyframes loader-tip { from { opacity: 0; transform: translateY(0.3rem); } }
+.loader-fine { color: rgba(246, 240, 228, 0.7); margin: 0; }
+
+.loader-error {
+  padding: 1.1rem 1.2rem; border-radius: var(--radius);
+  background: var(--paper); color: var(--navy); border-left: 0.4rem solid var(--bad);
+  display: grid; gap: 0.7rem; justify-items: start;
+}
+.loader-error h2 { margin: 0; font-family: var(--head); font-size: 1.5rem; }
+.loader-error p { margin: 0; }
+.loader-error code { display: block; margin-top: 0.4rem; white-space: pre-wrap; word-break: break-word; }
+.loader-card.failed .loader-bar span { background: var(--bad); }
+.loader-card.failed .loader-bar::after { display: none; }
+.loader-card.failed .loader-stages li[data-state="active"]::before { animation: none;
+  border-color: var(--bad); }
+.loader-card.failed .loader-tip, .loader-card.failed .loader-fine { display: none; }
+
+.update-toast {
+  position: fixed; z-index: 50; left: 50%; transform: translateX(-50%);
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+  padding: 0.7rem 0.9rem 0.7rem 1.1rem; border-radius: var(--radius);
+  background: var(--navy); color: var(--paper); border-left: 0.35rem solid var(--honey);
+  box-shadow: 0 0.6rem 1.6rem rgba(28, 39, 64, 0.35);
+  max-width: calc(100vw - 2rem);
+}
+.update-toast p { margin: 0; font-weight: 600; }
+.update-toast .ghost { color: var(--paper); }
+
+@media (max-width: 34rem) {
+  .loader-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-bar span, .loader-stages li { transition: none; }
+  .loader-stages li[data-state="active"]::before, .loader-tip.in p { animation: none; }
+  .loader-bar::after { display: none; }
+}

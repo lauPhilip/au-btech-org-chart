@@ -9,31 +9,94 @@ const ROOT = "/home/pyodide/oc";
 
 let bridge = null;
 
-async function writeFiles(py, onStep) {
-  const manifest = await (await fetch("manifest.json", { cache: "no-cache" })).json();
+/** Tag an error with the load stage it came from, so the loading screen can
+ * say what went wrong (web/loading.js). */
+const tagged = (stage, promise) => promise.catch((err) => {
+  if (err && typeof err === "object") err.stage ??= stage;
+  throw err;
+});
+
+/** Fetch a file and report its download progress as a fraction. */
+export async function fetchWithProgress(url, onFraction = () => {}, init = {}) {
+  const res = await fetch(url, init);
+  if (!res.ok) throw new Error(`Could not fetch ${url} (${res.status})`);
+  const total = Number(res.headers.get("content-length")) || 0;
+  if (!res.body || !total) { const buf = await res.arrayBuffer(); onFraction(1); return buf; }
+  const reader = res.body.getReader();
+  const parts = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    got += value.length;
+    onFraction(Math.min(1, got / total));
+  }
+  const out = new Uint8Array(got);
+  let at = 0;
+  for (const part of parts) { out.set(part, at); at += part.length; }
+  onFraction(1);
+  return out.buffer;
+}
+
+/** The game files: one zip from web/build.sh, or the single files as before. */
+async function gameFiles(manifest, report) {
+  if (manifest.archive) return { zip: await fetchWithProgress(manifest.archive, (f) => report("files", f)) };
   let done = 0;
-  await Promise.all(manifest.files.map(async (path) => {
+  const texts = await Promise.all(manifest.files.map(async (path) => {
     const res = await fetch(path, { cache: "no-cache" });
     if (!res.ok) throw new Error(`Could not fetch ${path} (${res.status})`);
     const text = await res.text();
+    report("files", ++done / manifest.files.length);
+    return [path, text];
+  }));
+  return { texts };
+}
+
+function writeFiles(py, files) {
+  if (files.zip) { py.unpackArchive(files.zip, "zip", { extractDir: ROOT }); return; }
+  for (const [path, text] of files.texts) {
     const full = `${ROOT}/${path}`;
     py.FS.mkdirTree(full.slice(0, full.lastIndexOf("/")));
     py.FS.writeFile(full, text);
-    done += 1;
-    onStep(`Loading the game files (${done} of ${manifest.files.length})`);
-  }));
+  }
 }
 
-/** Start Pyodide and the engine. ``onStep`` receives short progress messages. */
-export async function boot(onStep = () => {}) {
+/** Warm the cache with the art on the first screen after loading. Missing art
+ * never stops the game: the images hide themselves. */
+async function firstArt(list = [], report) {
+  let done = 0;
+  report("art", list.length ? 0 : 1);
+  await Promise.all(list.map((src) => fetch(src).then((r) => r.blob()).catch(() => null)
+    .finally(() => report("art", ++done / list.length))));
+}
+
+/** Start Pyodide and the engine. ``report(stage, fraction)`` hears progress for
+ * the stages engine, packages, files and art; all four load in parallel. */
+export async function boot(report = () => {}) {
   if (bridge) return bridge;
-  onStep("Loading Python in your browser");
-  const { loadPyodide } = await import(`${PYODIDE_URL}pyodide.mjs`);
-  const py = await loadPyodide({ indexURL: PYODIDE_URL });
-  onStep("Loading PyYAML");
-  await py.loadPackage("pyyaml");
-  await writeFiles(py, onStep);
-  onStep("Starting the engine");
+  const manifestP = tagged("files", fetch("manifest.json", { cache: "no-cache" }).then((r) => {
+    if (!r.ok) throw new Error(`Could not fetch manifest.json (${r.status})`);
+    return r.json();
+  }));
+  const engineP = tagged("engine", (async () => {
+    report("engine", 0.05);
+    const { loadPyodide } = await import(`${PYODIDE_URL}pyodide.mjs`);
+    report("engine", 0.2);
+    const py = await loadPyodide({ indexURL: PYODIDE_URL });
+    report("engine", 1);
+    return py;
+  })());
+  const packagesP = tagged("packages", engineP.then(async (py) => {
+    report("packages", 0.1);
+    await py.loadPackage("pyyaml", { messageCallback: () => {} });
+    report("packages", 1);
+  }));
+  const filesP = tagged("files", manifestP.then((m) => gameFiles(m, report)));
+  const artP = manifestP.then((m) => firstArt(m.firstArt, report)).catch(() => {});
+  const [py, files] = await Promise.all([engineP, filesP, packagesP]);
+  await artP;
+  writeFiles(py, files);
   py.runPython(`
 import sys
 sys.path.insert(0, "${ROOT}")

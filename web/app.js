@@ -3,6 +3,7 @@
 // encounters on the same screen through a small "driver" object.
 
 import { boot } from "./python.js";
+import { createLoader, registerWorker } from "./loading.js";
 import { show } from "./ui.js";
 import { setupPicker } from "./picker.js";
 import { renderEncounter, renderLog, setHandlers, setBusy, isBusy } from "./encounter.js";
@@ -188,20 +189,19 @@ async function main() {
     $("result").close();
     startQuick({ ...request, seed: (request.seed || 0) + 1 });
   });
+  const loader = createLoader($("boot"));
   try {
-    const [bridge] = await Promise.all([
-      boot((step) => { $("boot-step").textContent = step; }),
-      loadVoice(),
-    ]);
+    const [bridge] = await Promise.all([boot(loader.report), loadVoice()]);
     engine = bridge;
     catalog = engine.catalog();
     setupGame({ engine, runEncounter, speak, toPicker });
     window.orgChart = { engine, catalog };
+    loader.finish();
     openTitle();
+    registerWorker(); // after loading, so caching never competes with the first start
   } catch (err) {
     console.error(err);
-    $("boot-step").textContent = `The game could not start: ${err.message}. Check your connection and reload the page.`;
-    document.querySelector("#boot .boot-progress").hidden = true;
+    loader.fail(err);
   }
 }
 
