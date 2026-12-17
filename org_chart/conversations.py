@@ -45,13 +45,13 @@ def known_conditions() -> set[str]:
     from .dialogue_content import load_dialogue
     from .dialogue_memory import conditions
     events = load_dialogue().office["events"]
-    return conditions(events) | {f"mood_{m}" for m in MOODS}
+    return conditions(events) | {f"mood_{m}" for m in MOODS} | {"notice_warning"}
 
 
 def validate(convos: dict) -> None:
     tones, known = personalities.rules()["tones"], known_conditions()
     for cid, c in convos.items():
-        if c["who"] not in personalities.load():
+        if c["who"] not in personalities.load() and c["who"] != "any":
             raise ValueError(f"{cid}: unknown colleague {c['who']!r}")
         if not c["when"] or set(c["when"]) - known:
             raise ValueError(f"{cid}: unknown conditions {sorted(set(c['when']) - known)}")
@@ -84,9 +84,14 @@ def available(camp: "Campaign", cid: str, held: set[str], mood: str) -> str | No
     now = held | {f"mood_{mood}"}
     done = state(camp)["done"]
     for key, c in load().items():
-        if c["who"] == cid and key not in done and now & set(c["when"]):
+        if c["who"] in (cid, "any") and _done_key(key, cid) not in done and now & set(c["when"]):
             return key
     return None
+
+
+def _done_key(key: str, cid: str) -> str:
+    """A conversation written for anyone can happen once with each colleague."""
+    return f"{key}@{cid}" if load()[key]["who"] == "any" else key
 
 
 def _labels() -> dict:
@@ -96,28 +101,33 @@ def _labels() -> dict:
 def node_view(camp: "Campaign", key: str, node: str) -> dict:
     c, labels = load()[key], _labels()
     n = c["nodes"][node]
-    return {"id": key, "who": c["who"], "node": node, "say": list(n["say"]),
+    who = (state(camp)["now"] or {}).get("who") or c["who"]
+    return {"id": key, "who": who, "node": node, "say": list(n["say"]),
             "choices": [{"index": i, "text": ch["text"], "tone": ch["tone"], "tone_label": labels[ch["tone"]]}
                         for i, ch in enumerate(n["choices"])]}
 
 
-def opener(key: str) -> dict:
+def opener(key: str, who: str = "") -> dict:
     """The option that starts it, for the dialogue panel."""
     c = load()[key]
-    return {"id": f"convo:{key}", "text": c["open"]["text"], "tone": c["open"]["tone"],
+    return {"id": f"convo:{key}" + (f"@{who}" if c["who"] == "any" else ""), "text": c["open"]["text"], "tone": c["open"]["tone"],
             "tone_label": _labels()[c["open"]["tone"]], "topic": "convo"}
 
 
-def start(camp: "Campaign", key: str) -> dict:
-    """Begin conversation ``key``: the colleague's first lines and choices."""
+def start(camp: "Campaign", key: str, who: str | None = None) -> dict:
+    """Begin conversation ``key`` (with ``who`` for one written for anyone):
+    the colleague's first lines and choices."""
     if key not in load():
         raise ValueError(f"no conversation called {key!r}")
-    if key in state(camp)["done"]:
-        raise ValueError("you have had that conversation this quarter")
     c = load()[key]
-    state(camp)["now"] = {"id": key, "node": c["start"]}
+    cid = who if c["who"] == "any" else c["who"]
+    if _done_key(key, cid) in state(camp)["done"]:
+        raise ValueError("you have had that conversation this quarter")
+    if cid not in camp.roster:
+        raise ValueError("they are not on the team")
+    state(camp)["now"] = {"id": key, "node": c["start"], "who": cid}
     out = node_view(camp, key, c["start"])
-    out["reaction"] = personalities.reaction(c["who"], _delta(camp, c["who"], c["open"]["tone"]))
+    out["reaction"] = personalities.reaction(cid, _delta(camp, cid, c["open"]["tone"]))
     return out
 
 
@@ -135,9 +145,9 @@ def pick(camp: "Campaign", index: int, ctx: dict | None = None) -> dict:
     choices = c["nodes"][now["node"]]["choices"]
     if not 0 <= int(index) < len(choices):
         raise ValueError("there is no such choice")
-    ch, cid = choices[int(index)], c["who"]
+    ch, cid = choices[int(index)], now.get("who") or c["who"]
     delta = _delta(camp, cid, ch["tone"])
-    effects = list(ch.get("effects") or [])
+    effects = [{**e, "who": cid} if e.get("who") == "self" else e for e in ch.get("effects") or []]
     from .dialogue_tone import load as tone_lines
     why = tone_lines()["player"]["why"]["up" if delta > 0 else "down"][ch["tone"]]
     tone_fx = [{"kind": "trust", "who": cid, "amount": delta, "why": why}] if delta else []
@@ -150,7 +160,7 @@ def pick(camp: "Campaign", index: int, ctx: dict | None = None) -> dict:
     mine = sum(int(e["amount"]) for e in effects if e["kind"] == "trust" and e.get("who") == cid)
     events = outcomes.apply(camp, tone_fx + effects, {**(ctx or {}), "source": f"convo:{now['id']}"})
     key = now["id"]
-    state(camp)["done"].append(key)
+    state(camp)["done"].append(_done_key(key, cid))
     state(camp)["now"] = None
     return {"id": key, "who": cid, "said": ch["text"], "reply": list(ch["reply"]),
             "events": events, "reaction": personalities.reaction(cid, delta + mine), "end": True}
@@ -160,5 +170,5 @@ def abandon(camp: "Campaign") -> None:
     """Walk away in the middle: it counts as had, and nothing else changes."""
     now = state(camp)["now"]
     if now:
-        state(camp)["done"].append(now["id"])
+        state(camp)["done"].append(_done_key(now["id"], now.get("who") or load()[now["id"]]["who"]))
         state(camp)["now"] = None

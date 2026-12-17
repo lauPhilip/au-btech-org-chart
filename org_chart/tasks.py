@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 
 import yaml
 
-from . import outcomes
+from . import outcomes, trust
 from .types import Discipline
 
 if TYPE_CHECKING:
@@ -189,6 +189,9 @@ def choose(camp: "Campaign", tid: str, choice: str, ctx: dict | None = None) -> 
     effects = _capped(camp, list(c.get("effects") or []))
     if t["who"] in camp.roster:
         effects.append({"kind": "xp", "who": t["who"], "amount": rules()["xp_good" if good else "xp"]})
+    if good:  # a promise kept: they trust you a little more (trust_effects.py)
+        effects.append({"kind": "trust", "who": t["who"], "amount": int(trust.rules()["effects"]["task_good"]),
+                        "why": "you made a good call on their task"})
     effects.append({"kind": "lesson", "id": tid})
     events = outcomes.apply(camp, effects, {**(ctx or {}), "source": f"task:{tid}", "title": t["title"]})
     outcomes.state(camp)["task"] = None

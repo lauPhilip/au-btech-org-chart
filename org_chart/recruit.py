@@ -24,7 +24,8 @@ class RecruitMixin:
     def can_meet(self, cid: str) -> bool:
         return (cid in self.spec.colleague_rooms and cid not in self.roster
                 and self.spec.colleague_rooms[cid] in self.unlocked
-                and self.not_now.get(cid, 0) <= self.week)
+                and self.not_now.get(cid, 0) <= self.week
+                and not any(x["who"] == cid for x in quarter_log.log(self).get("left", ())))  # handed in notice
 
     def meet(self, cid: str, chatty: bool = False) -> list[dict]:
         """Sit down with a colleague to win them over. A ``chatty`` colleague
@@ -34,6 +35,8 @@ class RecruitMixin:
             raise ValueError(f"unknown colleague {cid!r}")
         if cid in self.roster:
             raise ValueError(f"{self._name(cid)} is already on the team")
+        if any(x["who"] == cid for x in quarter_log.log(self).get("left", ())):
+            raise ValueError(f"{self._name(cid)} has handed in their notice")
         self._need_room(self.spec.colleague_rooms[cid])
         if self.not_now.get(cid, 0) > self.week:
             raise ValueError(f"{self._name(cid)} said not now; try again in week "

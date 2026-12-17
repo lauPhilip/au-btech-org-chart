@@ -16,7 +16,32 @@
 #     {tone, text, reply: [their lines], effects: [outcomes]}. Every choice's
 #     tone also moves trust by the colleague's personality (personalities.yaml);
 #     effects use the outcomes contract (docs/training.md), trust included.
-# Each conversation happens at most once a quarter.
+# Each conversation happens at most once a quarter. who: any is written for
+# anyone (once with each), and a trust effect may name who: self.
+
+staying_on:
+  who: any
+  when: [notice_warning]
+  open: {tone: warm, text: "You wanted a word?"}
+  start: open
+  nodes:
+    open:
+      say: ["I'll be straight with you. I'm thinking of handing in my notice.", "It's not the work. It's how this quarter has gone for me."]
+      choices:
+        - {tone: warm, text: "I'm sorry to hear that. What would make you stay?", to: stay}
+        - {tone: direct, text: "If you've made up your mind, I won't stand in your way.",
+           reply: ["Right. Then I suppose that's that."], effects: [{kind: trust, who: self, amount: -10, why: "you let them go without a word"}]}
+        - {tone: joking, text: "Is this about the coffee machine?",
+           reply: ["...No. It isn't."], effects: [{kind: trust, who: self, amount: -5, why: "you joked when they were serious"}]}
+    stay:
+      say: ["Being asked, for a start. And being part of it, not watching from the bench."]
+      choices:
+        - {tone: warm, text: "Then you're in the squad for the next one, and we talk every week. I mean it.",
+           reply: ["...Okay. I'll stay. Don't make me regret it."],
+           effects: [{kind: trust, who: self, amount: 25, why: "you asked them to stay and meant it"}, {kind: lesson, id: notice_people}]}
+        - {tone: direct, text: "I can't promise a place in the squad. But I'd hate to lose you.",
+           reply: ["That's honest, at least. I'll think about it."],
+           effects: [{kind: trust, who: self, amount: 12, why: "you were honest with them"}]}
 
 kasper_shaky_model:
   who: kasper
