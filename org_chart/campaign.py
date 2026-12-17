@@ -12,7 +12,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
-from . import campaign_save, fatigue, quarter_log, readiness, shocks, stories
+from . import campaign_save, fatigue, presentations, quarter_log, readiness, shocks, stories
 from .attacks import agm_types
 from .battle import Battle
 from .campaign_content import CampaignSpec, load_campaign
@@ -199,7 +199,7 @@ class Campaign(RecruitMixin):
         # An outcome may queue a fight at its own strength (outcomes.py).
         scale = self.spec.scale_for(pending["mode"], pending["id"]) * float(pending.pop("scale", 1))
         if pending["mode"] == "agm":  # the board looks at how ready the product is
-            scale *= readiness.agm_scale(self)
+            scale *= readiness.agm_scale(self) * presentations.agm_scale(self)  # and the opening talk
         battle = Battle.start(self.spec.content, self.squad_levels(), phases,
                               seed=self.rng.randrange(2**31), scale=scale * shocks.scale(self, phases),
                               tired=fatigue.tired_map(self))
