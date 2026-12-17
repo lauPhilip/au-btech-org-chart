@@ -136,3 +136,53 @@ test("the office clock counts only active time and stops at the end of the week"
   assert.deepEqual(fired, [31, 43]); // 12 active steps of a quarter second per slot, none while paused
   assert.deepEqual(clockStep(2.9, 0.25, { paused: false, stopped: true, seconds: 3 }), { elapsed: 0, fire: false });
 });
+
+test("people keep clear of each other and of where the player walks in", async () => {
+  const { spotModel } = await import("../spots.js");
+  const person = (id) => ({ id, name: id, portrait: "", discipline: { id: "sales" }, mood: "focused" });
+  const room = (id, open, people, extra = {}) => ({ id, open, people: people.map(person), roamers: [],
+    problem_ids: [], head_ids: [], ...extra });
+  const gs = { map: [room("sales_floor", false, ["a", "b", "c"], { head_ids: ["boss"] }),
+    room("reception", true, ["d", "e", "f", "g"]), room("open_office", true, ["h", "i", "j", "k", "l", "m"])] };
+  const model = spotModel(P, gs, { problems: [], heads: [{ id: "boss", name: "Boss" }] }, new Map());
+  for (const id of ["sales_floor", "reception", "open_office"]) {
+    const here = model.filter((s) => s.room === id && s.kind !== "thing");
+    const gap = id === "sales_floor" ? 48 : 40; // a full room squeezes people in between the usual places
+    for (let i = 0; i < here.length; i++) {
+      for (let j = i + 1; j < here.length; j++) assert.ok(dist(here[i], here[j]) >= gap - 0.01, `${id}: too close`);
+    }
+  }
+  const [x, y, w, h] = mainFloor(P.rooms.reception);
+  const entry = { x: x + w / 2, y: y + h * 0.82 };
+  assert.ok(model.filter((s) => s.room === "reception").every((s) => dist(s, entry) >= 48), "someone stands on the player");
+  const shut = model.filter((s) => s.room === "sales_floor");
+  assert.ok(shut.every((s) => s.shut && s.y <= 48 + 162 - 44), "people in a locked room stay clear of its tag");
+});
+
+test("light, season and weather come from the floor plan data and are the same every time", async () => {
+  const { seasonFor, weatherFor, lightFor, outsidePath, dayHash } = await import("../ambient.js");
+  const A = plan.ambient;
+  assert.equal(seasonFor(1, A.seasons).weather, "snow");
+  assert.equal(seasonFor(5, A.seasons).weather, "snow");
+  assert.equal(seasonFor(7, A.seasons).weather, "rain");
+  assert.equal(seasonFor(12, A.seasons).name, "spring");
+  assert.equal(seasonFor(14, A.seasons).name, "spring");
+  for (let week = 1; week <= 13; week++) {
+    for (let day = 0; day < 5; day++) {
+      const sea = seasonFor(week, A.seasons);
+      const a = weatherFor(sea, week, day);
+      assert.equal(a, weatherFor(sea, week, day));
+      assert.ok(a === 0 || (a >= 0.45 && a <= 1));
+    }
+  }
+  const days = Array.from({ length: 25 }, (_, i) => weatherFor(A.seasons[0], 1 + Math.floor(i / 5), i % 5));
+  assert.ok(days.some((a) => a > 0) && days.some((a) => a === 0), "some snowy days and some clear ones");
+  assert.equal(weatherFor(A.seasons[2], 11, 2), 0);
+  assert.deepEqual(["morning", "midday", "afternoon", "evening"].map((n, i) => lightFor(i, A.light).name),
+    ["morning", "midday", "afternoon", "evening"]);
+  assert.ok(lightFor("evening", A.light).lamps && !lightFor("midday", A.light).strength);
+  assert.equal(lightFor("night", A.light).name, "midday");
+  assert.ok(outsidePath(P, A.building).startsWith("M0 0H1600"));
+  assert.ok(dayHash("x") >= 0 && dayHash("x") < 1);
+  for (const [room] of A.windows) assert.ok(P.rooms[room], `a window for an unknown room ${room}`);
+});
