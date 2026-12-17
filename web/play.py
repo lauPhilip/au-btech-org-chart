@@ -154,6 +154,8 @@ def _visit(s: Session, req: dict) -> str:
     events = camp.visit(rid) if rid in camp.spec.rooms else []
     if rid not in s.world.site.rooms:
         raise ValueError(f"unknown room {rid!r}")
+    if rid != s.here:
+        s.approach.walked(rid)
     s.here = rid  # walking moves only the player, never the world
     s.room_lines = [world_line(e) for e in s.world.encounter(rid)["events"]]
     return _reply(s, events)
