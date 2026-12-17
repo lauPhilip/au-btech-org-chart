@@ -1,0 +1,111 @@
+# What the player can say to a team member, in four tones of voice.
+# org_chart/dialogue_tone.py picks up to three topics that fit the person and
+# the moment, gives each a different tone, and shows the tone as a small tag.
+# How the colleague takes the tone (a trust change and a face) comes from
+# personalities.yaml; what they say back is in dialogue_tones_replies.yaml.
+#
+# Topics answer like the old options: how (a check-in), problem (the next
+# problem), team (how everyone gets on) and news. "how" is written for the
+# situation the colleague is in, picked in this order of priority:
+# misfired, fight_lost, fight_won, shock, exhausted, tired, benched,
+# new_recruit, story_progress, then their mood (stressed, busy, chatty,
+# focused). Slots: {name} is the colleague, {problem}, {head} and {weeks} come
+# from what they remember or, failing that, the next problem and head.
+# Write it the way the project lead would say it, in plain English.
+
+# why: how a trust change from a tone reads, finishing "... trusts you a little
+# more: <why>" (up) or "... a little less: <why>" (down).
+why:
+  up: {warm: you were kind about it, direct: you got straight to the point, curious: you asked and listened,
+       joking: you made them laugh}
+  down: {warm: the warmth felt like fuss, direct: you were blunt, curious: the questions felt like prying,
+         joking: the joke fell flat}
+
+situations: [misfired, fight_lost, fight_won, shock, exhausted, tired, benched, new_recruit,
+             story_progress, stressed, busy, chatty, focused]
+
+player:
+  how:
+    focused:
+      warm: ["How are you doing, {name}? Honestly.", "Good to see you, {name}. All well?"]
+      direct: ["Quick check, {name}: anything blocking you?", "Anything you need from me this week?"]
+      curious: ["What are you working on right now? It looks interesting.", "What's on your screen today, {name}?"]
+      joking: ["Still on the right side of the coffee machine, {name}?", "You look suspiciously calm. What happened?"]
+    chatty:
+      warm: ["You're in a good mood, {name}. It suits you.", "Nice to see you smiling. Good week?"]
+      direct: ["Good mood. Let's use it: what can we get done today?", "You've got energy today. Where do you want to put it?"]
+      curious: ["What's put you in such a good mood?", "Go on, what's the good news?"]
+      joking: ["Who gave you the extra cinnamon swirl?", "Careful, {name}. People will think you enjoy Mondays."]
+    busy:
+      warm: ["You look stretched, {name}. Anything I can take off your plate?", "Don't let me hold you up. Are you all right, though?"]
+      direct: ["You're busy, so I'll be quick: is anything about to slip?", "Two minutes, {name}. What's the one thing I should know?"]
+      curious: ["What's eating your day today?", "What's got you running about?"]
+      joking: ["Is this the fast walk or the very fast walk?", "Shall I book you a meeting about being busy?"]
+    stressed:
+      warm: ["You seem stressed, {name}. Do you want to talk about it?", "Hey. Sit down for a minute. What's going on?"]
+      direct: ["You look under pressure. What's the problem, exactly?", "Something's wrong. Tell me straight and we'll fix it."]
+      curious: ["What's weighing on you today?", "What happened? You look like the week got to you."]
+      joking: ["On a scale from fine to line two on a Friday, how are we?", "Shall I hide the calendar invites for you?"]
+    tired:
+      warm: ["You look tired, {name}. Are you getting any rest at all?", "You've been carrying a lot. How are you, really?"]
+      direct: ["You're running on fumes. I'm going to give you a breather.", "Be honest: are you fit for the next one?"]
+      curious: ["What would actually help you recharge?", "When did you last take a proper lunch?"]
+      joking: ["Is that your third coffee or your fourth?", "You look like you've done a month-end by yourself."]
+    exhausted:
+      warm: ["{name}, you're exhausted. Please take a break. That's not a request.", "I'm worried about you. Let's get you some rest."]
+      direct: ["You're done in. You're sitting the next one out.", "No more fights for you this week. Rest."]
+      curious: ["What's keeping you going right now?", "How long have you felt this flat?"]
+      joking: ["Blink twice if you need a holiday.", "Even the coffee machine gets a day off, {name}."]
+    benched:
+      warm: ["I've had you on the bench for {weeks} weeks, {name}. I haven't forgotten you.", "I know it's been quiet for you. How are you finding it?"]
+      direct: ["You've been on the bench {weeks} weeks. That's my call, and I'll explain it.", "I'll be straight: you're on the bench because of the matchups, not you."]
+      curious: ["What would you like to be doing that you aren't?", "{weeks} weeks off the floor. What have you been up to?"]
+      joking: ["Enjoying the bench? I hear it's very comfortable.", "Tidied the stationery cupboard yet?"]
+    new_recruit:
+      warm: ["Welcome aboard, {name}. Really glad you said yes.", "How's your first week with us going?"]
+      direct: ["You're on the team now. Tell me what you need to do your best work.", "First week. Anything that isn't clear yet?"]
+      curious: ["What made you say yes in the end?", "What's surprised you so far?"]
+      joking: ["Second thoughts yet? It's not too late. It is, actually.", "Has anyone shown you where the good mugs are?"]
+    fight_won:
+      warm: ["That was great work on {problem}, {name}. Thank you.", "We won {problem} and you were a big part of it."]
+      direct: ["{problem} went well. What should we do again next time?", "Good result on {problem}. What made the difference?"]
+      curious: ["What did you make of {problem}, now it's done?", "How did {problem} feel from where you were standing?"]
+      joking: ["{problem} never knew what hit it.", "Shall we frame the {problem} result?"]
+    fight_lost:
+      warm: ["{problem} didn't go our way. That's on me, not you.", "Rough one, {problem}. How are you after it?"]
+      direct: ["We lost {problem}. What would you do differently?", "Straight talk: what went wrong with {problem}?"]
+      curious: ["What did {problem} teach you?", "Where did {problem} turn against us, do you think?"]
+      joking: ["Well. {problem} won't be sending us a thank-you card.", "Let's never speak of {problem} again. Except to learn from it."]
+    misfired:
+      warm: ["That misfire in {problem} wasn't the end of the world. Are you okay?", "Nobody's blaming you for the misfire. How are you?"]
+      direct: ["Your model misfired in {problem}. What do we put in place so it doesn't again?", "The misfire cost us. Who checks the output next time?"]
+      curious: ["What happened with that misfire, do you think?", "What did the model see that we didn't?"]
+      joking: ["So the model had opinions in {problem}.", "Ninety-four percent accurate, they said."]
+    shock:
+      warm: ["This week has been a lot. How are you holding up with it all?", "Don't let the news get to you. We'll manage."]
+      direct: ["You've heard the news. What does it mean for your work?", "Things have changed this week. What do you need from me?"]
+      curious: ["What do you make of the news?", "How's everyone taking it, from where you sit?"]
+      joking: ["Well, at least the coffee machine still works. Mostly.", "Shall we pretend this week didn't happen?"]
+    story_progress:
+      warm: ["I've seen you making progress on what matters to you. Proud of you.", "How's your own goal going? I'm rooting for you."]
+      direct: ["You're getting close to what you wanted. What's the last step?", "What do you still need from me to get there?"]
+      curious: ["What's changed since you started on it?", "What's been the hardest part so far?"]
+      joking: ["Nearly there. Should I start planning the cake?", "Do I need to book the boardroom for the celebration?"]
+  problem:
+    default:
+      warm: ["I'd value your view on {problem}. What do you think?", "You know this place. How would you take on {problem}?"]
+      direct: ["{problem}: who do I bring?", "Straight answer: are we ready for {problem}?"]
+      curious: ["What do you know about {problem} that I don't?", "What makes {problem} hard, do you think?"]
+      joking: ["{problem}. Fancy a fight?", "Shall we send {problem} a calendar invite and hope it declines?"]
+  team:
+    default:
+      warm: ["How's the team treating you?", "Is everyone looking after each other?"]
+      direct: ["Any friction on the team I should know about?", "Who isn't pulling their weight?"]
+      curious: ["Who do you work best with, and why?", "How do people really get on, from where you sit?"]
+      joking: ["Any staplers thrown this week?", "Who's winning the mug war?"]
+  news:
+    default:
+      warm: ["Anything nice happen this week?", "How's life around the site?"]
+      direct: ["What do I need to know?", "Any news that matters?"]
+      curious: ["What's the talk around the coffee machine?", "Heard anything interesting?"]
+      joking: ["Any gossip? I won't tell. I will, actually.", "What's the coffee machine predicting today?"]
