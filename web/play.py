@@ -24,7 +24,7 @@ import play_state as view
 import product as product_web
 import training
 from world_play import advance, catch_up, clock, flags  # noqa: F401 (flags is read by tests)
-from org_chart import approach, board, breaks, outcomes, shocks, stories, trust
+from org_chart import approach, board, breaks, outcomes, product_events, shocks, stories, trust
 from org_chart.approach import Approaches
 from org_chart.campaign import Campaign
 from org_chart.campaign_lines import line as camp_line
@@ -74,6 +74,7 @@ def snapshot(s: Session) -> dict:
     out["header"]["product"] = product_web.meter(s)
     out["squad"].update(stories=stories.view(camp), sick=shocks.sick(camp))
     if out["final"]:
+        out["final"]["fair"] = product_events.fair(camp)  # the trade fair after the AGM
         out["final"]["debrief"] += (stories.debrief(camp) + shocks.debrief(camp) + outcomes.debrief(camp)
                                     + trust.debrief(camp))
     if camp.pending:
