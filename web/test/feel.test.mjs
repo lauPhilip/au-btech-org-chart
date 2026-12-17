@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import { step, frames, cue } from "../sequence.js";
 import { beginHints, learn, knows, rate, hintsFor, labels, describe, HINT_WORDS } from "../hints.js";
 import { play, isEnabled, setEnabled, NAMES } from "../sound.js";
+import { savedQuarter, continueLabel, needsConfirm, confirmText, strongText, classCode, nextIndex }
+  from "../title_model.js";
 
 const disc = (id, label) => ({ id, label });
 const state = () => ({
@@ -197,4 +199,33 @@ test("the build bundles the game files, stamps the worker and lists the art", ()
   assert.ok(manifest.firstArt.length > 1 && manifest.firstArt.every((a) => manifest.art.includes(a)));
   assert.match(readText(`${out}/sw.js`, "utf8"), /const BUILD = "t1";/);
   assert.match(readText(`${out}/index.html`, "utf8"), /src="app\.js\?v=t1"/);
+});
+
+test("the title screen reads the save and protects it", () => {
+  const save = (c) => JSON.stringify({ campaign: { seed: 7, week: 4, heads_beaten: ["cto"], result: null, ...c } });
+  const q = savedQuarter(save());
+  assert.deepEqual(continueLabel(q), { title: "Continue your quarter", detail: "Week 5 of 13, 1 head won over" });
+  assert.ok(needsConfirm(q) && confirmText(q).includes("week 5 of 13, with 1 department head won over"));
+  const over = savedQuarter(save({ result: "won", week: 13 }));
+  assert.equal(continueLabel(over).title, "See how your quarter ended");
+  assert.equal(needsConfirm(over), false, "a finished quarter is not lost by starting again");
+  assert.equal(savedQuarter(null), null);
+  assert.equal(savedQuarter("{not json"), null);
+  assert.equal(needsConfirm(null), false);
+  assert.equal(savedQuarter(save({ week: 20 })).week, 13);
+  assert.equal(continueLabel(savedQuarter(save({ week: 0, heads_beaten: [] }))).detail, "Week 1 of 13, no heads won over yet");
+});
+
+test("starter badges, class codes and arrow keys", () => {
+  const t = (id, label) => ({ id, label });
+  assert.equal(strongText({ strong: [t("audit", "Audit"), t("shadow_ai", "Shadow AI")] }), "Strong against Audit and Shadow AI");
+  assert.equal(strongText({ strong: [t("a", "A"), t("b", "B"), t("c", "C")] }), "Strong against A, B and C");
+  assert.equal(strongText({}), "");
+  assert.equal(classCode(" 42 "), 42);
+  assert.equal(classCode("-3"), 1);
+  assert.equal(classCode("abc"), 1);
+  assert.equal(nextIndex(3, "ArrowRight", 4), 0);
+  assert.equal(nextIndex(0, "ArrowLeft", 4), 3);
+  assert.equal(nextIndex(2, "End", 4), 3);
+  assert.equal(nextIndex(2, "x", 4), 2);
 });

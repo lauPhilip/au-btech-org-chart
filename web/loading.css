@@ -82,16 +82,19 @@ body:has(#boot:not([hidden])) { background: var(--navy); }
   border-color: var(--bad); }
 .loader-card.failed .loader-tip, .loader-card.failed .loader-fine { display: none; }
 
+/* Small, top right under the masthead: clear of the title screen's buttons and badges. */
 .update-toast {
-  position: fixed; z-index: 50; left: 50%; transform: translateX(-50%);
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;
-  padding: 0.7rem 0.9rem 0.7rem 1.1rem; border-radius: var(--radius);
+  position: fixed; z-index: 50; right: max(1rem, env(safe-area-inset-right));
+  top: calc(var(--masthead) + 0.6rem);
+  display: flex; align-items: center; gap: 0.5rem 0.7rem; flex-wrap: wrap;
+  width: max-content; max-width: min(34rem, calc(100vw - 2rem)); font-size: 0.95rem;
+  padding: 0.55rem 0.7rem 0.55rem 1rem; border-radius: var(--radius);
   background: var(--navy); color: var(--paper); border-left: 0.35rem solid var(--honey);
   box-shadow: 0 0.6rem 1.6rem rgba(28, 39, 64, 0.35);
-  max-width: calc(100vw - 2rem);
 }
 .update-toast p { margin: 0; font-weight: 600; }
+.update-toast button { min-height: 2.4rem; padding-block: 0.25rem; }
+@media (pointer: coarse) { .update-toast button { min-height: var(--tap); } }
 .update-toast .ghost { color: var(--paper); }
 
 @media (max-width: 34rem) {

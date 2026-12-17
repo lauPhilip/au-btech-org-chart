@@ -13,7 +13,7 @@ from org_chart.pitches import options as pitch_lines
 from org_chart.debrief import summary as quarter_report
 from org_chart.relationships import load_pairs
 from org_chart.content import RANK_LEVELS
-from org_chart.types import CHART, Discipline, ProblemType
+from org_chart.types import CHART, STRONG, Discipline, ProblemType
 from org_chart.world_lines import line as world_line
 
 # World events a colleague can say out loud in a speech bubble on the map.
@@ -58,7 +58,9 @@ def colleague_spec(content, cid: str) -> dict:
     s = content.colleagues[cid]
     return {"id": cid, "name": s.name, "role": s.role, "quirk": s.quirk,
             "portrait": s.portrait, "discipline": _disc(s.discipline),
-            "moves": {r: content.moves[m].name for r, m in s.moves.items()}}
+            "moves": {r: content.moves[m].name for r, m in s.moves.items()},
+            # The problem types this colleague's discipline hits hard, from the type chart.
+            "strong": [_type(t) for t in ProblemType if CHART[s.discipline][t] >= STRONG]}
 
 
 def header(s) -> dict:
