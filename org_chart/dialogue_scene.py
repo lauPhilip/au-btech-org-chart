@@ -11,7 +11,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
-from . import stories
+from . import stories, trust
 from .campaign_content import CampaignSpec, load_campaign
 from .dialogue_content import Dialogue, load_dialogue
 from .routines import load_site
@@ -45,6 +45,7 @@ class Scene:
     shocks: list = field(default_factory=list)  # the shocks in play
     joined: dict = field(default_factory=dict)  # id -> campaign week they were won over
     readiness: int | None = None
+    trust: dict = field(default_factory=dict)  # id -> trust band (trust.py)
 
     @classmethod
     def build(cls, world, camp=None, morale=None, recent=(), office=None) -> "Scene":
@@ -87,6 +88,7 @@ def remember(scene: Scene, camp) -> None:
     scene.shocks = [dict(a) for a in camp.shocks.get("active", ())]
     scene.joined = {p["who"]: p["week"] for p in book.get("pitches", ()) if p.get("hit")}
     scene.readiness = camp.readiness
+    scene.trust = {c: trust.band(camp, c)["id"] for c in camp.spec.content.colleagues}
 
 
 # -- what is true right now --------------------------------------------------
