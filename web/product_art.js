@@ -100,6 +100,6 @@ export function productArt(kind, features = [], stage = 0) {
     return pic;
   }
   const tall = kind === "customer";
-  return el("svg", { viewBox: `0 0 160 ${tall ? 160 : 120}`, class: `pr-art pr-art-${kind}`, role: "img",
+  return el("svg", { viewBox: `0 0 160 ${tall ? 160 : 120}`, class: `pd-art pd-art-${kind}`, role: "img",
     "aria-hidden": "true" }, DRAW[kind](features, stage));
 }
