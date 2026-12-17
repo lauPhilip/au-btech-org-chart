@@ -3,6 +3,7 @@
 
 import { h, img, fill, chip, bar } from "./ui.js";
 import { personTag } from "./people.js";
+import { fairCard } from "./product_end.js";
 
 let picked = null;
 let pickedFrom = "";
@@ -162,6 +163,7 @@ export function renderFinal(f, { newGame, debrief, again, replay }) {
           f.report && debrief ? h("button.secondary", { type: "button", onclick: debrief },
             "See your quarter debrief") : null),
         h("p.fine", {}, "Play again starts a fresh quarter with the same starter. Replay this quarter uses the same seed, so you can try different choices."))),
+    fairCard(f.fair), // how the product sold at the spring trade fair (product_end.js)
     h("dl.stats", {},
       [["Department heads won over", `${f.heads} of ${f.heads_total}`],
         ["Weeks used", `${f.weeks} of ${f.weeks_total}`],

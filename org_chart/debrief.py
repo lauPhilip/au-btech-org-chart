@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from . import readiness
+from . import product, product_debrief, readiness
 from .debrief_words import choose, questions, times, type_word, words
 from .relationships import load_pairs
 from .types import Discipline, ProblemType
@@ -185,6 +185,8 @@ def summary(camp: "Campaign") -> dict:
     panels = {"coverage": coverage(enc), "problems": problems(camp, enc),
               "readiness": readiness_line(camp), "governance": governance(enc),
               "rotation": rotation(camp, enc), "pairs": pairs(camp, enc)}
+    if product.active(camp):  # the brief, qualities, features and decisions (product_debrief.py)
+        panels["product"] = product_debrief.panel(camp)
     bank = words()["panels"]
     for key, panel in panels.items():
         fields = {**panel["metrics"], "list": panel.get("list", "")}

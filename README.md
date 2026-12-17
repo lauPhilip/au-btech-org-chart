@@ -12,6 +12,8 @@ You are the blue circle on a map of the site. Tap where you want to go or use th
 
 Every colleague belongs to a discipline and every problem has a type, so a mixed team beats four stars from one department. Some colleagues work well together and some do not, people get tired if they never rest, and a meter at the top shows how ready the product is for the fair.
 
+The product is yours to shape, in the rooms you already walk. At the whiteboard in the open office you pick one of three briefs: the Heath Collection, a premium wooden-look set; the Starter Bucket, a cheap first set; or Smart Bricks, a set with an app. Each brief values appeal, quality, cost, safety and compliance differently and invites different trouble. Features such as a premium gift box, recycled plastic or an app companion need the right people on the team and boost some qualities while risking harder problems and likelier shocks. Colleagues bring product decisions during the quarter (speed or another test round, a cheaper supplier without a safety certificate, a late feature for a big customer), customers turn up in reception with questions, and the sketches, the prototype and the box mock-up appear on the map as the product grows. The board judges the product quality by quality, weighted by the brief, and if it signs off you see how the product sold at the spring trade fair. The quarter debrief shows the qualities week by week, the features and their risks, and the decisions you made or let slide.
+
 ![The site map](docs/site-map.png)
 
 ## Run it yourself
