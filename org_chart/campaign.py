@@ -13,7 +13,7 @@ import random
 from dataclasses import dataclass, field
 
 from . import campaign_save, canteen_battle, fatigue, presentations, quarter_log, readiness, shocks, stories
-from . import board, trust_effects
+from . import board, product, trust_effects
 from .attacks import agm_types
 from .battle import Battle
 from .campaign_content import CampaignSpec, load_campaign
@@ -43,6 +43,7 @@ class Campaign(RecruitMixin):
     stories: dict = field(default_factory=dict)  # id -> personal story state (stories.py)
     shocks: dict = field(default_factory=dict)  # active, done and log (shocks.py)
     training: dict = field(default_factory=dict)  # tasks, workshops, queued fight (outcomes.py)
+    product: dict = field(default_factory=dict)  # brief, qualities, features (product.py)
     result: str | None = None
     pending: dict | None = field(default=None, repr=False)
 
@@ -163,7 +164,7 @@ class Campaign(RecruitMixin):
             quarter_log.avoided(self, problem_id, solved=True)
             return [{"kind": "avoided", "problem": problem.name, "solved": True}]
         self.avoided.append(problem.type.value)
-        events = readiness.avoided(self, problem.name)
+        events = readiness.avoided(self, problem.name, problem.type.value)
         quarter_log.avoided(self, problem_id, solved=False)
         return [{"kind": "avoided", "problem": problem.name}] + events
 
@@ -201,8 +202,9 @@ class Campaign(RecruitMixin):
         scale = self.spec.scale_for(pending["mode"], pending["id"]) * float(pending.pop("scale", 1))
         if pending["mode"] == "agm":  # the board looks at how ready the product is
             scale *= readiness.agm_scale(self) * presentations.agm_scale(self) * trust_effects.agm_scale(self)
+        scale *= shocks.scale(self, phases) * product.risk(self, phases, pending["mode"])  # shocks, brief, features
         battle = Battle.start(self.spec.content, self.squad_levels(), phases,
-                              seed=self.rng.randrange(2**31), scale=scale * shocks.scale(self, phases),
+                              seed=self.rng.randrange(2**31), scale=scale,
                               tired=fatigue.tired_map(self))
         stories.prepare(self, battle)
         canteen_battle.prepare(self, battle)  # lunch tables and the coffee machine
@@ -250,6 +252,7 @@ class Campaign(RecruitMixin):
         events += stories.after_encounter(self, battle, mode, key, weeks_before)
         quarter_log.encounter(self, battle, mode, key)
         events += shocks.after_encounter(self, battle, mode, key, weeks_before)
+        events += product.after_time(self)  # milestones, product decisions, customers
         return events + trust_effects.after_encounter(self, battle, mode)  # picked, benched, notice
 
     def _gain_xp(self, cid: str, amount: int) -> list[dict]:
