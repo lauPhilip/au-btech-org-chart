@@ -157,8 +157,9 @@ def start(battle: "Battle") -> list[dict]:
 
 def card(camp, cid: str) -> dict:
     """``person`` and ``trust`` for a colleague's Team card."""
-    from . import trust
-    return {"person": view(cid), "trust": trust.view(camp).get(cid)}
+    from . import trust, trust_effects
+    leaving = cid in trust_effects.warned(camp)  # asked for a word about leaving
+    return {"person": view(cid), "trust": trust.view(camp).get(cid), "leaving": leaving}
 
 
 def view(cid: str) -> dict:

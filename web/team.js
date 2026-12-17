@@ -27,6 +27,7 @@ function card(c, on, full, toggle, sq) {
     c.next_rank ? h("span.person-quirk", {}, `${c.next_rank} at level ${c.next_rank_level}: a new move`) : null,
     h("span.rc-moves", {}, c.moves.join(" · ")),
     tiredTag(c.fatigue), storyTag(sq.stories?.[c.id]), personTag(c.person, c.trust),
+    c.leaving ? h("span.sick-tag", {}, "Thinking of leaving · talk to them") : null,
     sick ? h("span.sick-tag", {}, `Off sick · back in ${sick} week${sick === 1 ? "" : "s"}`) : null));
 }
 
