@@ -10,6 +10,7 @@ import { renderTeam, renderFinal } from "./team.js";
 import { renderMeter } from "./meter.js";
 import { renderDebrief } from "./debrief.js";
 import { startIntro, introRunning, introSeen, skip as skipIntro } from "./intro.js";
+import { openPresentation } from "./present.js";
 
 const SAVE_KEY = "oc-campaign";
 const $ = (id) => document.getElementById(id);
@@ -180,7 +181,11 @@ function battle(out) {
 
 const face = (problem) => battle(act({ action: "face", problem }));
 const challenge = (head) => battle(act({ action: "challenge", head }));
-const agm = () => battle(act({ action: "agm" }));
+/** A talk at the lectern; the AGM opens with one to the board, then the battle. */
+const present = (audience, after = () => go("map")) =>
+  openPresentation({ bridge: deps.engine.present, apply, audience, after });
+const agm = () => (deps.engine.present.options({ audience: "board" }).given
+  ? battle(act({ action: "agm" })) : present("board", () => battle(act({ action: "agm" }))));
 
 const LINE_CLASS = { promoted: "big", unlocked: "big", head_beaten: "big", level_up: "up",
   agm_won: "big", agm_lost: "big", quarter_over: "warn",
@@ -215,7 +220,7 @@ export function setupGame(d) {
   game = d.engine.game;
   cat = game.catalog();
   siteReady = setupSite({ state: () => gs, cat, more: d.engine.catalog(), act, go, speak: d.speak, talk: d.engine.talk,
-    active: () => screen === "map" && !$("map").hidden, quiet: introRunning, face, challenge, agm });
+    active: () => screen === "map" && !$("map").hidden, quiet: introRunning, face, challenge, agm, present });
   $("new-game").addEventListener("click", newGame);
   $("continue").addEventListener("click", continueGame);
   $("replay-intro").addEventListener("click", replayIntro);
