@@ -26,6 +26,7 @@ TEMPLATES = {
     "hint": "{who} {hint}. (Pitches left: {left}.)",
     "opener": "{who} is in a chatty mood and {hint}.",
     "not_now": "{who} says not now. Try again in a couple of weeks.",
+    "pitch_tone": "{who} {reason}. (Pitches left: {left}.)",
     "recruited": "{who} is in! They join the team at level {level}.",
     "joined_squad": "{who} joins your squad.",
     "benched": "Your squad is full, so {who} waits on the bench for now.",
@@ -54,6 +55,8 @@ def line(event: dict) -> str:
     """Turn one campaign or battle event into a sentence."""
     kind = event["kind"]
     if kind == "pitch":
+        if event.get("text"):  # a pitch in your own words (pitches.py)
+            return f"You: “{event['text']}”"
         return f"You pitch {PITCH_WORDS[event['value']]} to {event['who']}."
     if kind == "debrief":
         if event["result"] == "won":
