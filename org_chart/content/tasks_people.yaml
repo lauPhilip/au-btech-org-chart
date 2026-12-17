@@ -1,0 +1,200 @@
+# Small tasks about focus, people and the small print. The format is at the
+# top of tasks_governance.yaml and in docs/training.md.
+
+tasks:
+
+  freja_meetings:
+    who: freja
+    where: open_office
+    screen: none
+    title: Four meetings about one bug
+    hook: "Can I show you my calendar? I'm not complaining. I'm showing."
+    setup:
+      - "Freja's Thursday: four meetings about the ERP bug, back to back, from nine to one."
+      - "\u201cI know how to fix the bug. It would take two hours. I do not have two hours.\u201d"
+    choices:
+      - id: go
+        text: Go to the meetings. People want to be heard.
+        reply: "Everyone is heard. The bug is still there on Friday, and so is Freja, at seven in the evening."
+        effects:
+          - {kind: fatigue, who: freja, amount: 1}
+          - {kind: morale, who: freja, amount: -6}
+      - id: cancel
+        text: Cancel three of them. I'll send one update for everyone.
+        good: true
+        reply: "Freja fixes the bug by eleven. Your update takes six lines. Nobody asks for the meetings back."
+        effects:
+          - {kind: readiness, amount: 2, why: the ERP bug was fixed instead of discussed}
+          - {kind: matchup, discipline: engineering, type: tech_debt}
+      - id: delegate
+        text: Send someone in your place.
+        reply: "Rasmus goes. He comes back with a new whiteboard and three actions for Freja."
+        effects:
+          - {kind: fatigue, who: rasmus, amount: 1}
+    teaches: Deep work needs protecting from meetings that could have been a message.
+
+  freja_hotfix:
+    who: freja
+    where: any
+    screen: code
+    title: The Friday hotfix
+    hook: "It's Friday, it's a hotfix, it's fine. Probably fine. Can you look?"
+    setup:
+      - "Freja has a fix for the ERP timeout ready. The tests take forty minutes."
+    code:
+      file: erp/sync_orders.py
+      diff:
+        - "  def sync_orders(batch):"
+        - "-     for order in batch: push(order, timeout=30)"
+        - "+     for order in batch: push(order, timeout=300)"
+        - "+ # TODO: tests skipped, see Monday"
+      note: The order sync runs every night over the weekend.
+    choices:
+      - id: ship
+        text: Ship it without the tests. It's one number.
+        reply: "On Saturday night the sync waits five minutes on every stuck order and finishes on Sunday afternoon. Freja gets the call."
+        effects:
+          - {kind: fatigue, who: freja, amount: 2}
+          - {kind: readiness, amount: -1, why: an untested fix broke the weekend sync}
+      - id: test
+        text: Run the tests and ship on Monday morning.
+        good: true
+        reply: "The tests find that the real problem is one customer's malformed order. Freja fixes that instead, on Monday, with coffee."
+        effects:
+          - {kind: readiness, amount: 2, why: the ERP fix was tested and solved the real problem}
+          - {kind: story, who: freja, step: progress}
+      - id: rollback
+        text: Leave the old code and watch it over the weekend.
+        reply: "Somebody watches it. That somebody is Freja, from her sofa."
+        effects:
+          - {kind: fatigue, who: freja, amount: 1}
+    teaches: The fix you test on Monday beats the fix you debug on Sunday.
+
+  nadia_quiet:
+    who: nadia
+    where: any
+    screen: none
+    title: Someone has gone quiet
+    hook: "Walk with me a moment? It's about the team."
+    setup:
+      - "\u201cHave you noticed Priya hasn't said a word in stand-up all week? She used to argue with Kasper every morning. I miss the arguing.\u201d"
+    choices:
+      - id: fine
+        text: She's probably just busy. She'll be fine.
+        reply: "Nadia nods slowly. \u201cProbably.\u201d She writes something in her notebook anyway."
+        effects:
+          - {kind: morale, who: nadia, amount: -4}
+      - id: check_in
+        text: I'll take her for a coffee today, just the two of us.
+        good: true
+        reply: "Over coffee Priya admits she has been fixing the pipeline every evening. You take two things off her plate before the coffee is finished."
+        effects:
+          - {kind: fatigue, who: priya, amount: -1}
+          - {kind: morale, who: priya, amount: 8}
+          - {kind: matchup, discipline: people, type: burnout_wave}
+      - id: nadia
+        text: Could you have a word with her?
+        reply: "Nadia does. Priya appreciates it, and wonders why you didn't ask yourself."
+        effects:
+          - {kind: morale, who: priya, amount: 4}
+    teaches: Noticing who has gone quiet is part of leading a team.
+
+  nadia_late_night:
+    who: nadia
+    where: open_office
+    screen: chat
+    title: The team chat at eleven at night
+    hook: "Look at the timestamps. Just look at them."
+    setup:
+      - "Nadia scrolls back through last night's team chat."
+    chat:
+      channel: "#fair-team"
+      messages:
+        - {who: Kasper, text: "pushed the new model, finally", time: "22:47"}
+        - {who: Freja, text: "it broke the build, fixing", time: "23:05"}
+        - {who: Priya, text: "data load done, going to bed... eventually", time: "23:40"}
+        - {who: Rasmus, text: "who is still up?? go to bed", time: "23:52"}
+    choices:
+      - id: praise
+        text: "Post: Amazing commitment, team!"
+        reply: "The next night the chat is busier. Three people reply to your post after midnight."
+        effects:
+          - {kind: fatigue, who: squad, amount: 1}
+      - id: norm
+        text: "Post: Nothing after eight goes live. It waits until morning."
+        good: true
+        reply: "There is some grumbling, a few thumbs up, and a quiet chat the next evening. Freja reacts with a single heart."
+        effects:
+          - {kind: fatigue, who: squad, amount: -1}
+          - {kind: story, who: nadia, step: progress}
+      - id: ignore
+        text: Say nothing. Adults can choose their hours.
+        reply: "They can. They choose midnight, again."
+        effects:
+          - {kind: morale, who: nadia, amount: -5}
+    teaches: What a leader praises is what the team does more of, including working at midnight.
+
+  birgitte_terms:
+    who: birgitte
+    where: meeting_room
+    screen: inbox
+    title: The AI vendor's new terms
+    hook: "I have read the terms and conditions. All of them. You should hear about clause 9."
+    setup:
+      - "The AI vendor behind the sales chatbot has sent new terms. Sales want them accepted today so the demo keeps working."
+    inbox:
+      from: LinguaBot Legal
+      subject: Updated Terms of Service, please accept by Friday
+      body:
+        - "Dear customer, we have updated our terms to serve you better."
+        - "9.4 Customer Content may be used to train and improve LinguaBot models."
+        - "9.5 This may include personal data contained in conversations."
+        - "Click Accept to keep using the service."
+    choices:
+      - id: accept
+        text: Accept. Everyone accepts these.
+        reply: "Birgitte forwards the accepted terms to herself with the subject line \u201cfor the record\u201d."
+        effects:
+          - {kind: readiness, amount: -2, why: customer conversations may now train someone else's model}
+      - id: opt_out
+        text: Ask the vendor to opt us out of training, in writing.
+        good: true
+        reply: "The vendor has an opt-out. It is on page 31. Birgitte had already found it, and is visibly delighted you asked."
+        effects:
+          - {kind: readiness, amount: 2, why: customer data stays out of the vendor's training}
+          - {kind: story, who: birgitte, step: progress}
+          - {kind: matchup, discipline: compliance, type: shadow_ai}
+      - id: pause
+        text: Switch the chatbot off until we've decided.
+        reply: "The chatbot goes quiet. Amira answers its questions by hand for three days and mentions it often."
+        effects:
+          - {kind: morale, who: amira, amount: -5}
+    teaches: The small print is where the expensive surprises live.
+
+  birgitte_roadmap:
+    who: birgitte
+    where: any
+    screen: none
+    title: The roadmap that left the building
+    hook: "Do you know what an NDA is for? I ask because Mikkel may not."
+    setup:
+      - "\u201cMikkel sent our product roadmap to a distributor yesterday. No NDA. The distributor also works with Brickworks Nord.\u201d"
+    choices:
+      - id: shrug
+        text: It's done now. Let's not make it bigger than it is.
+        reply: "Three weeks later Brickworks Nord announces a suspiciously similar honey-yellow range."
+        effects:
+          - {kind: readiness, amount: -2, why: the roadmap reached a rival}
+      - id: nda_now
+        text: Ask the distributor to sign an NDA now, and set a rule for next time.
+        good: true
+        reply: "The distributor signs, a little embarrassed. Birgitte writes a one-page rule that even Mikkel reads to the end."
+        effects:
+          - {kind: readiness, amount: 1, why: the roadmap is protected again}
+          - {kind: matchup, discipline: compliance, type: audit}
+      - id: blame
+        text: Tell Mikkel off in front of the team.
+        reply: "Mikkel apologises. He also stops telling you things for a week."
+        effects:
+          - {kind: morale, who: mikkel, amount: -8}
+    teaches: Protect what is confidential before it leaves the building, not after.

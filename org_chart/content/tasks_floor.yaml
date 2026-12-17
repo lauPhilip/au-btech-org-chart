@@ -1,0 +1,209 @@
+# Small tasks on the factory floor, in design and in sales. The format is at
+# the top of tasks_governance.yaml and in docs/training.md.
+
+tasks:
+
+  rasmus_guard:
+    who: rasmus
+    where: factory_floor
+    screen: none
+    title: The guard check on press four
+    hook: "I need a yes from you, and I need it in the next five minutes."
+    setup:
+      - "Press four is behind on the trade fair samples. The safety guard check takes twenty minutes every shift change."
+      - "\u201cIf we skip it this week, we catch up by Thursday. It has never failed. Not once.\u201d"
+    choices:
+      - id: skip
+        text: Skip it this week. Just this week.
+        reply: "On Wednesday the guard sensor sticks. Nobody is hurt, because the operator is quick. Production stops for the inspection that follows."
+        effects:
+          - {kind: readiness, amount: -3, why: a skipped safety check stopped the line}
+          - {kind: fatigue, who: rasmus, amount: 1}
+          - {kind: fight, problem: late_granulate, scale: 0.6}
+      - id: keep
+        text: The check stays. Let's find the twenty minutes somewhere else.
+        good: true
+        reply: "Rasmus grumbles, then moves a tool change to the night shift. The samples are a day late. Everyone still has ten fingers."
+        effects:
+          - {kind: readiness, amount: 1, why: the line kept its safety checks}
+          - {kind: matchup, discipline: operations, type: supply_crisis}
+      - id: faster
+        text: Can the check be done while the press warms up?
+        good: true
+        reply: "It can, it turns out, if two people do it. Rasmus updates the whiteboard for the whiteboards."
+        effects:
+          - {kind: readiness, amount: 2, why: the safety check got quicker without getting shorter}
+          - {kind: story, who: rasmus, step: progress}
+    teaches: A skipped safety check saves minutes and can cost months.
+
+  rasmus_schedule:
+    who: rasmus
+    where: factory_floor
+    screen: board
+    title: Four jobs, three presses
+    hook: "You're good with puzzles, right? I have a puzzle."
+    setup:
+      - "Next week's press schedule. Four jobs and three presses, and the maintenance on press two is already overdue."
+    board:
+      jobs:
+        - {id: samples, name: Trade fair samples, hours: 30}
+        - {id: klods, name: Klodsekassen order, hours: 40}
+        - {id: spares, name: Spare parts, hours: 10}
+        - {id: service, name: Press two maintenance, hours: 8}
+      slots:
+        - {id: p1, name: Press one, capacity: 40}
+        - {id: p2, name: Press two, capacity: 40}
+        - {id: p3, name: Press three, capacity: 40}
+      note: Press two has run 600 hours since its last service.
+    choices:
+      - id: no_service
+        text: Push the maintenance to after the fair.
+        reply: "Press two runs beautifully until Thursday afternoon, and then not at all."
+        effects:
+          - {kind: readiness, amount: -2, why: an overdue press broke down}
+          - {kind: fatigue, who: rasmus, amount: 1}
+      - id: service_first
+        text: Service press two on Monday morning, then run the samples on it.
+        good: true
+        reply: "Monday starts slowly and the week runs smoothly. Rasmus writes \u201cplanned\u201d next to the maintenance, and underlines it."
+        effects:
+          - {kind: readiness, amount: 2, why: the press schedule includes the maintenance}
+          - {kind: matchup, discipline: operations, type: supply_crisis}
+      - id: overtime
+        text: Run everything and add a weekend shift.
+        reply: "Everything gets done. The weekend shift is quieter than usual on Monday."
+        effects:
+          - {kind: fatigue, who: squad, amount: 1}
+          - {kind: readiness, amount: 1, why: the schedule was rescued with overtime}
+    teaches: Maintenance you plan is cheaper than the breakdown you don't.
+
+  jonas_assembly:
+    who: jonas
+    where: factory_floor
+    screen: none
+    title: A beautiful part nobody can build
+    hook: "Come and hold this. Isn't it gorgeous?"
+    setup:
+      - "Jonas hands you a prototype connector. It is beautiful. It is also very hard to press together."
+      - "\u201cThe CAD looks perfect. The school kids at the test said it hurt their thumbs, but they were six.\u201d"
+    choices:
+      - id: ship
+        text: The design is great. Kids will get used to it.
+        reply: "The connector goes into the fair samples. At the stand, three children and one buyer give up on it."
+        effects:
+          - {kind: readiness, amount: -2, why: the product was designed for the meeting, not the user}
+      - id: test_again
+        text: Six-year-olds are the customer. Let's loosen it and test again.
+        good: true
+        reply: "Jonas shaves a tenth of a millimetre off the clutch. The next class of six-year-olds builds a tower in four minutes flat."
+        effects:
+          - {kind: readiness, amount: 2, why: the product was tested with the people who use it}
+          - {kind: story, who: jonas, step: progress}
+      - id: both
+        text: Make two versions and let sales decide.
+        reply: "Two versions means two moulds. Søren hears about it before lunch."
+        effects:
+          - {kind: fatigue, who: jonas, amount: 1}
+          - {kind: morale, who: soren, amount: -5}
+    teaches: Design for the person who will use the product, not for the meeting.
+
+  jonas_feedback:
+    who: jonas
+    where: any
+    screen: chat
+    title: Notes from the school visit
+    hook: "The teacher sent the kids' feedback. Some of it is quite direct."
+    setup:
+      - "The class teacher from Ikast has written up what her pupils said about the prototype set."
+    chat:
+      channel: "#product-feedback"
+      messages:
+        - {who: Teacher, text: "They loved the colours. Everyone wanted the honey-yellow bricks."}
+        - {who: Teacher, text: "Two children could not open the box. One cried. He is fine now."}
+        - {who: Teacher, text: "The instructions skip from step 4 to step 7."}
+        - {who: Mikkel, text: "Great feedback!! Loved the colours, let's put that in the press release"}
+    choices:
+      - id: colours
+        text: "Reply: Thanks! We'll lead with the colours."
+        reply: "The press release leads with the colours. The box still does not open."
+        effects:
+          - {kind: morale, who: mikkel, amount: 4}
+      - id: fix
+        text: "Reply: Thank you. We'll fix the box and the instructions first."
+        good: true
+        reply: "Jonas redesigns the box tab over coffee. Freja finds the missing steps in the print file. The teacher gets a thank-you card from the whole team."
+        effects:
+          - {kind: readiness, amount: 2, why: the box opens and the instructions are complete}
+          - {kind: morale, who: jonas, amount: 6}
+      - id: later
+        text: Save it for the next version.
+        reply: "The feedback goes into a folder called \u201cnext version\u201d. It has company."
+        effects:
+          - {kind: morale, who: jonas, amount: -4}
+    teaches: The most useful feedback is the uncomfortable part.
+
+  mikkel_ai_brick:
+    who: mikkel
+    where: sales_floor
+    screen: none
+    title: The AI-designed brick
+    hook: "Picture this. Trade fair. Spotlight. An AI-designed brick."
+    setup:
+      - "\u201cWe announce that our new brick was designed by AI. The press will love it. Brickworks Nord will cry.\u201d"
+      - "The new brick was designed by Jonas, on a napkin."
+    choices:
+      - id: announce
+        text: Do it. It's marketing, not a contract.
+        reply: "The trade press asks for a demo of the AI. Brickworks Nord asks the same question, publicly."
+        effects:
+          - {kind: readiness, amount: -2, why: the fair announcement promised an AI that doesn't exist}
+          - {kind: fight, problem: rival_pitch, scale: 0.5}
+      - id: true_story
+        text: Tell the true story. A mould engineer and a napkin.
+        good: true
+        reply: "Mikkel sulks for ten minutes, then writes the best pitch of his career about Jonas and the napkin. The press loves the napkin."
+        effects:
+          - {kind: morale, who: mikkel, amount: 6}
+          - {kind: story, who: mikkel, step: progress}
+      - id: ai_helped
+        text: Say AI helped test it, if Kasper can show that it did.
+        reply: "Kasper can show it helped check the tolerances. It is a smaller claim, and it survives every question at the fair."
+        effects:
+          - {kind: readiness, amount: 1, why: the fair claim is small but true}
+    teaches: A sales stunt works only if the product behind it is real.
+
+  mikkel_logo_post:
+    who: mikkel
+    where: any
+    screen: chat
+    title: The post with the customer's logo
+    hook: "I've drafted a post for the fair. Give it a like before I publish?"
+    setup:
+      - "Mikkel has pasted his draft into the team chat."
+    chat:
+      channel: "#sales"
+      messages:
+        - {who: Mikkel, text: "Proud to announce that Klodsekassen is bringing our new range to every shop in Denmark!!"}
+        - {who: Mikkel, text: "(with their logo and a photo of Hanne at the factory)"}
+        - {who: Amira, text: "Did Hanne say we could use that?"}
+        - {who: Mikkel, text: "She will be happy, it's good news!"}
+    choices:
+      - id: publish
+        text: "Reply: Love it, post it."
+        reply: "Hanne is not happy. Klodsekassen had not told its own shops yet."
+        effects:
+          - {kind: morale, who: amira, amount: -8}
+          - {kind: readiness, amount: -1, why: a customer was announced without asking}
+      - id: ask_first
+        text: "Reply: Ask Hanne first, then post."
+        good: true
+        reply: "Hanne asks them to wait a week and then shares the post herself, which reaches four times as many people."
+        effects:
+          - {kind: morale, who: mikkel, amount: 4}
+          - {kind: matchup, discipline: sales, type: rival_pitch}
+      - id: no_logo
+        text: "Reply: Post it without the name or the logo."
+        reply: "\u201cA major Danish retailer\u201d gets eleven likes, eight of them from colleagues."
+        effects:
+          - {kind: morale, who: mikkel, amount: -3}
+    teaches: A customer's name belongs to the customer. Ask before you use it.
