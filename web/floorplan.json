@@ -190,5 +190,27 @@
     "href": "art/scenes/site-map.jpg",
     "width": 1600,
     "height": 900
+  },
+  "ambient": {
+    "about": "Light and weather on the map (web/ambient.js), only for show. 'light' tints the map per slot of the day with a strength from 0 to 1, multiplied over the floor plan and under names and people; at a slot with 'lamps' the rooms where someone is stay lit with a warm glow, as do their 'windows' [room, x, y, w, h]. 'seasons' run by week: the ground outside the 'building' rectangles takes the season's tint, and on a day with weather (seeded by the season, week and day, with the season's 'chance') snow or rain falls there on a small canvas at 'fps' frames a second.",
+    "light": {
+      "morning": {"tint": "#C7D8F0", "strength": 0.2},
+      "midday": {"tint": "#FFFFFF", "strength": 0},
+      "afternoon": {"tint": "#F5C58A", "strength": 0.26},
+      "evening": {"tint": "#4A5890", "strength": 0.42, "lamps": true}
+    },
+    "lamp_tint": "#FFC879",
+    "lamp_strength": 0.85,
+    "seasons": [
+      {"name": "winter", "until": 5, "tint": "#DCE8F4", "strength": 0.9, "weather": "snow", "chance": 0.6},
+      {"name": "thaw", "until": 9, "tint": "#BCC5CF", "strength": 0.7, "weather": "rain", "chance": 0.7},
+      {"name": "spring", "until": 13, "tint": "#C6DDA6", "strength": 0.8, "weather": "none", "chance": 0}
+    ],
+    "building": [[58, 26, 1268, 210], [58, 220, 1480, 456], [884, 670, 180, 30]],
+    "windows": [["reception", 62, 288, 14, 80], ["reception", 62, 528, 14, 72], ["boardroom", 1518, 296, 14, 80], ["boardroom", 1518, 520, 14, 80], ["open_office", 304, 660, 96, 12], ["finance_office", 528, 660, 96, 12], ["boardroom", 1376, 220, 96, 12]],
+    "fps": 12,
+    "snow_flakes": 70,
+    "rain_drops": 90,
+    "canvas_max": 1600
   }
 }
