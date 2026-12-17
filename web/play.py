@@ -65,7 +65,7 @@ def snapshot(s: Session) -> dict:
     out = {"header": view.header(s), "here": s.here, "room": view.room(s, s.here),
            "map": view.site_map(s), "talk": view.talk(s), "squad": view.squad(s),
            "final": view.final(s), "approach": view.approach(s),
-           "clock": clock(s), "battle": None, "breaks": canteen.view(s),
+           "clock": clock(s), "battle": None, "breaks": canteen.view(s), "canteen": canteen.snapshot(s),
            "news": shocks.view(camp), "training": training.view(s),  # shocks for the news strip
            "trust": trust.view(camp)}  # per recruited and met colleague (docs/trust.md)
     out["squad"].update(stories=stories.view(camp), sick=shocks.sick(camp))
@@ -161,6 +161,7 @@ def _visit(s: Session, req: dict) -> str:
     if rid != s.here:
         s.approach.walked(rid)
     s.here = rid  # walking moves only the player, never the world
+    events += canteen.arrived(s)  # birthday cake in the canteen
     s.room_lines = [world_line(e) for e in s.world.encounter(rid)["events"]]
     return _reply(s, events)
 
@@ -169,7 +170,8 @@ def _advance(s: Session, req: dict) -> str:
     """The office clock: one slot of the world, never past Friday evening."""
     if s.camp.talk or s.camp.pending:
         raise ValueError("finish what you are doing first")
-    return _reply(s, world_events=advance(s))
+    world_events = advance(s)
+    return _reply(s, canteen.arrived(s), world_events)
 
 
 def _approach(s: Session, req: dict) -> str:
@@ -279,3 +281,4 @@ ACTIONS = {"visit": _visit, "advance": _advance, "approach": _approach, "effects
            "pitch": _pitch, "squad": _squad, "face": _face, "avoid": _avoid, "challenge": _challenge, "agm": _agm,
            "act": _act, "break": _break}
 ACTIONS.update(training.ACTIONS)  # outcomes, tasks and workshops (web/training.py)
+ACTIONS.update(canteen.ACTIONS)  # lunch tables, coffee, football, the Friday bar (web/canteen.py)
