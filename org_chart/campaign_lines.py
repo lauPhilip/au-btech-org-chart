@@ -46,6 +46,7 @@ TEMPLATES = {
 READINESS_WHY = {
     "solved": "{what} is solved", "head": "{what} backs the product",
     "lost": "the encounter was lost", "avoided": "you walked away from {what}",
+    "task": "{what}", "early": "the board likes a team that is ready early",
 }
 
 
