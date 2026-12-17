@@ -97,6 +97,7 @@ function quickFinish(out, s) {
   $("result-img").src = won ? "art/scenes/key-art-squad.jpg" : (s.problem.scene || "art/scenes/office-night.jpg");
   $("result").dataset.result = s.result;
   $("result-list").hidden = true;
+  $("result-more").hidden = true;
   $("again").hidden = $("new-squad").hidden = false;
   $("to-site").hidden = true;
   $("result").showModal();

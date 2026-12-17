@@ -21,7 +21,7 @@
 .rc-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; }
 .rc-more .disclosure-body { gap: 0.3rem; }
 .rc-moves { font-weight: 600; }
-.story { display: grid; gap: 0.15rem; font-size: var(--t-sm); padding-top: 0.35rem; border-top: 1px dashed var(--line); }
+.rcard .story { display: grid; gap: 0.15rem; font-size: var(--t-sm); padding-top: 0.35rem; border-top: 1px dashed var(--line); }
 .story-step { margin-left: 0.4rem; padding: 0 0.45em; border-radius: 999px; font-weight: 700; font-size: var(--t-xs);
   background: color-mix(in srgb, var(--honey) 30%, var(--paper)); white-space: nowrap; }
 .story[data-stage="done"] .story-step { background: color-mix(in srgb, var(--finance) 30%, var(--paper)); }
@@ -48,8 +48,11 @@
 .nb td.unknown { color: #A99C82; font-weight: 500; }
 
 /* The debrief in the result dialog */
-.result-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; max-height: 40vh; overflow: auto; }
-.result-list li { padding-left: 0.8rem; border-left: 3px solid var(--line); }
+/* At most five short lines (words.js resultSummary); the full list is on tap. */
+.result-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; max-width: var(--measure); }
+.result-list li { padding-left: 0.8rem; border-left: 4px solid var(--line); }
+.result-full { max-height: 34vh; overflow: auto; gap: 0.3rem; font-size: var(--t-sm); }
+.result-more:not([open]) { margin-bottom: -0.3rem; }
 .result-list li.up { border-color: var(--blue); }
 .result-list li.big { border-color: var(--honey); font-weight: 700; }
 .result-list li.warn { border-color: var(--operations); font-weight: 700; }
@@ -83,6 +86,8 @@
 .projector .badge, .projector .cov { border-width: 2px; }
 .projector .mood, .projector .person-note, .projector .screen-sub, .projector .gb-sub { color: var(--ink); }
 #result .result-art img { max-height: 32vh; }
+/* On a laptop the picture gives way, so the result and its button fit without scrolling. */
+@media (max-height: 820px) { #result .result-art img { max-height: 20vh; } #result .result-body { padding-top: 1rem; gap: 0.6rem; } }
 
 /* Tiredness on the roster cards */
 .tired { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.35rem; font-size: var(--t-sm);
