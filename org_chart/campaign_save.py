@@ -10,7 +10,7 @@ from __future__ import annotations
 import copy
 from typing import TYPE_CHECKING
 
-from . import stories
+from . import canteen_battle, stories
 from .battle import Battle
 
 if TYPE_CHECKING:
@@ -60,5 +60,6 @@ def from_dict(cls: type, data: dict, spec: "CampaignSpec") -> "Campaign":
         saved = data["pending"]
         battle = Battle.from_dict(camp.spec.content, saved["battle"])
         stories.prepare(camp, battle)
+        canteen_battle.restore(battle)  # friction eased at lunch
         camp.pending = {"mode": saved["mode"], "id": saved["id"], "battle": battle}
     return camp
