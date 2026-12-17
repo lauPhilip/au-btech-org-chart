@@ -4,6 +4,8 @@
 // fixed size. Colour is never the only cue: every mark has a text label, and
 // every chart carries a text alternative (role="img" and aria-label).
 
+import { product } from "./product_end.js";
+
 const NS = "http://www.w3.org/2000/svg";
 const INK = "#1C2740";
 const MUTED = "#55607A";
@@ -256,4 +258,4 @@ export function pairs(p, { w, fs }) {
   return frame(w, out.height + fs * 0.6 + note.height, p.alt, ...out.kids, note.el);
 }
 
-export const CHARTS = { coverage, problems, readiness, governance, rotation, pairs };
+export const CHARTS = { coverage, problems, readiness, governance, rotation, pairs, product }; // product: product_end.js
