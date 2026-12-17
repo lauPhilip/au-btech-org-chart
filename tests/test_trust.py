@@ -189,3 +189,90 @@ def test_team_cards_carry_personality_and_trust():
     card = sq["roster"][0]
     assert card["person"]["traits"] == ["Creative", "Easy-going"]
     assert card["trust"]["label"] == "Neutral" and card["person"]["quirk"]["name"]
+
+
+# -- talking with a tone (org_chart/dialogue_tone.py) --------------------------------
+
+import talk  # noqa: E402
+from org_chart import dialogue_tone as tone  # noqa: E402
+
+
+def _office(*team, seed=6):
+    play.new(json.dumps({"starter": "mette", "seed": seed}))
+    c = play._s.camp
+    for cid in team:
+        c.roster[cid] = {"xp": c.spec.xp_for(5)}
+        play._s.world.positions[cid] = play._s.here
+    c.squad = ["mette", *team][:4]
+    play._s.world.positions["mette"] = play._s.here
+    return c
+
+
+def _say(who, option):
+    return json.loads(talk.reply(who=who, option=option))
+
+
+def test_team_options_come_in_different_tones_in_the_players_words():
+    _office("freja", "kasper", "soren")
+    for who in ("freja", "kasper", "soren", "mette"):
+        opts = json.loads(talk.greet(who=who))["options"]
+        toned = [o for o in opts if "~" in o["id"]]
+        assert 1 <= len(toned) <= 3 and opts[-1]["id"] == "leave"
+        assert len({o["tone"] for o in toned}) == len(toned)
+        assert all(o["tone_label"] in ("Warm", "Direct", "Curious", "Joking") for o in toned)
+        assert all("{" not in o["text"] for o in opts)
+
+
+def test_every_player_line_fills_for_every_situation():
+    data = tone.load()["player"]["player"]
+    values = {"name": "Freja", "problem": "the audit", "head": "the CTO", "weeks": "three",
+              "me": "", "other": "Kasper", "who": "Kasper", "room": "canteen", "where": "here",
+              "day": "Monday", "slot": "morning", "discipline": "Finance", "a": "", "b": ""}
+    for topic in data.values():
+        for lines in topic.values():
+            for pool in lines.values():
+                for text in pool:
+                    assert "{" not in text.format(**values)
+
+
+def test_blunt_freja_withdraws_and_blunt_mette_respects_it():
+    _office("freja")
+    out = _say("freja", "how~direct")
+    assert out["reaction"] == "worried" and len(out["lines"]) == 1
+    assert [o["id"] for o in out["options"]] == ["leave"]
+    assert out["effects"][0] == {"type": "trust", "who": "freja", "amount": -3, "why": "you were blunt"}
+    out = _say("mette", "how~direct")
+    assert out["reaction"] == "pleased" and len(out["lines"]) == 2
+    assert out["effects"][0]["amount"] == 4
+
+
+def test_a_joke_with_soren_lands_only_once_he_trusts_you():
+    camp = _office("soren")
+    assert _say("soren", "news~joking")["effects"][0]["amount"] < 0
+    camp.stats["trust"]["soren"] = 30
+    play._s.world.tick(play._s.morale)  # a new slot: trust can move again
+    out = _say("soren", "news~joking")
+    assert out["reaction"] == "pleased" and out["effects"][0]["amount"] > 0
+
+
+def test_trust_moves_once_per_slot_and_the_effect_applies():
+    camp = _office("kasper")
+    first = _say("kasper", "how~direct")
+    again = _say("kasper", "team~direct")
+    assert first["effects"][0]["type"] == "trust"
+    assert not [e for e in again["effects"] if e["type"] == "trust"]
+    out = do(action="effects", effects=first["effects"])
+    assert trust.level(camp, "kasper") == trust.start("kasper") + 5
+    assert any("Kasper trusts you a little more" in n for n in out["notes"])
+
+
+def test_the_check_in_fits_the_situation():
+    camp = _office("kasper")
+    play._s.world.moods["kasper"] = "stressed"
+    from org_chart.dialogue import Talk
+    from org_chart.dialogue_scene import Scene
+    t = Talk()
+    scene = Scene.build(play._s.world, camp)
+    assert tone.situation(scene, "kasper", t) == "stressed"
+    camp.fatigue["kasper"] = 3
+    assert tone.situation(Scene.build(play._s.world, camp), "kasper", t) == "exhausted"

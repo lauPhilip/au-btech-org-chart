@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from org_chart import trust
 from org_chart.approach import load_rules
 from org_chart.types import CHART, Discipline, ProblemType
 
@@ -55,6 +56,8 @@ def apply(s, effects: list[dict]) -> list[str]:
             if CHART[d][t] == fx["effectiveness"]:  # only true facts go in the notebook
                 s.notebook[f"{d.value}|{t.value}"] = fx["effectiveness"]
                 lines.append(said["matchup"].format(discipline=d.label, problem_type=t.label))
+        elif kind == "trust" and fx.get("who") in names:  # how a tone landed (dialogue_tone.py)
+            lines += [e["text"] for e in trust.change(s.camp, fx["who"], int(fx["amount"]), fx["why"])]
         elif kind == "value" and fx.get("who") in names:
             s.extras.values[fx["who"]] = fx["value"]
             lines.append(said["value"].format(who=names[fx["who"]].name, value=fx["value"]))
