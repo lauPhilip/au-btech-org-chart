@@ -9,6 +9,7 @@ from __future__ import annotations
 from org_chart import approach as approach_rules
 from org_chart import fatigue, personalities, readiness
 from org_chart.campaign_lines import PITCH_WORDS, debrief
+from org_chart.pitches import options as pitch_lines
 from org_chart.debrief import summary as quarter_report
 from org_chart.relationships import load_pairs
 from org_chart.content import RANK_LEVELS
@@ -17,14 +18,6 @@ from org_chart.world_lines import line as world_line
 
 # World events a colleague can say out loud in a speech bubble on the map.
 BUBBLE_KINDS = {"noticed", "met", "appeared", "seeking"}
-
-# Plain words for the pitch buttons.
-PITCH_BUTTONS = {
-    "purpose": "Talk about what the product is for",
-    "pay": "Talk about the bonus",
-    "flexibility": "Talk about flexible hours",
-    "growth": "Talk about what they will learn",
-}
 
 
 def _disc(d) -> dict:
@@ -203,11 +196,11 @@ def talk(s) -> dict | None:
     if not camp.talk:
         return None
     cid = camp.talk["who"]
+    limit = camp.talk.get("limit", camp.spec.pitches)  # one fewer for someone Cold (trust.py)
     return colleague(camp, cid) | {
-        "misses": camp.talk["misses"], "left": camp.spec.pitches - camp.talk["misses"],
+        "misses": camp.talk["misses"], "left": limit - camp.talk["misses"],
         "tried": list(s.tried), "said": list(s.said),
-        "pitches": [{"value": v, "label": PITCH_BUTTONS[v], "words": PITCH_WORDS[v]}
-                    for v in PITCH_BUTTONS]}
+        "pitches": [p | {"words": PITCH_WORDS[p["value"]]} for p in pitch_lines(camp, cid, s.tried)]}
 
 
 def _progress(camp, cid: str) -> dict:
