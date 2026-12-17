@@ -68,7 +68,7 @@ function roomList(gs, cat, walkToRoom) {
 }
 
 /** The side of the map: where you are, the quarter's news and all the rooms. */
-export function renderSide(gs, cat, { walkToRoom, agm, help }) {
+export function renderSide(gs, cat, { walkToRoom, agm, help, queued }) {
   const hd = gs.header;
   const r = gs.room;
   const info = cat.rooms.find((x) => x.id === r.id);
@@ -89,15 +89,22 @@ export function renderSide(gs, cat, { walkToRoom, agm, help }) {
     ? "The boardroom is open. Call the AGM at the board table when you are ready, or keep building the team."
     : help;
   const banner = document.getElementById("agm-banner");
-  banner.hidden = !hd.agm_due;
+  const waiting = !hd.agm_due && gs.training?.queued; // a fight a task let come to a head, left for later
+  banner.hidden = !hd.agm_due && !waiting;
   if (hd.agm_due) {
     fill(banner, h("p", {}, h("strong", {}, "The quarter is over. "), "The board is waiting for you."),
       h("button.primary", { type: "button", onclick: () => agm() }, "Go to the AGM"));
+  } else if (waiting) {
+    fill(banner, h("p", {}, h("strong", {}, `${waiting.name} is waiting. `), "It came to a head and will not go away."),
+      h("button.primary", { type: "button", onclick: () => queued() }, `Face ${waiting.name}`, h("span.cost", {}, " · 1 week")));
   }
   fill(document.getElementById("rooms"), roomList(gs, cat, walkToRoom));
 }
 
 const VERB = { person: "Talk to", roamer: "Talk to", head: "Meet", problem: "Inspect", thing: "Look at" };
+
+/** "Look at the finance PC": a thing's name that starts with The, A or An reads in lower case after the verb. Pure. */
+export const promptLabel = (s) => `${VERB[s.kind]} ${s.name.split(",")[0].replace(/^(The|An|A) /, (w) => w.toLowerCase())}`;
 
 /** The buttons for what is within reach, over the bottom of the map. */
 export function renderPrompt(nearby, open) {
@@ -107,7 +114,7 @@ export function renderPrompt(nearby, open) {
     return;
   }
   fill(el, nearby.slice(0, 4).map((s, i) => h(`button.act${i ? "" : ".first"}`, { type: "button", onclick: () => open(s.key) },
-    `${VERB[s.kind]} ${s.name.split(",")[0]}`, i ? null : h("kbd", { "aria-label": "or press E" }, "E"))));
+    promptLabel(s), i ? null : h("kbd", { "aria-label": "or press E" }, "E"))));
 }
 
 /** On big screens the map takes the height left under the bars. */

@@ -186,3 +186,11 @@ test("light, season and weather come from the floor plan data and are the same e
   assert.ok(dayHash("x") >= 0 && dayHash("x") < 1);
   for (const [room] of A.windows) assert.ok(P.rooms[room], `a window for an unknown room ${room}`);
 });
+
+test("the map prompt reads as a sentence: Look at the finance PC", async () => {
+  const { promptLabel } = await import("../map.js");
+  assert.equal(promptLabel({ kind: "thing", name: "The finance PC" }), "Look at the finance PC");
+  assert.equal(promptLabel({ kind: "person", name: "Søren, controller" }), "Talk to Søren");
+  assert.equal(promptLabel({ kind: "thing", name: "A desk computer" }), "Look at a desk computer");
+  for (const t of plan.things) assert.doesNotMatch(promptLabel({ kind: "thing", name: t.name }), / (The|A|An) /);
+});
