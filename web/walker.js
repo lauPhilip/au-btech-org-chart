@@ -1,7 +1,8 @@
 // The player's token: a circle that walks the map. Tap or click a spot, a
 // person or a room and it walks there through the doors; arrow keys or WASD
-// walk it directly. Walking into a room tells the game (one slot of time),
-// and reaching a person or thing opens what you can do there.
+// walk it directly. Walking into a room tells the game where you are (it
+// never moves time on: that is the office clock, web/clock.js), and reaching
+// a person or thing opens what you can do there.
 //
 // The movement model follows Open Door's walk view: a route of points from
 // web/walk.js, one small step per animation frame, keys that slide along
@@ -228,6 +229,6 @@ export function createWalker(P, layers, stage, hooks) {
     get room() { return room; },
     get pos() { return { ...pos }; },
     setBlocked(set) { blocked = set; },
-    refresh() { nearKeys = ""; draw(); checkNear(); },
+    refresh() { nearKeys = null; draw(); checkNear(); }, // null: always repaint the prompt
   };
 }
