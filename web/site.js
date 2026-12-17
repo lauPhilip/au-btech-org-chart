@@ -12,7 +12,7 @@ import { prepare } from "./walk.js";
 import { buildMap, paintRooms } from "./sitemap.js";
 import { createSpots, spotModel } from "./spots.js";
 import { createWalker, sfx } from "./walker.js";
-import { renderSide, renderPrompt, inSentence } from "./map.js";
+import { renderSide, renderPrompt, inSentence, today } from "./map.js";
 import { dialogueFor, talkPanel, renderDialogue, chatLine } from "./room.js";
 
 const $ = (id) => document.getElementById(id);
@@ -80,6 +80,7 @@ function chatter(out) {
   });
   if (!seeking.length && !heard.length) say(out.bubbles);
   const now = api.talk ? api.talk.office().now : null;
+  today(heard, now); // the strip under the map
   const key = now ? `${now.id}:${gs().header.week}:${gs().header.day}` : "";
   if (now && key !== lastOffice) toast(now.start || now.text || now.name);
   lastOffice = key;

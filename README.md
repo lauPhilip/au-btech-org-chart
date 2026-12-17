@@ -4,13 +4,13 @@ A turn-based company game for the classroom. You are the new project lead at Klo
 
 **[Play it in your browser](https://lauphilip.github.io/au-btech-org-chart/)**. It works on laptops, iPads and projectors, with no install and no account.
 
-![A battle against the external auditor](docs/demo.gif)
+![Walking the site, a colleague coming over to talk, and a moment of battle](docs/demo.gif)
 
 ## How it plays
 
-You are the blue circle on the map of the site. Tap a room or a person to walk there, or use the arrow keys. Colleagues who notice you come over to talk, and now and then someone comes looking for you. Talk them into joining and pick a squad of four. Every room you walk into moves the day on a little; only facing problems uses up weeks. Then take on what the company throws at you: a surprise audit, a server outage, a rival's cheaper pitch, a budget freeze, a late shipment, a crunch week and an unapproved chatbot. Beat the three department heads to open the rest of the site, then face the board at the AGM.
+You are the blue circle on a map of the site. Tap where you want to go or use the arrow keys, and colleagues who notice you come over to chat. Win them over, pick a squad of four, and face the problems a company throws at you: an audit, a server outage, a rival's cheaper pitch and more. Beat the three department heads to open the rest of the site, then convince the board at the AGM. A short guided first encounter shows you the ropes, and you can skip it.
 
-Every colleague belongs to one of seven disciplines, and every problem has a type. No discipline beats everything, so a mixed team wins where four stars from one department lose. Data & AI colleagues hit hardest but can misfire on your own team, unless someone from Compliance is with them.
+Every colleague belongs to a discipline and every problem has a type, so a mixed team beats four stars from one department. Some colleagues work well together and some do not, people get tired if they never rest, and a meter at the top shows how ready the product is for the fair.
 
 ![The site map](docs/site-map.png)
 
