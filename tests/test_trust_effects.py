@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "web"))
 
 import convos  # noqa: E402
 import play  # noqa: E402
+import talk  # noqa: E402
 
 R = trust_effects.rules()
 
@@ -127,3 +128,57 @@ def test_the_map_offers_the_warning_conversation():
     assert convos.offer(s, "freja")["id"] == "convo:staying_on@freja"
     out = json.loads(play.do(json.dumps({"action": "convo", "id": "staying_on@freja"})))
     assert out["convo"]["who"] == "freja" and "notice" in out["convo"]["say"][0]
+
+
+def test_someone_cold_gives_you_one_thing_to_say():
+    play.new(json.dumps({"starter": "mette", "seed": 6}))
+    s = play._s
+    s.camp.roster["kasper"] = {"xp": s.camp.spec.xp_for(5)}
+    s.world.positions["kasper"] = s.here
+    s.camp.stats["trust"] = {"kasper": -80}
+    opts = json.loads(talk.greet(who="kasper"))["options"]
+    assert len([o for o in opts if "~" in o["id"]]) == 1
+
+
+def test_a_loyal_check_in_comes_with_a_true_tip():
+    play.new(json.dumps({"starter": "mette", "seed": 6}))
+    s = play._s
+    s.camp.roster["rasmus"] = {"xp": s.camp.spec.xp_for(5)}
+    s.world.positions["rasmus"] = s.here
+    s.camp.stats["trust"] = {"rasmus": 90}
+    out = json.loads(talk.reply(who="rasmus", option="how~direct"))
+    tips = [e for e in out["effects"] if e["type"] == "matchup"]
+    assert tips and tips[0]["effectiveness"] == 2.0
+    assert len(out["lines"]) == 3
+
+
+# -- the board at the AGM (board.py) and overheard lines that remember ------------
+
+from org_chart import board  # noqa: E402
+from org_chart.dialogue_content import load_dialogue  # noqa: E402
+from org_chart.dialogue_memory import conditions  # noqa: E402
+
+
+def test_the_board_remembers_what_you_walked_away_from():
+    camp = team("kasper", "rasmus", "soren")
+    camp.unlocked = list(camp.spec.rooms)
+    camp.avoid("legacy_erp")  # tech debt, in week 1
+    camp.week = 12
+    agm = camp.agm()
+    said = [line(e) for e in agm.opening if e["kind"] == "agm_comment"]
+    assert said and all(said) and "ready" in said[0]
+    first = board.round_line(camp, agm, 0)
+    if agm.phases[0].type.value == "tech_debt":
+        assert "week 1" in first["text"]
+    out = {"events": [{"kind": "phase", "problem": "x"}], "lines": ["Next up: x."]}
+    agm.phase = 1
+    turned = board.turn(camp, {"mode": "agm"}, agm, out)
+    assert [e["kind"] for e in turned["events"]] == ["phase", "agm_comment", "agm_comment"]
+    assert len(turned["lines"]) == 3 and all(turned["lines"])
+    assert board.turn(camp, {"mode": "problem"}, agm, out) is out
+
+
+def test_overheard_exchanges_can_remember_and_name_known_conditions():
+    heard = load_dialogue().memory["heard"]
+    assert set(heard) <= conditions(load_dialogue().office["events"])
+    assert all(len(x) == 2 for pool in heard.values() for x in pool)

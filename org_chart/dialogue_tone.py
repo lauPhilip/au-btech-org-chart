@@ -93,6 +93,8 @@ def options(talk, scene, cid: str, rng, audience: str, skip=()) -> list[dict]:
     else:
         topics = [t for t in TOPICS if t not in used]
         topics = topics[:1] + sorted(rng.sample(topics[1:], min(2, len(topics) - 1)), key=topics.index)
+        if scene.trust.get(cid) == "cold":  # someone Cold gives you one thing to say, then the door
+            topics = topics[:1]
     rng.shuffle(tones)
     out = [{"id": "join", "text": talk.data.world["options"]["join"]["ask"]}] if (
         audience == "outsider" and "join" not in skip) else []
@@ -134,5 +136,23 @@ def reply(talk, scene, who: str, option: str) -> dict:
     if topic == "how" and face != "pleased":  # a check-in only lifts morale if it landed
         out["effects"] = [e for e in out["effects"] if e.get("type") != "morale"]
     out["options"] = options(talk, scene, cid, rng, audience, (option, topic))
+    if topic == "how" and scene.trust.get(cid) == "loyal" and face != "worried" and face != "annoyed":
+        tip = _tip(talk, scene, cid, rng)  # a Loyal colleague tells you something extra
+        if tip:
+            out["lines"].append(tip[0])
+            out["effects"].append(tip[1])
     return {**out, "lines": [said, *out["lines"]], "effects": effects + out["effects"],
             "reaction": face, "tone": tone}
+
+
+def _tip(talk, scene, cid: str, rng):
+    """One true hint about the next problem, from someone who would back you."""
+    problem = sc.next_problem(scene)
+    strong = sc.matchups(problem) if problem else []
+    if not strong:
+        return None
+    disc = rng.choice(strong)
+    values = {"discipline": sc.label(disc), "problem": talk.data.words["problems"][problem], "name": sc.name_of(cid)}
+    pool = Pool(1, _entries("tone.loyal_tip", load()["player"]["loyal_tip"]), values)
+    said, _ = talk.say(scene, rng, cid, [pool], {**sc.fill_values(scene, cid, rng, data=talk.data), **values})
+    return said, sc.matchup_effect(disc, problem)

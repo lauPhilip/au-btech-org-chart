@@ -23,7 +23,7 @@ import effects
 import play_state as view
 import training
 from world_play import advance, catch_up, clock, flags  # noqa: F401 (flags is read by tests)
-from org_chart import approach, breaks, outcomes, shocks, stories, trust
+from org_chart import approach, board, breaks, outcomes, shocks, stories, trust
 from org_chart.approach import Approaches
 from org_chart.campaign import Campaign
 from org_chart.campaign_lines import line as camp_line
@@ -253,7 +253,7 @@ def _act(s: Session, req: dict) -> str:
     battle = pending["battle"]
     bridge._battle = battle
     ptype = battle.problem.type.value
-    turn = json.loads(bridge.act(json.dumps(req)))
+    turn = board.turn(s.camp, s.mode, battle, json.loads(bridge.act(json.dumps(req))))  # the board speaks
     if turn.get("error"):
         raise ValueError(turn["error"])
     effects.learn(s, battle, turn["events"], ptype)

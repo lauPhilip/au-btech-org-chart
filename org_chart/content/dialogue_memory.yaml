@@ -160,3 +160,28 @@ anyone:
   trust_loyal:
     - "Whatever you need for the fair, ask. I'm in."
     - "I'd back you in front of the board. Just so you know."
+
+# Exchanges you overhear about something that happened to the first speaker
+# ({a}); {b} answers. The same slots as above for each condition.
+heard:
+  fight_won:
+    - ["Did you hear? We won {problem}.", "I heard. You've been smiling about it all morning, {a}."]
+    - ["{problem} is behind us. I could get used to this.", "Don't. It's never that easy twice."]
+  fight_lost:
+    - ["{problem} went badly. I keep replaying it.", "Stop replaying it. Write down what you'd change."]
+    - ["I don't want to talk about {problem}.", "Fair. Coffee, then?"]
+  benched:
+    - ["{weeks} weeks on the bench now. I've reorganised the stationery cupboard twice.", "It does look very tidy, {a}."]
+    - ["Do you think they've forgotten about me?", "They haven't. Ask them straight out, though."]
+  misfired:
+    - ["The model misfired in {problem}. In front of everyone.", "Did anyone check the output first?"]
+  tired:
+    - ["I could sleep under this desk.", "You look like it, {a}. Go home on time tonight."]
+  exhausted:
+    - ["I'm running on cinnamon swirls and spite.", "That's not a plan, {a}. Talk to someone."]
+  new_recruit:
+    - ["Still learning where everything is.", "The good mugs are behind the bad mugs. Don't tell anyone."]
+  trust_loyal:
+    - ["Honestly? Best project lead I've had in years.", "Don't let them hear you say that."]
+  trust_cold:
+    - ["I'm not sure the project lead even knows my name.", "Have you told them that?"]
