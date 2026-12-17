@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { mainFloor, prepare, walkable, roomAt, route, roomsOnRoute, slide, step, heldDirection, seats, within, nearestWalkable,
-  places, assignSeats, seatAt, drift, dist } from "../walk.js";
+  places, assignSeats, seatAt, drift, dist, declutter } from "../walk.js";
 
 const plan = JSON.parse(readFileSync(new URL("../floorplan.json", import.meta.url)));
 const P = prepare(plan);
@@ -217,4 +217,11 @@ test("a result shows the lines that matter, short, with experience on one line",
     "The product slips to 8% ready.", "Mette, Søren and Rasmus gain 10 experience."]);
   assert.equal(r.cut, true);
   assert.equal(resultSummary([{ cls: "plain", text: "Søren gains 3 experience." }]).cut, false);
+});
+
+test("name labels that would overlap give way in order of priority, and apart ones all stay", () => {
+  const box = (left, top, w = 60, h = 16) => ({ left, top, right: left + w, bottom: top + h });
+  assert.deepEqual(declutter([box(0, 0), box(40, 4), box(200, 0), box(230, 10)]), [1, 3]);
+  assert.deepEqual(declutter([box(0, 0), box(80, 0), box(0, 40)]), []);
+  assert.deepEqual(declutter([box(50, 0), box(0, 0), box(100, 0)]), [1, 2]); // the first (nearest) always keeps its name
 });
