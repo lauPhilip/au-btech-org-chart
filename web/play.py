@@ -5,12 +5,10 @@ JSON strings. A session holds the ``Campaign``, the roaming ``World`` and the
 player's type-chart notebook. Battles run through ``bridge.py``, so the
 encounter screen reads the same state in both modes.
 
-Time: the campaign counts weeks and the world counts slots (four a day, five
-days a week). Walking into a room moves the world on one slot, so people come
-and go as you walk, but never past Friday evening. On the walkable map that
-is every room the player's token walks into, including rooms on the way. Spending weeks (an
-encounter, a department head) moves the world to Monday morning of the
-campaign's new week, so the two clocks always show the same week.
+Time lives in ``world_play.py``: walking into a room never moves the world.
+The browser's office clock calls the ``advance`` action, one slot at a time,
+and spending weeks (an encounter, a department head) moves the world to
+Monday morning of the campaign's new week.
 """
 
 from __future__ import annotations
@@ -21,7 +19,7 @@ from dataclasses import dataclass, field
 import bridge
 import effects
 import play_state as view
-from org_chart import office_events
+from world_play import advance, catch_up, clock, flags  # noqa: F401 (flags is read by tests)
 from org_chart import approach
 from org_chart.approach import Approaches
 from org_chart.campaign import Campaign
@@ -51,38 +49,6 @@ class Session:
 _s: Session | None = None
 
 
-# -- time ------------------------------------------------------------------------
-
-def flags(s: Session) -> list[str]:
-    """Campaign facts the roaming colleagues react to."""
-    camp, out = s.camp, []
-    if not view._won(camp, "surprise_audit"):
-        out.append("audit_week")
-    if camp.avoided:
-        out.append("backlog")
-    if "finance_office" in camp.unlocked and not view._won(camp, "quarterly_forecast"):
-        out.append("budget_meeting")
-    return out
-
-
-def _tick(s: Session) -> list[dict]:
-    events = s.world.tick(s.morale, flags(s) + office_events.upcoming_flags(s.world))
-    return events + office_events.apply(s.world)  # cake, fire drills and the like
-
-
-def catch_up(s: Session) -> list[dict]:
-    """Move the world to Monday morning of the campaign's current week."""
-    events = []
-    while s.world.week < s.camp.week + 1:
-        events += _tick(s)
-    return events
-
-
-def _end_of_week(world: World) -> bool:
-    return (world.day == len(world.site.days) - 1
-            and world.slot == len(world.site.slots) - 1)
-
-
 # -- output ----------------------------------------------------------------------
 
 def save_data(s: Session) -> dict:
@@ -97,7 +63,7 @@ def snapshot(s: Session) -> dict:
     out = {"header": view.header(s), "here": s.here, "room": view.room(s, s.here),
            "map": view.site_map(s), "talk": view.talk(s), "squad": view.squad(s),
            "final": view.final(s), "approach": view.approach(s),
-           "battle": None}
+           "clock": clock(s), "battle": None}
     if camp.pending:
         out["battle"] = {"state": bridge.state(), "context": dict(s.mode or {})}
     return out
@@ -164,7 +130,7 @@ def load(data: str) -> str:
 # -- actions ---------------------------------------------------------------------
 
 def do(request: str) -> str:
-    """Play one action: visit, talk, pitch, squad, face, avoid, challenge,
+    """Play one action: visit, advance, talk, pitch, squad, face, avoid, challenge,
     agm or act (a battle turn)."""
     req = json.loads(request)
     action = req.get("action")
@@ -184,12 +150,16 @@ def _visit(s: Session, req: dict) -> str:
     events = camp.visit(rid) if rid in camp.spec.rooms else []
     if rid not in s.world.site.rooms:
         raise ValueError(f"unknown room {rid!r}")
-    world_events = [] if _end_of_week(s.world) else _tick(s)
-    s.here = rid
-    if world_events:
-        world_events += s.approach.after_slot(camp, s.world, rid, s.morale)
+    s.here = rid  # walking moves only the player, never the world
     s.room_lines = [world_line(e) for e in s.world.encounter(rid)["events"]]
-    return _reply(s, events, world_events)
+    return _reply(s, events)
+
+
+def _advance(s: Session, req: dict) -> str:
+    """The office clock: one slot of the world, never past Friday evening."""
+    if s.camp.talk or s.camp.pending:
+        raise ValueError("finish what you are doing first")
+    return _reply(s, world_events=advance(s))
 
 
 def _approach(s: Session, req: dict) -> str:
@@ -287,6 +257,6 @@ def _act(s: Session, req: dict) -> str:
     return _reply(s, after, world_events, **extra)
 
 
-ACTIONS = {"visit": _visit, "approach": _approach, "effects": _effects, "talk": _talk,
+ACTIONS = {"visit": _visit, "advance": _advance, "approach": _approach, "effects": _effects, "talk": _talk,
            "pitch": _pitch, "squad": _squad, "face": _face, "avoid": _avoid, "challenge": _challenge, "agm": _agm,
            "act": _act}
