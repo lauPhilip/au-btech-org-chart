@@ -56,6 +56,7 @@ def encounter(camp: "Campaign", battle: "Battle", mode: str, key: str) -> None:
         "governed": bool(battle.safeguard),
         "pairs": [b.pair.id for b in battle.bonds],
         "tired_starts": sum(1 for e in battle.opening if e["kind"] == "tired_start"),
+        **_who(battle),
         "fatigue": max(camp.fatigue.values(), default=0), "readiness": camp.readiness,
         # The most tired squad member going in: Nadia's care can bring everyone
         # back to 0 by the end, so the level after hides who started tired.
@@ -67,6 +68,18 @@ def encounter(camp: "Campaign", battle: "Battle", mode: str, key: str) -> None:
         entry["dodged_rounds"] = [t for t in entry["rounds"] if t in dodged]
     log(camp)["encounters"].append(entry)
     _point(camp)
+
+
+def _who(battle: "Battle") -> dict:
+    """Who misfired, landed a strong hit or ran out of morale, for lines that remember."""
+    ids = {c.name: c.spec.id for c in battle.squad}
+
+    def did(test) -> list[str]:
+        return sorted({ids[e["who"]] for e in battle.log if e.get("who") in ids and test(e)})
+    return {"misfired": did(lambda e: e["kind"] == "misfire"),
+            "landed": did(lambda e: e["kind"] == "move" and e.get("effectiveness", 1) > 1
+                          and e.get("damage")),
+            "fainted": sorted(c.spec.id for c in battle.squad if c.fainted)}
 
 
 def avoided(camp: "Campaign", problem_id: str, solved: bool) -> None:

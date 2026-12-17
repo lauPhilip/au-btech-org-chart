@@ -45,6 +45,19 @@ amira:
     - "I hate saying no to a client. I hate it more when I have to take back a yes."
     - "Everyone wants a discount and nobody wants to wait. Including me."
     - "I'm fine! Honestly. Ask me again in an hour and I'll still say fine."
+  remember:
+    fight_won: ["We won {problem}! I've already told three clients. Was that too early?", "You took me to {problem} and we won. I've already planned the thank-you cards.", "{problem}, done! I'll bring cinnamon swirls tomorrow. I promise. Really this time."]
+    fight_lost: ["{problem} didn't go our way. I'll smile through it. Then I'll sulk a little.", "We lost to {problem}. Next time I'll promise less and deliver more. Maybe."]
+    head_won: ["{head} is with us! I could hug them. I won't. I might."]
+    strong_hit: ["Did you see me against {problem}? That was my best pitch all year."]
+    fainted: ["I gave everything against {problem}. I gave a bit too much, it turns out."]
+    benched: ["{weeks} weeks on the bench. I've called every client twice. They're getting worried about me.", "{weeks} weeks! I'm starting to think you've got a favourite. Is it Mikkel?", "{weeks} weeks without a fight. I've had time to keep a promise. Just the one."]
+    tired: ["I'm tired. My smile needs a weekend."]
+    exhausted: ["Exhausted. I'd tell a client 'next week'. I'm telling you 'next week'."]
+    new_recruit: ["I'm on the team! I've told everyone. Everyone.", "So, what did I promise to do first? I've already forgotten. Kidding!"]
+    story_done: ["I kept my promise. On the day. I'm a different woman."]
+    shock_customer_cancels: ["Hansen Toys cancelled. I'm devastated. Give me the rival pitch and two weeks."]
+    office_cake: ["Cake! I may have promised a slice to three people. There are two slices left."]
 
 mikkel:
   greet:
@@ -89,6 +102,19 @@ mikkel:
     - "I've run out of stories. That's never happened before."
     - "If the fair stand isn't ready, I'll stand there myself holding bricks."
     - "I know everyone, and this week everyone is saying maybe."
+  remember:
+    fight_won: ["We beat {problem}! I've texted half of Herning.", "You took me to {problem} and we won. I'll be telling that story at every lunch for a year.", "{problem}, done. I know a guy who'd love to hear about it."]
+    fight_lost: ["{problem} beat us. Happens. You lose a deal, you have a pastry, you go again.", "Lost to {problem}. I'm already working on the comeback story."]
+    head_won: ["{head} on our side! I knew they'd come round. I know their dog."]
+    strong_hit: ["That move on {problem}! Pure demo day. People should've paid."]
+    fainted: ["Went down against {problem}. Even I need a coffee break sometimes."]
+    benched: ["{weeks} weeks on the bench. I've had lunch with every buyer in Jutland.", "{weeks} weeks without a fight! Who am I meant to tell stories about?", "{weeks} weeks. I've been planning a stunt. You'll want me back for it."]
+    tired: ["I'm knackered. I fell asleep at a client lunch. Only for a minute."]
+    exhausted: ["Totally wiped out. Even my stories are getting short."]
+    new_recruit: ["On the team! I've already introduced myself to everyone. Again.", "New team, new stories. Where are we going first?"]
+    story_done: ["It worked out! I've told everyone. Literally everyone."]
+    office_visitor_tour: ["Visitors! I know two of them. Let me just say hello. And maybe sell something."]
+    office_friday_bar: ["Friday bar! I've invited the buyer from Silkeborg. Is that allowed? It is now."]
 
 nadia:
   greet:
@@ -133,3 +159,17 @@ nadia:
     - "Can I ask you something? When did you last take a proper lunch?"
     - "I keep telling people to rest. I should probably listen."
     - "When one person goes quiet, I notice. When five do, I worry."
+  remember:
+    fight_won: ["We won {problem}. How is everyone feeling about it? Really?", "{problem} is done. Did you notice who carried it? I did.", "You took me to {problem} and we won. Can I ask how you're doing after it?"]
+    fight_lost: ["We lost to {problem}. That's all right. How are you taking it?", "{problem} was hard. Who do you think needs a check-in first?"]
+    head_won: ["{head} said yes. What do you think changed their mind?"]
+    strong_hit: ["I don't usually land the big blow. Against {problem} I did. Did you see?"]
+    fainted: ["I looked after everyone against {problem} and forgot myself. Typical, isn't it?"]
+    benched: ["{weeks} weeks on the bench. I've done a one-to-one with everyone. Twice. Can I do one with you?", "{weeks} weeks without a fight. Is something worrying you about taking me?", "It's been {weeks} weeks. I've been checking on the team from the side. Who else is still on the side?"]
+    tired: ["I'm tired too, you know. Isn't it funny how nobody asks the HR partner?"]
+    exhausted: ["I'm exhausted. Would you tell me to rest if I were anyone else?"]
+    new_recruit: ["I'm on the team. So, how are you, really? I get to ask that properly now.", "First thing on a new team: who's tired? Do you know?"]
+    story_done: ["It happened. Do you know how long I've wanted that?"]
+    shock_off_sick: ["{who} is off sick. I've sent soup and a card. Do you think that's too much?"]
+    office_birthday: ["A birthday! Have you signed the card? Shall I hold it while you think of something?"]
+    office_friday_bar: ["Friday bar. People say the true things after the second soda. Are you coming?"]

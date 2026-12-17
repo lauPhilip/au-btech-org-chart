@@ -100,10 +100,29 @@ The other problem characters (the legacy ERP in capital-letter error messages, t
 
 ## Lines that remember
 
-Colleagues react to what has happened to them and to the office: their last encounter, the bench, tiredness, being new on the team, their story, the week's shock, the office event, the season on the heath, the time of day, quarter pressure, the heads won over and how ready the product is. The facts come from a small pure module, `org_chart/dialogue_memory.py`, that reads the scene; each fact has a condition name such as `fight_won`, `benched` or `season_snow`, and the YAML holds a pool of lines for each condition, either for one colleague or for anyone. Personal facts outrank the colleague's ordinary mood lines; ambient ones are mixed in lightly.
+Colleagues react to what has happened to them and to the office. `org_chart/dialogue_memory.py` is a small pure module that reads the dialogue `Scene` (which copies the quarter log, tiredness, stories, shocks, readiness and who was won over when, from the campaign without touching it) and returns the conditions that hold for one speaker. Each condition has a name and fills a few template slots:
 
-Write memory lines so they still read well the third time. Mention the specific thing ("the audit", "three weeks") through the template slots, keep the feeling in the character's voice, and avoid claiming details the game does not know.
+| Condition | Holds when | Own slots |
+| --- | --- | --- |
+| `fight_won`, `fight_lost` | their last encounter against a problem, within two weeks | `{problem}` |
+| `head_won`, `head_lost` | their last encounter was a department head, within two weeks | `{head}` |
+| `misfired`, `strong_hit`, `fainted` | in that encounter their AI move misfired, they landed a strong hit, or they ran out of morale | `{problem}` |
+| `benched` | on the team but two or more weeks since their last encounter (or since joining) | `{weeks}`, in words |
+| `tired`, `exhausted` | tiredness 2, or 3 and more | |
+| `new_recruit` | won over this week or last | |
+| `story_active`, `story_progress`, `story_done` | the stage of their personal story | |
+| `shock_<id>` | a shock is in play (customer_cancels, machine_breaks, off_sick, data_leak, budget_review) | `{who}` for off_sick |
+| `office_<id>` | an office event is on now (cake, coffee_machine, fire_drill, friday_bar and the rest) | |
+| `season_snow`, `season_rain`, `season_spring` | weeks 1 to 5, 6 to 9, 10 to 13 on the heath | |
+| `time_morning`, `time_evening` | the slot of the day | |
+| `pressure_early`, `pressure_late` | more than eight weeks to the fair, or three or fewer | |
+| `heads_none`, `heads_some`, `heads_all` | heads won over (none only from week five) | |
+| `ready_low`, `ready_high` | readiness under 40 (from week six) or 75 and up | |
+
+The lines live in two places. A colleague's own lines for a condition go under `remember` in their `dialogue_colleagues*.yaml` entry and are preferred; `dialogue_memory.yaml` holds lines for anyone as the fallback, and a fallback line that names the speaker is never given to them. Personal conditions (the encounter, bench, tiredness, being new, story progress, shocks) are weighted 12 against 4 for the speaker's mood lines and are told at most twice per fact, so "three weeks on the bench" comes up once or twice and then rests until it becomes four weeks. Ambient ones are mixed in lightly and never used up. Everything stays on the talk stream, so it is seeded and changes nothing in the world or the campaign. The department heads greet you differently once won over (`heads_won_over`) or after beating you (`heads_again`), and problem characters have `again` lines for when you have met them before, all in `dialogue_world.yaml`.
+
+Write memory lines so they still read well the third time. Mention the specific thing ("the audit", "three weeks") through the template slots, keep the feeling in the character's voice, and avoid claiming details the game does not know (who scored the winning move, what was said). `tests/test_voices.py` checks that every condition's lines use only the slots it fills.
 
 ## Ready for tone and trust
 
-A line in any pool may be a plain string or a mapping such as `{text: "...", needs: [fight_won, tired]}`; a mapping line is only used when every condition it needs holds. The next round adds tone and trust as more conditions (for example `tone_blunt` or `trust_high`), so lines can be written for them without changing the loader.
+A line in a colleague's mood or `remember` pools, or in `dialogue_memory.yaml`, may be a plain string or a mapping such as `{text: "...", needs: [fight_won, tired]}`; a mapping line is only used while every condition it needs holds, and the loader rejects a condition it does not know. The next round adds player tone and trust as more conditions (for example `tone_blunt` or `trust_high`): add the names to `dialogue_memory.py`, have it return them from the conversation state, and lines can be written for them in the same YAML without changing the loader or the picker.

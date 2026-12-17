@@ -46,6 +46,19 @@ soren:
     - "Somebody promised a client a discount and forgot to tell me. Again. I know who."
     - "Numbers don't lie. People just tell me the numbers late."
     - "My blood pressure is in the plan. It's over budget."
+  remember:
+    fight_won: ["We won against {problem}. Cost: one week. Value: considerable.", "{problem}, done. I've moved it from risks to savings.", "You took me to {problem} and it paid off. I don't say that lightly. I don't say it often."]
+    fight_lost: ["{problem} beat us. A loss is just a cost we haven't learned from yet.", "Lost to {problem}. I've written it off. Not forgotten it."]
+    head_won: ["{head} signed off. In twenty years I've seen it four times. Five now."]
+    strong_hit: ["That hit on {problem}. Precisely calculated. I'd like it noted."]
+    fainted: ["I ran out of steam against {problem}. Over budget, personally."]
+    benched: ["{weeks} weeks on the bench. Unused capacity. It offends me professionally.", "{weeks} weeks without an encounter. I've reconciled the coffee fund. To the krone.", "{weeks} weeks. I'm a sunk cost at this point. Use me."]
+    tired: ["I'm tired. The numbers are fine. I'm the one that's slightly off."]
+    exhausted: ["Exhausted. Depreciating fast. A week of rest would restore the asset."]
+    new_recruit: ["I'm on the team. I've opened a cost centre for us. It's empty, for now.", "Joined. Now, about the budget for this team."]
+    story_done: ["It came true. I've written it in the margin of the ledger. In pencil. Still."]
+    shock_budget_review: ["Head office wants every krone explained. I have the explanations. I want Finance in the next fight."]
+    office_cake: ["Cake in the canteen. Budgeted. You're welcome."]
 
 lin:
   greet:
@@ -91,6 +104,19 @@ lin:
     - "If the model's wrong, it's not the model. It's the inputs. Probably. Mostly."
     - "I ran the worst case. I wish I hadn't."
     - "I keep rebuilding it. Every time it says the same thing. I don't like what it says."
+  remember:
+    fight_won: ["We won {problem}! My model gave it sixty-eight percent. I'm updating it.", "You took me to {problem} and we won. I've added a tab for it.", "{problem}, beaten. Statistically significant, I'd say."]
+    fight_lost: ["We lost to {problem}. The model said it might happen. I hate it when it's right like that.", "{problem} won. I'm rerunning the scenario. It's not the model's fault. Probably."]
+    head_won: ["{head} said yes! Scenario two came true. The optimistic one."]
+    strong_hit: ["That move on {problem} was exactly what tab nine predicted."]
+    fainted: ["I didn't model my own stamina against {problem}. Oversight."]
+    benched: ["{weeks} weeks on the bench. I've built a model of when you'll pick me. It says soon. It's been saying soon.", "{weeks} weeks without a fight. My spreadsheet of bench weeks has a chart now.", "{weeks} weeks. I've modelled the canteen, the car park and the lift. Please."]
+    tired: ["I'm tired. My formulas are starting to look like abstract art."]
+    exhausted: ["Exhausted. Even my confidence intervals are drooping."]
+    new_recruit: ["I'm on the team! I've already made a spreadsheet of the team.", "New team. Do you want the model of our chances? It's mostly good."]
+    story_done: ["It worked out. I'd built a model for it. The model was right. I'm insufferable now."]
+    shock_budget_review: ["Budget review! I've got three scenarios ready. Søren has one number. We'll see."]
+    office_coffee_machine: ["The coffee machine's broken. Kasper's model called it. I'm told I should be pleased for him."]
 
 birgitte:
   greet:
@@ -135,3 +161,16 @@ birgitte:
     - "Freja sent me a one-word reply to a contract question. The word was 'fine'. It isn't."
     - "If it isn't in writing, it didn't happen. This week, a lot didn't happen."
     - "I'm not stressed. I'm reviewing my stress, subject to further review."
+  remember:
+    fight_won: ["We won {problem}. Subject to appeal. Joking. Mostly.", "You took me to {problem} and we won. In principle, I'm delighted.", "{problem}, done. I've filed it. Properly."]
+    fight_lost: ["{problem} beat us. Strictly speaking, we were outnumbered by clauses.", "Lost to {problem}. I'd like it on record that I had concerns."]
+    head_won: ["{head} agreed. In writing, I hope? Let me check."]
+    strong_hit: ["That move on {problem}. Watertight. I'd sign it."]
+    fainted: ["I ran out of stamina against {problem}. Force majeure, I'd call it."]
+    benched: ["{weeks} weeks on the bench. I've read the canteen's supplier contract. All of it.", "{weeks} weeks without an encounter. In principle, I'm fine with that. In practice, I'm reading NDAs for fun.", "{weeks} weeks. I've annotated the fire safety manual. It needed it."]
+    tired: ["I'm tired. I read clause nine three times. It only has two sentences."]
+    exhausted: ["Exhausted, subject to a good night's sleep. Several, actually."]
+    new_recruit: ["I'm on the team, subject to terms. The terms are fine. I read them.", "New team. First question: who signs things? Second question: please, not without me."]
+    story_done: ["It went through. Signed, sealed and, for once, exactly as drafted."]
+    shock_data_leak: ["Customer data in a chatbot. I'm reading the vendor's terms. They're as bad as you'd fear."]
+    office_town_hall: ["Town hall. I'll be listening for anything that sounds like a commitment."]

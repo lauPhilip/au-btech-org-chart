@@ -5,12 +5,14 @@
 # "approach" is their opener when they notice you and come over first,
 # before they join your team (team members use the shared openers in
 # dialogue_world.yaml); "greet" opens the chat when you walk up to them; the
-# four moods match site.yaml and colour the small talk that follows.
+# four moods match site.yaml and colour the small talk that follows;
+# "remember" holds their lines for conditions from dialogue_memory.py (the
+# last fight, the bench, the season...), preferred over dialogue_memory.yaml.
 # Slots: {me} the speaker, {other} another colleague, {room}, {where},
 # {problem} the next problem, {head} the next department head, {weeks} weeks
 # to the fair, {day}, {slot}. dialogue_content.py checks them.
-# A line may also be {text: "...", needs: [condition, ...]} (see
-# dialogue_memory.py); it is only said while every condition holds.
+# A mood or "remember" line may also be {text: "...", needs: [condition, ...]}
+# (see dialogue_memory.py); it is only said while every condition holds.
 
 jonas:
   greet:
@@ -56,6 +58,20 @@ jonas:
     - "Every fix I make, the machine finds a new way to sulk."
     - "I don't mind problems. I mind problems that come back after lunch."
     - "If one more person asks me to just make it faster, I'll show them the cooling physics. All of it."
+  remember:
+    fight_won: ["You took me to {problem} and we won. I drew the whole thing on a napkin afterwards.", "{problem}, sorted. That felt like a part dropping clean out of the mould.", "We won against {problem}. I'm calm about it. Very calm. Inside I'm doing a small dance."]
+    fight_lost: ["{problem} beat us. I've sketched three things I'd do differently.", "We lost to {problem}. Every failure is just a drawing you haven't finished.", "I keep going over {problem}. Like a mould that sticks: something's off by half a degree."]
+    head_won: ["{head} came round. I think the napkin helped.", "Winning over {head} felt like the first good part off a new tool."]
+    strong_hit: ["That move against {problem} landed exactly where I aimed it. Tolerances, you see."]
+    fainted: ["I ran out of steam against {problem}. Even I overheat sometimes."]
+    benched: ["{weeks} weeks on the bench. I've redesigned the stapler. Twice.", "{weeks} weeks without a fight. My napkin drawer is full.", "Not complaining, but it's been {weeks} weeks. The moulds are starting to miss me. Well, I miss them."]
+    tired: ["I'm a bit worn. Like a mould after a long run. Needs a rest before the next one."]
+    exhausted: ["I'm done in. Running hot and nobody's cooling me down. Bench me for a bit?"]
+    new_recruit: ["New team. I've already drawn you an org chart. On a napkin, obviously.", "Glad you asked me. Where do you want me first?"]
+    story_done: ["It worked. I keep looking at it the way you look at a good part."]
+    shock_machine_breaks: ["Machine three is down. I can hear it not running. Give me a day and a spanner."]
+    office_coffee_machine: ["The coffee machine's broken. I could fix it. Nobody has asked. I'm drawing it anyway."]
+    season_snow: ["Snow on the heath. The hall is warm, though. Best place to be in winter."]
 
 freja:
   greet:
@@ -101,6 +117,19 @@ freja:
     - "Someone deployed to prod with no tests. I'm not saying who. I know who."
     - "I need a quiet room, a coffee and no calendar for a week."
     - "Every system in this building is held together by one person. This week it's me."
+  remember:
+    fight_won: ["Won against {problem}. No meeting needed. Perfect.", "{problem}. Fixed. Shipped. Moving on.", "We beat {problem}. I'd like that in writing. In a message."]
+    fight_lost: ["{problem} won. I've written up why. It's short.", "Lost to {problem}. Bug report filed. Mentally."]
+    head_won: ["{head} said yes. Without a follow-up meeting. Unheard of."]
+    strong_hit: ["That hit on {problem}. Clean. Like a good diff."]
+    fainted: ["I crashed against {problem}. Rebooted now."]
+    benched: ["{weeks} weeks on the bench. I've closed every ticket I own. Some I don't.", "{weeks} weeks off encounters. Lovely. Quiet. Slightly bored.", "Bench, {weeks} weeks. My calendar has never looked better."]
+    tired: ["Tired. Low battery. Charge me with silence."]
+    exhausted: ["Exhausted. Please. No fights. No meetings. Either."]
+    new_recruit: ["New team. Rules: messages over meetings. Otherwise, I'm in.", "Joined. What needs fixing?"]
+    story_done: ["I got my quiet week. I didn't know it could feel like this."]
+    office_server_reboot: ["Server reboot. It's fine. I'm fine. Everyone stop asking."]
+    office_town_hall: ["Town hall. An hour-long meeting about meetings. I've brought a laptop."]
 
 rasmus:
   greet:
@@ -146,3 +175,17 @@ rasmus:
     - "I've rubbed out Wednesday so many times the board's gone grey."
     - "Three changeovers in one shift. Nobody wins that."
     - "I can plan around a late truck. I can't plan around a late decision."
+  remember:
+    fight_won: ["We beat {problem}! I've moved the card to done. With a flourish.", "{problem} is off the board. Best feeling in operations.", "You took me to {problem} and it went to plan. My plan, even."]
+    fight_lost: ["{problem} got us. I've done five whys on it already. Why four hurts.", "We lost to {problem}. Back on the board in red. Temporarily."]
+    head_won: ["{head} is on our side. I've drawn a whole new column for it."]
+    strong_hit: ["That move against {problem}. Zero waste. Lovely."]
+    fainted: ["I burned out against {problem}. Didn't plan a break. Lesson learned."]
+    benched: ["{weeks} weeks on the bench. I've reorganised the stationery cupboard twice.", "{weeks} weeks without a fight. My board has a column called 'waiting for you'.", "Been {weeks} weeks. I'm efficient, not patient."]
+    tired: ["I'm tired. Even my lists have lists. Rotate me if you can."]
+    exhausted: ["Running on empty. I'd plan a rest week if I could find the slot."]
+    new_recruit: ["New team. I've put us on the board. Top row.", "First thing, where's your plan? Second thing, can I see it?"]
+    story_done: ["It worked out. I've drawn a small star on the board. Just a small one."]
+    shock_machine_breaks: ["Machine three is down. I need an engineer or a planner, and I am a planner."]
+    office_delivery: ["The granulate's here! Forty bags, on time, nearly. I'm almost emotional."]
+    office_fire_drill: ["Fire drill. Assembly point in four minutes. I timed the last one. Six."]
