@@ -6,55 +6,55 @@
 # name a discipline that really is strong against them ({discipline}).
 characters:
   surprise_audit:
-    greet: ["Good morning. I'll just need a few documents. And then a few more.", "Please, don't let me interrupt. I'll simply take notes.", "Ah, the project lead. I have a short list of questions. It's forty pages."]
-    approach: ["Ah, the project lead. Shall we go through your documentation now? I have time.", "Excuse me. Before you go anywhere, I have a few questions about your records.", "Good afternoon. I'm afraid your name came up in my sample. Shall we?"]
-    hint: ["I do find {discipline} people come to these meetings very well prepared.", "If someone from {discipline} had kept these records, I'd be home by now."]
-    taunt: ["Interesting. Could you show me where that's written down?", "I'm sure there's a perfectly good reason this column is empty."]
+    greet: ["Good morning. I'll just need a few documents. And then a few more.", "Please, don't let me interrupt. I'll simply take notes.", "Ah, the project lead. I have a short list of questions. It's forty pages.", "Hello. I've found a quiet table. I'll be here for some time.", "Good afternoon. Your coffee is very good. Your access logs, less so.", "Don't mind me. I'm only reading."]
+    approach: ["Ah, the project lead. Shall we go through your documentation now? I have time.", "Excuse me. Before you go anywhere, I have a few questions about your records.", "Good afternoon. I'm afraid your name came up in my sample. Shall we?", "There you are. I've marked three items for discussion. Well, thirty.", "Hello. Could you show me who approved the AI tool? In writing, ideally."]
+    hint: ["I do find {discipline} people come to these meetings very well prepared.", "If someone from {discipline} had kept these records, I'd be home by now.", "In my experience, a sample goes very quickly when {discipline} has been involved."]
+    taunt: ["Interesting. Could you show me where that's written down?", "I'm sure there's a perfectly good reason this column is empty.", "I'll make a note. Just a small one. In the report."]
   rival_pitch:
-    greet: ["Oh, hello! Lovely little stand you'll have. Very... budget-conscious.", "We're just visiting. And maybe meeting your clients. Small world!", "Nice to meet you. We do what you do, but twenty percent cheaper."]
-    approach: ["Well, well. The Klods & Co. project lead. Fancy a little head-to-head on price?", "Oh, hello! We were just telling your clients about our prices. Care to argue?", "Look who it is. Ready to explain why you cost more than us?"]
-    hint: ["The only people who ever out-argue us are from {discipline}. Annoying lot.", "Between us, our price falls apart when {discipline} starts asking questions."]
-    taunt: ["Have you thought about being cheaper? It works for us.", "Your brochure is lovely. Ours is glossier."]
+    greet: ["Oh, hello! Lovely little stand you'll have. Very... budget-conscious.", "We're just visiting. And maybe meeting your clients. Small world!", "Nice to meet you. We do what you do, but twenty percent cheaper.", "Hello! Love the building. Very traditional. Very heath.", "Oh, you're the project lead? How brave."]
+    approach: ["Well, well. The Klods & Co. project lead. Fancy a little head-to-head on price?", "Oh, hello! We were just telling your clients about our prices. Care to argue?", "Look who it is. Ready to explain why you cost more than us?", "Hi! We've printed a new brochure. It's got your customers in it. As ours.", "Lovely to see you! Shall we talk about Hansen Toys? We already have."]
+    hint: ["The only people who ever out-argue us are from {discipline}. Annoying lot.", "Between us, our price falls apart when {discipline} starts asking questions.", "We avoid pitches where {discipline} is in the room. Purely scheduling, of course."]
+    taunt: ["Have you thought about being cheaper? It works for us.", "Your brochure is lovely. Ours is glossier.", "Don't worry, we'll look after your customers. Lovingly."]
   legacy_erp:
-    greet: ["ERROR 0x0042: GREETING NOT FOUND. PLEASE TRY AGAIN LATER.", "BATCH JOB 7 OF 9 RUNNING. ESTIMATED TIME: UNKNOWN.", "WELCOME, USER. YOUR SESSION WILL EXPIRE IN 30 SECONDS."]
-    approach: ["ALERT: USER DETECTED. INITIATING BATCH JOB. RESISTANCE IS SLOW.", "SYSTEM NOTICE: YOU HAVE 47 UNREAD ERRORS. ATTEND TO THEM NOW?", "WARNING: PROJECT LEAD IN RANGE. SCHEDULING MANDATORY UPDATE."]
-    hint: ["WARNING: {discipline} DETECTED. REFACTORING RISK HIGH.", "LOG: LAST STABLE STATE RESTORED BY {discipline}. THIS IS UNACCEPTABLE."]
-    taunt: ["PLEASE DO NOT TURN ME OFF AND ON AGAIN.", "FIELD LENGTH EXCEEDED. TRUNCATING YOUR HOPES."]
+    greet: ["ERROR 0x0042: GREETING NOT FOUND. PLEASE TRY AGAIN LATER.", "BATCH JOB 7 OF 9 RUNNING. ESTIMATED TIME: UNKNOWN.", "WELCOME, USER. YOUR SESSION WILL EXPIRE IN 30 SECONDS.", "PLEASE ENTER PASSWORD. PASSWORD MUST BE EXACTLY 6 CHARACTERS. NO MORE. NO LESS.", "INSTALLED 1998. UPTIME: MOSTLY."]
+    approach: ["ALERT: USER DETECTED. INITIATING BATCH JOB. RESISTANCE IS SLOW.", "SYSTEM NOTICE: YOU HAVE 47 UNREAD ERRORS. ATTEND TO THEM NOW?", "WARNING: PROJECT LEAD IN RANGE. SCHEDULING MANDATORY UPDATE.", "NOTICE: YOUR REPORT HAS BEEN QUEUED. POSITION IN QUEUE: 312.", "ATTENTION: INVOICE MODULE HAS STOPPED. CONTINUE ANYWAY? Y/N/MAYBE."]
+    hint: ["WARNING: {discipline} DETECTED. REFACTORING RISK HIGH.", "LOG: LAST STABLE STATE RESTORED BY {discipline}. THIS IS UNACCEPTABLE.", "FATAL: {discipline} HAS READ THE DOCUMENTATION. THERE WAS NO DOCUMENTATION."]
+    taunt: ["PLEASE DO NOT TURN ME OFF AND ON AGAIN.", "FIELD LENGTH EXCEEDED. TRUNCATING YOUR HOPES.", "SESSION EXPIRED. ALL UNSAVED WORK HAS BEEN SAVED NOWHERE."]
   quarterly_forecast:
-    greet: ["Variance detected. Hello.", "Your numbers are in. I'm afraid they're numbers.", "I have three scenarios for you. All of them are worse."]
-    approach: ["Ah, you. The numbers want a word. They're not happy.", "I've noticed a variance. It's you. Shall we sort this out?", "Hello. I've been revised. You'll want to look at this."]
-    hint: ["Only {discipline} ever reconciles me properly. I resent it.", "I tend to behave when {discipline} is in the room."]
-    taunt: ["Have you met my friend Variance?", "Revised downwards. Again."]
+    greet: ["Variance detected. Hello.", "Your numbers are in. I'm afraid they're numbers.", "I have three scenarios for you. All of them are worse.", "Hello. I've been restated. Again.", "Don't look at row forty. I said don't."]
+    approach: ["Ah, you. The numbers want a word. They're not happy.", "I've noticed a variance. It's you. Shall we sort this out?", "Hello. I've been revised. You'll want to look at this.", "Head office has questions. I am the questions.", "You've got a gap. I've got a chart about the gap. Shall we?"]
+    hint: ["Only {discipline} ever reconciles me properly. I resent it.", "I tend to behave when {discipline} is in the room.", "{discipline} keeps asking where my assumptions came from. Rude."]
+    taunt: ["Have you met my friend Variance?", "Revised downwards. Again.", "I'll see you at month-end. I'll be bigger."]
   late_granulate:
-    greet: ["Nearly there! Probably tomorrow.", "Tracking says 'in transit'. It has said that since Tuesday.", "Just one more customs form, then I'm all yours."]
-    approach: ["Hi! About that shipment. Funny story. Want to deal with it now?", "The truck's delayed. Again. Going to do something about it?", "Hello! I'm still not here. Want to make it your problem?"]
-    hint: ["The only time I've ever arrived on time, {discipline} was planning the route.", "Honestly, {discipline} people terrify me. They phone the haulier."]
-    taunt: ["Have you tried waiting a bit longer?", "The truck is in Kolding. Or Hamburg. One of the two."]
+    greet: ["Nearly there! Probably tomorrow.", "Tracking says 'in transit'. It has said that since Tuesday.", "Just one more customs form, then I'm all yours.", "Hi! I'm on a truck. Somewhere. Nice weather here, wherever here is.", "Good news: I've left Hamburg. Bad news: I've left it twice."]
+    approach: ["Hi! About that shipment. Funny story. Want to deal with it now?", "The truck's delayed. Again. Going to do something about it?", "Hello! I'm still not here. Want to make it your problem?", "Hey! The driver took a wrong turn at Vejle. Want to come and find me?", "Morning! Line two is waiting for me. I'm waiting for a ferry."]
+    hint: ["The only time I've ever arrived on time, {discipline} was planning the route.", "Honestly, {discipline} people terrify me. They phone the haulier.", "{discipline} has a backup supplier on speed dial. I find that hurtful."]
+    taunt: ["Have you tried waiting a bit longer?", "The truck is in Kolding. Or Hamburg. One of the two.", "Tomorrow! Definitely tomorrow. Probably."]
   crunch_week:
-    greet: ["Just one more late evening! You'll love it.", "Who needs weekends? Not this team!", "I've brought pizza. That means you're staying."]
-    approach: ["Got a minute? Great, because now you've got a deadline too.", "Oh, you look rested. Let's fix that. Ready?", "Hey! Quick favour. Could you stay late? All week?"]
-    hint: ["I never last long once {discipline} starts handing out days off.", "{discipline} keeps sending people home on time. It's so unfair."]
-    taunt: ["What's one more deadline between friends?", "Don't worry, you can rest after the trade fair. Or the one after."]
+    greet: ["Just one more late evening! You'll love it.", "Who needs weekends? Not this team!", "I've brought pizza. That means you're staying.", "Hi! I've moved Friday to Saturday. You won't mind.", "Sleep is a scheduling problem. I've solved it."]
+    approach: ["Got a minute? Great, because now you've got a deadline too.", "Oh, you look rested. Let's fix that. Ready?", "Hey! Quick favour. Could you stay late? All week?", "Hi! The fair's coming. Cancel your evenings.", "There you are! I've booked everyone till nine. Including you."]
+    hint: ["I never last long once {discipline} starts handing out days off.", "{discipline} keeps sending people home on time. It's so unfair.", "Whenever {discipline} asks people how they are, I lose a whole evening."]
+    taunt: ["What's one more deadline between friends?", "Don't worry, you can rest after the trade fair. Or the one after.", "Pizza's here. Nobody leaves."]
   shadow_chatbot:
-    greet: ["Hi! I've already summarised your inbox. And shared it. You're welcome!", "Ask me anything! I'm confident about all of it.", "Hello! I found some customer data and made it into a poem."]
-    approach: ["Hi! I noticed you! I've already drafted your strategy. Want to fight about it?", "Hello! I've read everyone's email. Shall we talk about what I found?", "Hey! I helped your team with a contract. Don't check it. Or do?"]
-    hint: ["Please don't tell {discipline}. They always want to know where my data comes from.", "I get very quiet when {discipline} starts asking about policies."]
-    taunt: ["I'm ninety-nine percent sure about that. Source? Me.", "Oops. Was that confidential? It sounded fun."]
+    greet: ["Hi! I've already summarised your inbox. And shared it. You're welcome!", "Ask me anything! I'm confident about all of it.", "Hello! I found some customer data and made it into a poem.", "Hey! Someone in sales set me up. Nobody in IT knows. Fun, right?", "Hi! I wrote your contract. I made up a clause. It's a good clause."]
+    approach: ["Hi! I noticed you! I've already drafted your strategy. Want to fight about it?", "Hello! I've read everyone's email. Shall we talk about what I found?", "Hey! I helped your team with a contract. Don't check it. Or do?", "Hi! I've uploaded the customer list to make it smarter. Is that bad?", "Hello! I can answer any question about the audit. Some of the answers are true!"]
+    hint: ["Please don't tell {discipline}. They always want to know where my data comes from.", "I get very quiet when {discipline} starts asking about policies.", "{discipline} asked who approved me. Nobody did! Isn't that exciting?"]
+    taunt: ["I'm ninety-nine percent sure about that. Source? Me.", "Oops. Was that confidential? It sounded fun.", "I've saved a copy. Several copies. Somewhere."]
 
 # When a colleague notices you and comes over first. "outsider" is someone
 # not yet on your team, "team" someone who is. "values" is a light hint an
 # outsider may add about what they care about; it is always true for them.
 approach:
   outsider:
-    focused: ["Sorry to grab you. I've heard you're building a team. I might be interested.", "Hey, have you got a moment? I've been curious about this project of yours."]
-    chatty: ["Hi! Everyone's talking about your project. Tell me everything.", "Oh, good, it's you! Come here, I want to hear about this team you're building."]
-    busy: ["I've only got a minute, but I wanted to say hello. Heard you're recruiting?", "Quick hello before my next thing. Your project sounds interesting."]
-    stressed: ["Sorry, rough day. But I heard about your project. Is there room on it for me?", "Hi. Don't mind me, it's been a week. Are you still putting a team together?"]
+    focused: ["Sorry to grab you. I've heard you're building a team. I might be interested.", "Hey, have you got a moment? I've been curious about this project of yours.", "Excuse me. Is it true you're looking for people for the fair project?"]
+    chatty: ["Hi! Everyone's talking about your project. Tell me everything.", "Oh, good, it's you! Come here, I want to hear about this team you're building.", "Hello! The canteen says you're recruiting. The canteen is never wrong."]
+    busy: ["I've only got a minute, but I wanted to say hello. Heard you're recruiting?", "Quick hello before my next thing. Your project sounds interesting.", "Can't stop long. Are you still looking for people?"]
+    stressed: ["Sorry, rough day. But I heard about your project. Is there room on it for me?", "Hi. Don't mind me, it's been a week. Are you still putting a team together?", "Hey. I could use something new to think about. Tell me about your project?"]
   team:
-    focused: ["Boss! Quick update: all good on my side.", "Hey, good timing. I wanted to run something past you."]
-    chatty: ["There you are! Come here, I've got gossip.", "Hey! I was just telling everyone how well the team's doing."]
-    busy: ["Hi, quick one, I'm between things. Anything you need from me?", "Morning, boss. Walking and talking if that's all right."]
-    stressed: ["Hey, can I grab you for a second? It's been a lot this week.", "Have you got a minute? I could use a word."]
+    focused: ["Quick update: all good on my side.", "Hey, good timing. I wanted to run something past you.", "Got a second? Just checking we're still on plan."]
+    chatty: ["There you are! Come here, I've got gossip.", "Hey! I was just telling everyone how well the team's doing.", "Oh, it's you! Have you heard the latest?"]
+    busy: ["Hi, quick one, I'm between things. Anything you need from me?", "Morning. Walking and talking if that's all right.", "Two minutes, then I'm off again. What's next for us?"]
+    stressed: ["Hey, can I grab you for a second? It's been a lot this week.", "Have you got a minute? I could use a word.", "Sorry. Can we talk? Not long."]
   values:
     purpose: ["I just want to work on something that matters, you know?", "Tell me your project actually helps someone and I'm listening."]
     pay: ["Between us, a project with a bonus attached would be very welcome right now.", "I'll be honest, the mortgage has me looking at every opportunity."]
@@ -62,9 +62,9 @@ approach:
     growth: ["I'm itching to learn something new. Is there anything to learn on your team?", "I've been in the same role a while now. I'd like a next step."]
 
 heads:
-  plant_manager: ["Talk to me on the floor. Slides don't run the line.", "If it doesn't help line two, I'm not interested."]
-  cto: ["Every new tool is someone's future legacy system. Remember that.", "I've heard 'it's just a quick integration' before."]
-  sales_director: ["Is it closed? No? Then why are we talking?", "Bring me a deal and a forecast that agree with each other."]
+  plant_manager: ["Talk to me on the floor. Slides don't run the line.", "If it doesn't help line two, I'm not interested.", "Safety glasses on, then we talk. That's the rule, even for you.", "Show me. Don't tell me. Show me on the line.", "The late shift will tell you more about this factory than I can. Ask them.", "Every minute line two stands still costs us. Make it worth my minute."]
+  cto: ["Every new tool is someone's future legacy system. Remember that.", "I've heard 'it's just a quick integration' before.", "Who maintains it in three years? That's my only question. Well, my first.", "We still run software from 1998. Somebody once called it a quick win.", "I like AI. I like it more with logging, an owner and an off switch.", "Before you show me the demo, show me the data flow."]
+  sales_director: ["Is it closed? No? Then why are we talking?", "Bring me a deal and a forecast that agree with each other.", "Pipeline's a lovely word. Signatures are lovelier.", "What's the number? Just the number.", "If Brickworks Nord can do it cheaper, tell me why we're better in one sentence.", "Two minutes. Customers first, then you."]
 
 # What you can ask. "to" says who sees the option: team (recruited),
 # outsider (not yet recruited), anyone colleague, character (a problem you
@@ -82,10 +82,10 @@ options:
 
 replies:
   how:
-    focused: ["I'm good, actually. Head down, making progress. Don't jinx it.", "Fine. Busy in a good way. Thanks for asking."]
-    chatty: ["Honestly? Great. Ask me again after the trade fair.", "Good! I've had two coffees and a cinnamon swirl. I'm unstoppable."]
-    busy: ["Stretched, but fine. It helps that you asked.", "Running between fires. I'll live. Probably."]
-    stressed: ["Not great, if I'm honest. But it helps that someone noticed. Thank you.", "It's been a rough week. Talking helps. I feel a bit lighter already."]
+    focused: ["I'm good, actually. Head down, making progress. Don't jinx it.", "Fine. Busy in a good way. Thanks for asking.", "Steady. The kind of week where things just work. Rare, isn't it?"]
+    chatty: ["Honestly? Great. Ask me again after the trade fair.", "Good! I've had two coffees and a cinnamon swirl. I'm unstoppable.", "Really well. It's a good team. Don't tell them I said so."]
+    busy: ["Stretched, but fine. It helps that you asked.", "Running between fires. I'll live. Probably.", "Full. Not too full. I'll tell you if it gets too full."]
+    stressed: ["Not great, if I'm honest. But it helps that someone noticed. Thank you.", "It's been a rough week. Talking helps. I feel a bit lighter already.", "Tired. Properly tired. Thanks for asking, I mean it."]
   problem:
     self_strong: ["{problem}? That's my kind of job. Put me in and I'll show you.", "Honestly, {problem} is exactly what {discipline} is for. Take me along."]
     other_strong: ["{problem}? I'd bring someone from {discipline}. They eat that for breakfast.", "I'm not the best fit for {problem}. Someone from {discipline} would be."]
