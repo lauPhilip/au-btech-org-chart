@@ -246,3 +246,23 @@ def test_the_screens_show_pairs_tiredness_and_readiness():
     out = do(action="face", problem="late_granulate")
     opening = out["state"]["battle"]["state"]["opening"]
     assert [e["kind"] for e in opening] == ["tired_start", "pair"] and all(e["text"] for e in opening)
+
+
+def test_the_product_in_the_browser_brief_features_customers_and_a_reload():
+    out = new("jonas", seed=4)
+    assert out["state"]["product"]["spots"] == ["product_board"] and out["state"]["header"]["product"] is None
+    out = do(action="brief", brief="heath")
+    p, hd = out["state"]["product"], out["state"]["header"]["product"]
+    assert p["brief"]["name"] == "Heath Collection" and "product_sketch" in p["spots"] and hd["value"] == p["value"]
+    slot = play._s.world.slot
+    out = do(action="feature", id="safety_connectors")
+    assert not out.get("error") and play._s.world.slot == slot + 2  # half a day of the office clock
+    assert next(f for f in out["state"]["product"]["features"] if f["id"] == "safety_connectors")["on"]
+    assert do(action="feature", id="recycled_plastic")["error"].startswith("Needs")
+    play._s.camp.week = 4
+    from org_chart import product
+    product.after_time(play._s.camp)
+    out = do(action="decide", index=1)
+    assert any("Product decision" in text for text in out["lines"]) and not out["state"]["product"]["decision"]
+    back = json.loads(play.load(json.dumps(out["save"])))
+    assert back["state"]["product"]["features"] == out["state"]["product"]["features"]
