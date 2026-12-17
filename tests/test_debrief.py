@@ -242,6 +242,9 @@ def test_the_product_panel_shows_the_qualities_features_and_decisions():
     PE.decide(camp, 0)
     p = panel(summary(camp), "product")
     assert [x["week"] for x in p["data"]["log"]] == sorted(x["week"] for x in p["data"]["log"])
-    assert p["data"]["features"][0] == {"name": "Safety-tested connectors", "on": True, "risks": ["Tech debt"]}
+    f = p["data"]["features"][0]
+    assert (f["name"], f["on"]) == ("Safety-tested connectors", True)
+    assert f["risk_parts"] == [{"kind": "type", "label": "Tech debt", "pct": f["risk_parts"][0]["pct"]}]
+    assert f["risks"] == [f"Tech debt problems hit {f['risk_parts'][0]['pct']}% harder"]
     assert p["data"]["decisions"][0]["choice"] == "Send it to the factory now"
     assert "Heath Collection" in p["alt"] and "real product" in p["sentence"].lower()
