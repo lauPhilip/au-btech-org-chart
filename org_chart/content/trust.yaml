@@ -33,7 +33,25 @@ bands:
   - {id: warm, label: Warm, from: 15, meaning: likes working with you}
   - {id: loyal, label: Loyal, from: 50, meaning: would go out on a limb for you}
 
+# What trust does, and what moves it outside conversations (trust_effects.py).
+effects:
+  picked: 2            # each squad member who acted in a won encounter
+  benched: -2          # each team member left out of an encounter after bench_weeks on the bench
+  bench_weeks: 3
+  task_good: 2         # a good call on a colleague's small task
+  loyal_morale: 5      # a Loyal squad member starts encounters this much morale up
+  loyal_agm: 0.97      # the AGM's strength with a Loyal colleague in the squad backing you
+  notice_at: -70       # at or below this, a bad quarter makes someone think of leaving
+  notice_clear: -50    # back above this, the warning is withdrawn
+  notice_from_week: 3  # never in the first weeks of the quarter
+  bad_readiness: 35    # a quarter is bad if readiness is under this, or the encounter was lost
+
 lines:
+  loyal_start: "{who} trusts you and goes in with a little extra (+{morale} morale)."
+  loyal_agm: "{who} backs you in front of the board."
+  notice_warning: "{who} asks for a word. They are thinking of handing in their notice."
+  notice_withdrawn: "{who} has decided to stay."
+  handed_notice: "{who} has handed in their notice and leaves the team. People are not interchangeable."
   trust_up: "{who} trusts you a little more ({amount}): {why}."
   trust_down: "{who} trusts you a little less ({amount}): {why}."
   trust_band: "{who} is now {label} towards you."
