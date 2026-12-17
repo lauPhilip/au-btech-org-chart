@@ -45,7 +45,8 @@ def test_the_map_shows_moods_ids_and_speech_bubbles():
     assert rooms["factory_floor"]["head_ids"] == ["plant_manager"]
     said = []
     for room in ["canteen", "reception", "open_office", "canteen", "factory_floor", "canteen"]:
-        said += do(action="visit", room=room)["bubbles"]
+        do(action="visit", room=room)
+        said += do(action="advance")["bubbles"]
     assert said and all(b["id"] and b["text"] for b in said)
 
 
@@ -54,8 +55,9 @@ def test_the_map_shows_moods_ids_and_speech_bubbles():
 def _walk(rooms, seed=3):
     new(seed=seed)
     out = []
-    for room in rooms:
-        out.append(do(action="visit", room=room))
+    for room in rooms:  # walk somewhere, then let the office clock run one slot
+        do(action="visit", room=room)
+        out.append(do(action="advance"))
     return out
 
 
@@ -71,7 +73,7 @@ def test_heads_never_come_over_and_each_character_comes_once_a_day():
     with pytest.raises(ValueError):
         ap.approach(camp, world, "nadia")  # once a day
     pause = ap.rules.cooldown_slots
-    assert 2 <= pause < 4  # someone comes over every few rooms, not in every one
+    assert 2 <= pause < 4  # someone comes over every few clock slots, not in every one
     for _ in range(pause):
         assert "freja" not in ap.ready(camp, world)  # the pause after a visit
         world.tick()
@@ -109,8 +111,8 @@ def test_a_seeker_walks_toward_the_player_and_then_comes_over():
                          "since": 0}
     s.world.positions["rasmus"] = "factory_floor"
     rooms = []
-    for _ in range(3):
-        state = do(action="visit", room="reception")["state"]
+    for _ in range(3):  # the player stands still; the seeker walks a room a slot
+        state = do(action="advance")["state"]
         rooms.append(s.world.where("rasmus"))
         if rooms[-1] == "reception":
             break
@@ -169,7 +171,8 @@ def test_office_events_show_up_in_the_news():
     new(seed=2)
     news, announced = [], []
     for room in ["open_office", "reception"] * 10:
-        news += do(action="visit", room=room)["news"]
+        do(action="visit", room=room)
+        news += do(action="advance")["news"]
         now = office_events.current(play._s.world)
         if now:
             announced.append(now)
