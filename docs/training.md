@@ -41,3 +41,56 @@ game.do({ action: "queued" });   // start the fight an outcome queued
 `state.training.queued` is `null` or `{problem, name, scale}`; when it is set the front end should offer to face it straight away. Morale goes into `extras.boosts` (given to the squad when the next encounter starts), matchups into the notebook and values onto the colleague's card on the map. The outcome action is refused while a recruiting talk or an encounter is going on. `training.apply_outcome(json)` does the same for code that imports the module directly.
 
 At the end of the quarter the final screen's debrief gets one line about the lessons picked up between encounters (`outcomes.debrief`).
+
+## Small tasks
+
+Small tasks are short work dilemmas, written in `org_chart/content/tasks_*.yaml` (every file adds to one list, split by theme so no file grows past 300 lines) and run by `org_chart/tasks.py`. There are twenty-four, two for each colleague: Kasper wanting to plug the chatbot into customer data, Lin rounding up the fair forecast, Rasmus skipping the guard check on press four, Amira promising samples by Friday, Freja's four meetings about one bug, Nadia noticing that Priya has gone quiet, Birgitte and the AI vendor's clause 9.4, Søren and the cheaper uncertified granulate, Priya's duplicate customer, Jonas's beautiful connector that six-year-olds cannot press together, Mikkel's AI-designed brick that was designed on a napkin, Mette's access review, and more.
+
+A task looks like this, with every field but `ask` required:
+
+```yaml
+kasper_chatbot:
+  who: kasper                 # the colleague it is about (and who gains experience)
+  where: data_corner          # a room id, or any
+  screen: none                # none | inbox | sheet | chat | code | board
+  title: The chatbot and the customer database
+  hook: "Got five minutes? ..." # what they say when they bring it
+  setup: ["...", "..."]       # the lines that set it up; {who} is their name
+  choices:                    # two or three; at least one is good: true
+    - id: connect
+      text: Go on then, connect it.
+      reply: "..."            # what happens next
+      effects:                # the outcomes contract
+        - {kind: fight, problem: shadow_chatbot, scale: 0.6}
+  ask:                        # optional: shown first when a team member of this
+    discipline: compliance    # discipline is in the room or the squad; {helper} is their name
+    text: "Let's ask {helper} to look at it with you ..."
+    reply: "..."
+    effects: [...]
+  teaches: Put governance around an AI system before it meets customer data, not after.
+```
+
+A task with a screen carries the content for the desk UI under a key named after the screen. These are kept small on purpose:
+
+| Screen | Fields |
+| --- | --- |
+| `inbox` | `from`, `subject`, `body` (a list of paragraphs); the choices are the possible replies |
+| `sheet` | `title`, `columns`, `rows` (lists of strings), `suspicious` ([row, column], counted from 0, of the one cell that is wrong), optional `note` |
+| `chat` | `channel`, `messages` (each `{who, text}` with an optional `time`) |
+| `code` | `file`, `diff` (lines starting with `+`, `-` or a space), optional `note` |
+| `board` | `jobs` (each `{id, name, hours}`), `slots` (each `{id, name, capacity}`), optional `note` |
+
+Choosing applies the choice's effects, gives the colleague 6 experience (14 for a good choice or the ask choice; numbers in `training.yaml` under `tasks`), records the task's lesson for the debrief and costs one slot of the office clock. Picking a task is seeded and never repeats one until the others that fit have been seen.
+
+The browser calls three actions through `game.do`:
+
+```js
+game.do({ action: "task", id: "kasper_chatbot" });         // open a known task
+game.do({ action: "task", room: "data_corner" });          // a seeded desk task for this room
+game.do({ action: "task", room: "data_corner", screens: ["sheet"] });  // only some screens
+game.do({ action: "choose", id: "kasper_chatbot", choice: "check" });
+```
+
+`task` returns `task`: `{id, who, name, role, portrait, discipline, title, hook, setup, screen, content, choices: [{id, text}], helper}`, where `content` is the screen block above and `helper` names the colleague behind an `ask` choice. Nothing changes until `choose`, which returns `result`: `{id, choice, good, reply, teaches}`, the applied `events` with their `lines`, and the world's events for the slot that passed. If `state.training.queued` is set afterwards, offer only to face it (`game.do({action: "queued"})`). Both actions are refused on Friday evening, when the working week is over. `web/training.py` also has `start_task(json)` and `choose(json)` for code that imports it directly.
+
+Conversation tasks (screen `none`) come to the player on the map. When a team member comes over, or the player walks up to one, `web/talk.py` may add their hook line and a `task:<id>` option (60 percent of the time, at most one task a slot, seeded by the seed, the colleague and the slot). `web/site.js` hands that option to `web/tasks.js`, which runs the task in the dialogue panel. Desk tasks are drawn by the desk scene; `screenLines(task)` in `web/tasks.js` gives a plain text version of any screen, for a fallback or a screen reader.
