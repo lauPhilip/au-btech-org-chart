@@ -94,3 +94,6 @@ export function qualitySummary(list) {
     : "No weak spots yet.";
   return [head, tail].filter(Boolean).join(" ");
 }
+
+/** A talk line without "(Pitches left: 2.)": the dialogue shows that as pips. */
+export const withoutPitchCount = (text) => String(text ?? "").replace(/\s*\(Pitches left: \d+\.?\)/, "");
