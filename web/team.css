@@ -127,3 +127,6 @@
 .final-ready { font-weight: 650; }
 .final-debrief { display: grid; gap: 0.4rem; padding: 1rem 1.2rem; border-radius: var(--radius);
   background: #FBF8F1; border: 1px solid var(--line); border-left: 6px solid var(--blue); }
+
+/* The final screen is read from a step back: no line under 15px. */
+.final .fine, .final .eyebrow, .stat dt { font-size: max(15px, var(--t-sm)); }
