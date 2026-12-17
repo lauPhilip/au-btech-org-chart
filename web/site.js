@@ -13,7 +13,8 @@ import { prepare } from "./walk.js";
 import { buildMap, paintRooms } from "./sitemap.js";
 import { createSpots, spotModel } from "./spots.js";
 import { createWalker, sfx } from "./walker.js";
-import { renderSide, renderPrompt, inSentence, fitChrome } from "./map.js";
+import { renderSide, renderPrompt, renderNews, inSentence, fitChrome } from "./map.js";
+import { toastText } from "./words.js";
 import { createAmbient } from "./ambient.js";
 import { dialogueFor, talkPanel, renderDialogue, chatLine } from "./room.js";
 import { createConversations } from "./site_convo.js";
@@ -37,9 +38,14 @@ let visit = null; // { key, at }: who came over, and where they stood
 
 const gs = () => api.state();
 
-function toast(text) {
+/** One short sentence over the map (words.js). When it had to be cut, the
+ *  whole line goes to the news, unless the caller already logged it there. */
+function toast(text, { log = true } = {}) {
+  const { text: short, cut } = toastText(text);
+  if (!short) return;
   const el = $("walk-toast");
-  fill(el, h("p", {}, text));
+  fill(el, h("p", {}, short));
+  if (cut && log) renderNews([String(text)]);
   el.hidden = false;
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => { el.hidden = true; }, 4200);

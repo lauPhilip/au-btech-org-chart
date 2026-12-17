@@ -126,3 +126,23 @@ test("table football: the ball goes there and back, and reduced motion is kinder
     assert.ok(c - slow.zone / 2 >= 0 && c + slow.zone / 2 <= 1); // the zone stays on the pitch
   }
 });
+
+import { tradeoff, riskLine, qualitySummary, valued } from "../words.js";
+
+test("the product's numbers read as plain sentences", () => {
+  assert.equal(tradeoff({ safety: 16, quality: 8, cost: -4 }), "Much safer and better made, but a little dearer");
+  assert.equal(tradeoff({ appeal: 16, cost: -6 }), "Much more appealing, but dearer");
+  assert.equal(tradeoff({ cost: 10 }), "Cheaper");
+  assert.equal(tradeoff({ compliance: -8 }), "Further from the rules");
+  assert.equal(tradeoff({}), "");
+  assert.equal(riskLine([{ kind: "type", label: "Audit", pct: 5 }, { kind: "type", label: "Shadow AI", pct: 12 },
+    { kind: "shock", title: "A rumour of a data leak", times: 3 }]),
+  "Harder shadow AI and audit problems, and “A rumour of a data leak” is likelier.");
+  assert.equal(riskLine([{ kind: "shock", title: "A", times: 2 }, { kind: "shock", title: "B", times: 1.5 }]), "2 shocks are likelier.");
+  assert.equal(riskLine([]), "");
+  const qs = [{ id: "appeal", label: "Appeal", weight: 30, weak: true }, { id: "quality", label: "Quality", weight: 30, weak: false },
+    { id: "cost", label: "Cost", weight: 10, weak: false }, { id: "compliance", label: "Compliance", weight: 15, weak: true }];
+  assert.deepEqual(valued(qs), ["appeal", "quality"]);
+  assert.equal(qualitySummary(qs), "The board values appeal and quality most. Appeal and compliance are weak.");
+  assert.equal(qualitySummary(qs.map((q) => ({ ...q, weak: false }))), "The board values appeal and quality most. No weak spots yet.");
+});
