@@ -9,7 +9,7 @@
 import { h, img, reducedMotion } from "./ui.js";
 import { pct } from "./sitemap.js";
 import { ENTRY } from "./walker.js";
-import { places, assignSeats, seatAt, drift, walkable, roomAt, route, dist, mainFloor } from "./walk.js";
+import { places, assignSeats, seatAt, drift, walkable, roomAt, route, dist, mainFloor, declutter } from "./walk.js";
 
 const MOOD_WORD = { focused: "Focused", chatty: "Chatty", busy: "Busy", stressed: "Stressed" };
 const MAX_BUBBLES = 2;
@@ -196,6 +196,9 @@ export function createSpots(P, layers, { onTap }) {
       if (flag) { flag.textContent = s.flag || ""; flag.hidden = !s.flag; }
     }
     current = next;
+    tidyNames();
+    const settle = Math.max(0, ...[...els.keys()].map(isMoving));
+    if (settle) setTimeout(tidyNames, settle + 50); // again once everyone stands still
   }
 
   /** How many ms until ``key`` arrives where they are going: 0 when standing. */
@@ -220,10 +223,22 @@ export function createSpots(P, layers, { onTap }) {
     offsets.set(s.key, off);
     const unit = layers.box.clientWidth / P.width;
     el.style.translate = `${off.x * unit}px ${off.y * unit}px`;
+    tidyNames();
   }
 
   function near(keys) {
     for (const [key, el] of els) el.classList.toggle("near", keys.includes(key));
+    tidyNames();
+  }
+
+  /** Names that would sit on each other give way (walk.js declutter); the
+   *  person you are next to, then whoever came over, keeps theirs. Hover shows a hidden one. */
+  function tidyNames() {
+    const rank = (el) => (el.classList.contains("near") ? 0 : el.classList.contains("visiting") ? 1 : 2);
+    const shown = [...els.values()].filter((el) => { el.classList.remove("hush"); return !el.classList.contains("leaving")
+      && el.querySelector(".spot-name").offsetParent !== null; }).sort((a, b) => rank(a) - rank(b));
+    declutter(shown.map((el) => el.querySelector(".spot-name").getBoundingClientRect()))
+      .forEach((i) => shown[i].classList.add("hush"));
   }
 
   /** Show a short speech bubble over a person: at most two at a time. */
@@ -271,6 +286,6 @@ export function createSpots(P, layers, { onTap }) {
     place(el, s);
   }
 
-  return { sync, near, say, notice, approach, release, idle, moving: isMoving,
+  return { sync, near, say, notice, approach, release, idle, tidyNames, moving: isMoving,
     get: (key) => current.get(key), all: () => [...current.values()] };
 }
