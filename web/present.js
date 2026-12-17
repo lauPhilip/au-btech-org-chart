@@ -59,7 +59,7 @@ function meter(mood) {
 
 function speaker(q) {
   const face = q.portrait ? img(q.portrait, "", "pr-face")
-    : h("span.pr-face.pr-crop", { style: { backgroundImage: `url(${run.opts.scene}-neutral.jpg)`, backgroundPosition: q.crop || "50% 50%" } });
+    : h("span.pr-face.pr-crop", { style: { backgroundImage: `url(${run.talk.scene}-neutral.jpg)`, backgroundPosition: q.crop || "50% 50%" } });
   return h("div.pr-speech", { role: "note", "aria-label": `${q.speaker} asks` },
     face, h("div.pr-speech-body", {},
       h("p.pr-speech-who", {}, q.speaker, q.role ? h("span", {}, ` · ${q.role}`) : null),
@@ -75,7 +75,7 @@ function draw() {
     ? t.question.answers.map((a) => h("button.pr-card.pr-answer", { type: "button", onclick: () => step("answer", { index: a.index }) },
       h("span.pr-card-label", {}, a.text)))
     : t.cards.map((c) => h(`button.pr-card${c.unlocked_by ? ".special" : ""}`, { type: "button", onclick: () => step("play_card", { card: c.id }) },
-      c.unlocked_by ? h("span.pr-unlock", {}, `${c.unlocked_by} in the squad`) : null,
+      c.unlocked_by ? h("span.pr-unlock", {}, c.product ? c.unlocked_by : `${c.unlocked_by} in the squad`) : null,
       h("span.pr-card-label", {}, c.label)));
   fill(root(),
     h("div.pr-view", { dataset: { audience: t.audience } },

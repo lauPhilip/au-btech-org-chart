@@ -48,7 +48,8 @@ def _topic(camp, audience: str) -> str:
 def _card(card: dict) -> dict:
     need = card.get("needs")
     return {"id": card["id"], "label": card["label"],
-            "unlocked_by": Discipline(need).label if need else ""}
+            "unlocked_by": "About the product" if need == "brief" else Discipline(need).label if need else "",
+            "product": need == "brief"}  # a card about the product (product.py) needs a brief, not a discipline
 
 
 def view(ctx: dict) -> dict:
