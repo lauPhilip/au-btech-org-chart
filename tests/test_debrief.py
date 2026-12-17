@@ -228,3 +228,20 @@ def test_the_tiredness_line_shows_who_went_in_tired():
     rotation = panel(summary(camp), "rotation")
     assert camp.fatigue["nadia"] == 0 and rotation["metrics"]["tired_starts"] == 2
     assert [p["fatigue"] for p in rotation["trail"]] == [3, 3]
+
+
+def test_the_product_panel_shows_the_qualities_features_and_decisions():
+    from org_chart import product
+    from org_chart import product_events as PE
+    camp, _ = Campaign.new("jonas", seed=2)
+    assert "product" not in [p["id"] for p in summary(camp)["panels"]]  # no brief, no panel
+    product.pick(camp, "heath")
+    product.add(camp, "safety_connectors")
+    camp.week = 2
+    product.after_time(camp)
+    PE.decide(camp, 0)
+    p = panel(summary(camp), "product")
+    assert [x["week"] for x in p["data"]["log"]] == sorted(x["week"] for x in p["data"]["log"])
+    assert p["data"]["features"][0] == {"name": "Safety-tested connectors", "on": True, "risks": ["Tech debt"]}
+    assert p["data"]["decisions"][0]["choice"] == "Send it to the factory now"
+    assert "Heath Collection" in p["alt"] and "real product" in p["sentence"].lower()
