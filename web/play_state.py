@@ -277,4 +277,5 @@ def final(s) -> dict | None:
             "weeks_total": camp.spec.quarter_weeks, "wins": won,
             "squad": [colleague(camp, c) | {"level": camp.level(c)} for c in camp.squad],
             "team": len(camp.roster), "readiness": ready(camp), "debrief": debrief(camp),
-            "report": quarter_report(camp)}
+            "report": quarter_report(camp), "seed": camp.seed,
+            "starter": next(iter(camp.roster), None)}  # the roster keeps join order

@@ -140,7 +140,7 @@ export function renderTeam(sq, cat, { save }) {
 }
 
 /** The end of the quarter. */
-export function renderFinal(f, { newGame, debrief }) {
+export function renderFinal(f, { newGame, debrief, again, replay }) {
   const won = f.result === "won";
   const r = f.readiness;
   fill(document.getElementById("final-body"),
@@ -154,8 +154,12 @@ export function renderFinal(f, { newGame, debrief }) {
           : "The board is not convinced. Try a squad that covers more of the type chart."),
         r ? h("p.final-ready", {}, won ? `The product made the fair at ${r.value}% ready.`
           : `The product stalled at ${r.value}% ready.`) : null,
-        f.report && debrief ? h("div.wcard-actions", {}, h("button.primary", { type: "button", onclick: debrief },
-          "See your quarter debrief")) : null)),
+        h("div.wcard-actions", {},
+          h("button.primary", { type: "button", onclick: again || newGame }, "Play again"),
+          replay ? h("button.secondary", { type: "button", onclick: replay }, "Replay this quarter") : null,
+          f.report && debrief ? h("button.secondary", { type: "button", onclick: debrief },
+            "See your quarter debrief") : null),
+        h("p.fine", {}, "Play again starts a fresh quarter with the same starter. Replay this quarter uses the same seed, so you can try different choices."))),
     h("dl.stats", {},
       [["Department heads won over", `${f.heads} of ${f.heads_total}`],
         ["Weeks used", `${f.weeks} of ${f.weeks_total}`],
@@ -168,5 +172,5 @@ export function renderFinal(f, { newGame, debrief }) {
     h("h2", {}, "The squad at the AGM"),
     h("div.final-squad", {}, f.squad.map((c) => h("div.fs", { dataset: { disc: c.discipline.id } },
       img(c.portrait, ""), h("span.fs-name", {}, c.name), h("span.fine", {}, `Level ${c.level}`)))),
-    h("div.wcard-actions", {}, h("button.primary", { type: "button", onclick: newGame }, "Play a new quarter")));
+    h("div.wcard-actions", {}, h("button.secondary", { type: "button", onclick: newGame }, "Choose a different starter")));
 }
