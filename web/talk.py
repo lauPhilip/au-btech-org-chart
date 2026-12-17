@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import json
 
-from org_chart import office_events
+from org_chart import office_events, shocks, stories
 from org_chart.campaign import Campaign
 from org_chart.dialogue import Memory, Talk
 from org_chart.dialogue_scene import Scene
@@ -65,6 +65,51 @@ def _scene(req: dict) -> Scene:
                        office_events.current(world))
 
 
+def _camp(req: dict):
+    save = req.get("save")
+    if save:
+        return Campaign.from_dict(save["campaign"]) if save.get("campaign") else None
+    s = _session()
+    return s.camp if s else None
+
+
+def _beats(req: dict, scene: Scene, out: dict) -> dict:
+    """A team member mentions their personal story and the shock in play, each
+    once per stage, and offers to talk about their story (stories.py, shocks.py)."""
+    camp, sid = _camp(req), out.get("who")
+    if camp is None or out.get("audience") != "team" or sid not in camp.roster:
+        return out
+    for said in (stories.talk_line(camp, sid), shocks.talk_line(camp, sid)):
+        if said and not _talk.memory.facts.get(said[0]):
+            _talk.memory.facts[said[0]] = 1
+            out["lines"].append(_talk.line(scene, sid, said[1], said[0]))
+    story = stories.load_stories().get(sid)
+    if story and out["options"]:
+        out["options"].insert(-1, {"id": "story", "text": story.ask})
+    return out
+
+
+def _talked(req: dict, step) -> dict:
+    scene = _scene(req)
+    return _beats(req, scene, step(scene, req["who"]))
+
+
+def _story(req: dict, scene: Scene) -> dict:
+    """The answer to "How is ... going?": where their story stands."""
+    camp, who = _camp(req), req["who"]
+    said = stories.talk_line(camp, who) if camp else None
+    if not said:
+        raise ValueError(f"{who!r} has no story to tell yet")
+    key, text = said
+    if _talk.memory.facts.get(key) and stories.stage(camp, who) != "done":
+        key, text = f"{key}.how", f"What would help? {stories.load_stories()[who].how}"
+    _talk.memory.facts[key] = 1
+    rng = _talk.rng(scene, f"story:{who}")
+    return {"who": who, "name": camp._name(who), "audience": "team",
+            "lines": [_talk.line(scene, who, text, key)],
+            "options": _talk.options(scene, who, rng, "team"), "effects": [], "done": False}
+
+
 def _answer(fn) -> str:
     try:
         body = fn()
@@ -81,13 +126,13 @@ def approach(request: str = "", who: str = "") -> str:
     the opener lines, options (Face it / Avoid it for problem characters) and
     any effects."""
     req = _parse(request, who)
-    return _answer(lambda: _talk.approach(_scene(req), req["who"]))
+    return _answer(lambda: _talked(req, _talk.approach))
 
 
 def greet(request: str = "", who: str = "") -> str:
     """The player walks up to someone: a greeting, a remark and options."""
     req = _parse(request, who)
-    return _answer(lambda: _talk.greet(_scene(req), req["who"]))
+    return _answer(lambda: _talked(req, _talk.greet))
 
 
 def reply(request: str = "", who: str = "", option: str = "") -> str:
@@ -95,6 +140,8 @@ def reply(request: str = "", who: str = "", option: str = "") -> str:
     req = _parse(request, who)
     if option:
         req["option"] = option
+    if req.get("option") == "story":
+        return _answer(lambda: _story(req, _scene(req)))
     return _answer(lambda: _talk.reply(_scene(req), req["who"], req["option"]))
 
 

@@ -251,3 +251,27 @@ def test_talk_bridge_returns_json_for_a_saved_game():
     assert "week" in json.loads(talk.office())
     assert "error" in json.loads(talk.greet(json.dumps({"save": save, "who": "nobody"})))
     assert Memory.from_dict(json.loads(talk.memory())).n > 0
+
+
+# -- personal stories and shocks in talk (stories.py, shocks.py) ---------------------
+
+def test_team_members_tell_their_story_and_the_news():
+    import play
+    from org_chart import shocks
+    out = json.loads(play.new(json.dumps({"starter": "jonas", "seed": 3})))
+    assert out["state"]["squad"]["stories"]["jonas"]["beat"] == 1 and out["state"]["news"] == []
+    talk.restore("")
+    first = json.loads(talk.greet(json.dumps({"who": "jonas"})))
+    napkin = [ln for ln in first["lines"] if ln["key"] == "story.jonas.active"]
+    assert napkin and "story" in [o["id"] for o in first["options"]]
+    again = json.loads(talk.greet(json.dumps({"who": "jonas"})))
+    assert not [ln for ln in again["lines"] if ln["key"].startswith("story.")]  # said once
+    asked = json.loads(talk.reply(json.dumps({"who": "jonas", "option": "story"})))
+    assert asked["lines"][0]["text"].startswith("What would help?") and asked["options"]
+    camp = play._s.camp
+    camp.shocks = {"active": [{"id": "data_leak", "week": 0, "until": 3}], "done": ["data_leak"]}
+    told = json.loads(talk.greet(json.dumps({"who": "jonas"})))
+    assert any(ln["key"].startswith("shock.data_leak") for ln in told["lines"])
+    state = json.loads(play.do(json.dumps({"action": "advance"})))["state"]
+    assert state["news"][0]["title"] == shocks.view(camp)[0]["title"]
+    assert state["squad"]["sick"] == {}
