@@ -23,8 +23,8 @@
 .dlg-key { min-width: 1.4em; padding: 0 0.3em; border-radius: 4px; font-size: 0.75em; text-align: center;
   background: rgba(28, 39, 64, 0.1); color: var(--muted); font-family: inherit; }
 .primary .dlg-key { background: rgba(255, 255, 255, 0.25); color: inherit; }
-.tone-tag { padding: 0.05em 0.55em; border-radius: 999px; font-size: 0.74em; font-weight: 700; letter-spacing: 0.02em;
-  text-transform: uppercase; white-space: nowrap; color: var(--navy); background: var(--tone, #E8E1D2); }
+.tone-tag { padding: 0.05em 0.55em; border-radius: 999px; font-size: var(--t-xs); font-weight: 700;
+  white-space: nowrap; color: var(--navy); background: var(--tone, #E8E1D2); }
 .dlg-choices [data-tone="warm"] { --tone: #F4D3C8; }
 .dlg-choices [data-tone="direct"] { --tone: #CFDCEB; }
 .dlg-choices [data-tone="curious"] { --tone: #D9E9D2; }
