@@ -195,7 +195,7 @@ async function friday() {
     h("div.cn-seats", {}, person(p)))));
   fill(body, h("p.cn-lead", {}, "Someone has found a speaker. The team tells you how the week went."),
     h("ul.cn-week", {}, people.map((p) => h(`li.cn-teller${p.band === "low" ? ".low" : ""}`, {},
-      person(p, ".big"), h("div.cn-said", {}, p.lines.map((l) => h("p", {}, `“${l}”`))),
+      person(p, ".big"), h("div.cn-said", {}, p.lines.map((l) => h("p", {}, `“${l}”`)), p.note ? h("p.cn-warn", {}, p.note) : null),
       btn(`Buy ${p.name.split(",")[0]} a drink`, () => {
         const done = run.act({ action: "drink", who: p.id });
         if (done.error) { failed(body, done); return; }
