@@ -1,0 +1,27 @@
+# What the board says at the AGM: an opening, and a line before each round.
+# org_chart/board.py picks lines that remember the quarter: the problem types
+# the player walked away from, the ones they beat, the ones they never met,
+# how ready the product is and the lessons picked up on the way. The board
+# speaks as "we": collective, polite, unimpressed, never personal, never
+# rushed (docs/voices.md). Slots: {type} a problem type,
+# {week} a week number, {ready} readiness in percent, {lesson} a lesson.
+
+opening:
+  ready_low: ["Thank you for coming. We have read the numbers. The product is {ready}% ready, so we will be thorough.",
+              "Let's begin. At {ready}% ready, we have questions, and we intend to ask all of them."]
+  ready_mid: ["Thank you. The product is {ready}% ready. Not bad. Not finished. Let's see.",
+              "Good afternoon. {ready}% ready. We would like to understand the other {rest}%."]
+  ready_high: ["Thank you. The product is {ready}% ready, which is more than we expected. Convince us it's real.",
+               "Good afternoon. {ready}% ready. We are, cautiously, impressed. Shall we test that?"]
+  lessons: ["We hear the team learned something this quarter: {lesson} We will see if it shows.",
+            "One of your colleagues told us: {lesson} We liked that. Now prove it."]
+
+rounds:
+  dodged: ["Item one: {type}. You walked away from it in week {week}. We would like to know why.",
+           "Next item: {type}. Our notes say you avoided it in week {week}. We didn't.",
+           "{type}. You stepped around this one in week {week}. Step into it now, please."]
+  beaten: ["Next item: {type}. We hear you dealt with it in week {week}. Show us it wasn't luck.",
+           "{type}. You beat one of these in week {week}. Let's see if the lesson stuck."]
+  unmet: ["Next item: {type}. You never met one of these this quarter. Interesting.",
+          "{type}. Nothing in your quarter prepared you for this. We'd like to see how you think."]
+  after: ["Noted.", "Thank you. Moving on.", "We'll minute that."]
