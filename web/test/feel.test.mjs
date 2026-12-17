@@ -110,3 +110,91 @@ test("the outcome and facts read for every ending", () => {
   assert.deepEqual(facts(report())[3], ["Encounters won", "8 of 9"]);
   assert.match(markdown({ ...report(), partial: true }), /saved before the debrief existed/);
 });
+
+// -- loading: the loading screen, the service worker and the build ---------------
+import { readFileSync as readText, mkdtempSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import vm from "node:vm";
+import { STAGES, overall, statusText, explain, nextTip } from "../loading.js";
+
+const webFile = (name) => readText(new URL(`../${name}`, import.meta.url), "utf8");
+
+test("load progress is weighted by stage and the status names the stage still loading", () => {
+  assert.equal(overall({}), 0);
+  assert.equal(overall(Object.fromEntries(STAGES.map((s) => [s.id, 1]))), 1);
+  assert.ok(overall({ engine: 1 }) > overall({ art: 1 }), "the engine is the biggest stage");
+  assert.equal(overall({ engine: 7 }), overall({ engine: 1 }), "fractions are clamped");
+  assert.equal(statusText({}), STAGES[0].doing);
+  assert.equal(statusText({ engine: 1, packages: 1 }), STAGES[2].doing);
+  assert.equal(statusText(Object.fromEntries(STAGES.map((s) => [s.id, 1]))), "Opening the office");
+});
+
+test("a failed load explains itself in plain English", () => {
+  assert.match(explain(new Error("x"), false).title, /offline/);
+  assert.match(explain(Object.assign(new Error("x"), { stage: "engine" })).text, /cdn\.jsdelivr\.net/);
+  assert.match(explain(Object.assign(new Error("x"), { stage: "files" })).title, /game files/);
+  assert.equal(explain(new Error("boom")).detail, "boom");
+  assert.equal(nextTip(["a", "b"], 1), 0);
+  assert.equal(nextTip([], 3), 0);
+});
+
+test("loading tips are short plain sentences", () => {
+  const { tips } = JSON.parse(webFile("tips.json"));
+  assert.ok(tips.length >= 10);
+  for (const tip of tips) {
+    assert.ok(tip.length <= 90, tip);
+    assert.match(tip, /^[A-Z][^<>]*[.?!]$/, tip);
+  }
+});
+
+test("the page preloads the same Pyodide version that python.js loads", () => {
+  const version = /PYODIDE_VERSION = "([^"]+)"/.exec(webFile("python.js"))[1];
+  const preloads = webFile("index.html").match(/cdn\.jsdelivr\.net\/pyodide\/v[^/]+\//g);
+  assert.ok(preloads.length >= 3);
+  for (const url of preloads) assert.equal(url, `cdn.jsdelivr.net/pyodide/v${version}/`);
+});
+
+function serviceWorker() {
+  const listeners = {};
+  const self = { addEventListener: (type, fn) => { listeners[type] = fn; }, registration: { scope: "" } };
+  const sandbox = { self, URL, Request: class {}, Response: class {}, caches: {}, fetch: () => {} };
+  vm.runInNewContext(webFile("sw.js"), sandbox);
+  return { ...sandbox, listeners };
+}
+
+test("the service worker caches the site, Pyodide and fonts, and never the voice Worker", () => {
+  const sw = serviceWorker();
+  const scope = "https://lauphilip.github.io/au-btech-org-chart/";
+  assert.deepEqual(Object.keys(sw.listeners).sort(), ["activate", "fetch", "install", "message"]);
+  assert.equal(sw.route(`${scope}game.zip?v=1`, "GET", scope), "shell");
+  assert.equal(sw.route("https://lauphilip.github.io/other-game/", "GET", scope), null);
+  assert.equal(sw.route("https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.asm.wasm", "GET", scope), "pyodide");
+  assert.equal(sw.pyodideCache("https://cdn.jsdelivr.net/pyodide/v0.29.3/full/x.whl"), "oc-pyodide-0.29.3");
+  assert.equal(sw.route("https://fonts.gstatic.com/s/x.woff2", "GET", scope), "fonts");
+  assert.equal(sw.route("https://org-chart-voice.example.workers.dev/line", "POST", scope), null);
+  assert.equal(sw.route("https://org-chart-voice.example.workers.dev/line", "GET", scope), null);
+  assert.equal(sw.route(`${scope}save`, "POST", scope), null);
+  assert.ok(sw.passThrough("https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.asm.wasm", true));
+  assert.ok(!sw.passThrough("https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.asm.wasm", false));
+  assert.ok(!sw.passThrough("https://cdn.jsdelivr.net/pyodide/v0.29.3/full/python_stdlib.zip", true));
+  const names = ["oc-shell-old", "oc-shell-__BUILD__", "oc-pyodide-0.28.0", "oc-pyodide-0.29.3", "oc-fonts", "other"];
+  assert.deepEqual(sw.staleCaches(names, "oc-shell-__BUILD__", "0.29.3"), ["oc-shell-old", "oc-pyodide-0.28.0"]);
+});
+
+test("the build bundles the game files, stamps the worker and lists the art", () => {
+  const out = mkdtempSync(`${tmpdir()}/oc-site-`);
+  const root = new URL("../../", import.meta.url).pathname;
+  execFileSync("bash", ["web/build.sh", out], { cwd: root, env: { ...process.env, BUILD_STAMP: "t1" } });
+  const manifest = JSON.parse(readText(`${out}/manifest.json`, "utf8"));
+  assert.equal(manifest.version, "t1");
+  assert.equal(manifest.archive, "game.zip?v=t1");
+  assert.ok(existsSync(`${out}/game.zip`));
+  assert.ok(manifest.files.includes("play.py") && manifest.files.includes("org_chart/content/campaign.yaml"));
+  for (const file of [...manifest.shell.filter((f) => f !== "./"), ...manifest.art]) {
+    assert.ok(existsSync(`${out}/${file}`), file);
+  }
+  assert.ok(manifest.firstArt.length > 1 && manifest.firstArt.every((a) => manifest.art.includes(a)));
+  assert.match(readText(`${out}/sw.js`, "utf8"), /const BUILD = "t1";/);
+  assert.match(readText(`${out}/index.html`, "utf8"), /src="app\.js\?v=t1"/);
+});
