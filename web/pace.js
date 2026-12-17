@@ -34,8 +34,9 @@ function finish() {
 export function reveal(box) {
   finish();
   const els = [...box.querySelectorAll(".dlg-line.fresh")];
+  if (!els.length) return; // nothing new: a redrawn board or card keeps its scroll
   follow(box);
-  if (!els.length || reducedMotion()) return;
+  if (reducedMotion()) return;
   const lines = els.map((el) => ({ el, text: el.textContent }));
   lines.forEach(({ el }) => { el.textContent = ""; });
   run = { lines, box, timer: null };

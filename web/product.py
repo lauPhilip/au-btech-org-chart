@@ -45,11 +45,20 @@ def risk_lines(risk: dict | None) -> list[str]:
     return out
 
 
+def risk_parts(risk: dict | None) -> list[dict]:
+    """The same risk as data, for the one-line summary on the cards (web/words.js riskLine)."""
+    titles = {k: v["title"] for k, v in shocks.load_shocks()["shocks"].items()}
+    return ([{"kind": "type", "label": ProblemType(t).label, "pct": round((float(x) - 1) * 100)}
+             for t, x in ((risk or {}).get("types") or {}).items()]
+            + [{"kind": "shock", "title": titles[sid], "times": float(x)}
+               for sid, x in ((risk or {}).get("shocks") or {}).items()])
+
+
 def _brief(bid: str, b: dict) -> dict:
     return {"id": bid, "name": b["name"], "short": b["short"], "pitch": b["pitch"], "board": b["board"],
             "weights": {q: round(b["weights"][q] * 100) for q in P.QUALITIES},
             "features": [P.spec()["features"][f]["name"] for f in b["features"]],
-            "risks": risk_lines(b.get("risk"))}
+            "risks": risk_lines(b.get("risk")), "risk_parts": risk_parts(b.get("risk"))}
 
 
 def _feature(camp, fid: str) -> dict:
@@ -57,7 +66,7 @@ def _feature(camp, fid: str) -> dict:
     return {"id": fid, "name": f["name"], "on": fid in camp.product.get("features", []),
             "cut": fid in camp.product.get("cut", []), "why": P.why_not(camp, fid), "cost": _cost(f),
             "needs": [Discipline(d).label for d in f["needs"]], "qualities": dict(f["qualities"]),
-            "risks": risk_lines(f.get("risk")), "teaches": f["teaches"]}
+            "risks": risk_lines(f.get("risk")), "risk_parts": risk_parts(f.get("risk")), "teaches": f["teaches"]}
 
 
 def qualities(camp) -> list[dict]:

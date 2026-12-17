@@ -49,8 +49,10 @@ const upper = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 
 /** "Safer and better made, but a little dearer": a feature's trade-off in words. */
 export function tradeoff(qualities) {
-  const moves = Object.entries(qualities || {}).filter(([q, v]) => SAY[q] && v)
+  const all = Object.entries(qualities || {}).filter(([q, v]) => SAY[q] && v)
     .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  // A nudge of 3 or less is left to the details when something bigger moves.
+  const moves = all.filter(([, v]) => Math.abs(v) > 3).length ? all.filter(([, v]) => Math.abs(v) > 3) : all;
   const ups = moves.filter(([, v]) => v > 0).slice(0, 2).map(([q, v]) => size(v) + SAY[q][0]);
   const downs = moves.filter(([, v]) => v < 0).slice(0, 2).map(([q, v]) => size(v) + SAY[q][1]);
   if (!ups.length && !downs.length) return "";

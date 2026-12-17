@@ -23,6 +23,7 @@ const MOODS = { focused: "Focused", chatty: "Chatty", busy: "Busy", stressed: "S
  */
 export function renderDialogue(el, d, onClose) {
   el.hidden = !d;
+  el.dataset.size = d?.size ?? ""; // "tall": the whiteboard and the product card get more of the map
   if (!d) { el.replaceChildren(); return; }
   if (!el.dataset.paced) { el.dataset.paced = "1"; setupPace(el); }
   fill(el,
