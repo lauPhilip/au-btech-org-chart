@@ -146,6 +146,10 @@ lines:
   present_end: "{label}. By the end the room is {mood_word}."
   why: the talk in the meeting room     # "The product is 42% ready (+2: the talk in the meeting room)"
   agm_opening: "The board heard your opening. They will go {how} at the AGM ({pct})."
+  agm_remembered: "The board remembers your opening: they go {how} on you today ({pct})."
+  # A talk cut short by a reload (web/present.py) is forfeited, like walking away.
+  forfeit: "Your talk in the meeting room was cut short. Nothing was scored, and this week's talk is used up."
+  forfeit_board: "Your opening to the board was cut short. The board goes into the AGM with no view either way."
   react:
     "2": The room leans in. That landed.
     "1": A few nods around the table.

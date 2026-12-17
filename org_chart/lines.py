@@ -56,6 +56,9 @@ TEMPLATES = {
     "mentored": "{text}",
     "practice_over": "{text}",
     "agenda": "{text}",
+    # The AGM remembers the opening presentation; a scene lost to a reload is forfeited.
+    "agm_remembered": "{text}",
+    "forfeit": "{text}",
     # Personal quirks at the start of an encounter (personalities.py).
     "quirk": "{text}",
     # Trust (trust.py, trust.yaml).
