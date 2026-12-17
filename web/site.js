@@ -148,8 +148,8 @@ function usable(options, spot) {
 }
 
 function showConvo(options) {
-  const d = { ...convo.base, lines: convo.lines, note: convo.note || convo.base.note,
-    choices: usable(options, convo.spot).map((o) => ({ label: o.text, primary: o.id === "join" || o.id === "face",
+  const d = { ...convo.base, lines: convo.lines, note: convo.note || convo.base.note, mood: convo.mood, trust: gs().trust?.[convo.spot.id] ?? convo.base.trust,
+    choices: usable(options, convo.spot).map((o) => ({ label: o.text, tone: o.tone_label, primary: o.id === "join" || o.id === "face",
       onclick: () => reply(o.id, o.text) })) };
   if (convo.decline) d.choices.push({ label: "Not now", onclick: close });
   open(d, convo.spot.key);
@@ -173,10 +173,10 @@ async function reply(option, text) {
   const res = api.talk.reply(spot.id, option);
   if (res.error) return;
   if (option === "leave") { const said = await voiced(res.lines); convo = null; close(); if (said.length) toast(`${spot.name}: ${said.map((l) => l.text).join(" ")}`); return; }
-  convo.lines = [...convo.lines.map((l) => ({ ...l })), { text: `You: ${text}` }, ...(await voiced(res.lines))];
-  convo.decline = false;
+  convo.lines = [...convo.lines.map((l) => ({ ...l, fresh: false })), { text: `You: ${text}`, fresh: false }, ...(await voiced(res.lines))];
+  convo.decline = false; convo.mood = res.reaction; // the tone's effect on their face (dialogue_tone.py)
   const fx = res.effects || [];
-  const kept = fx.filter((e) => ["morale", "matchup", "value"].includes(e.type));
+  const kept = fx.filter((e) => ["morale", "matchup", "value", "trust"].includes(e.type));
   if (kept.length) {
     const out = api.act({ action: "effects", effects: kept });
     convo.note = (out.notes || []).join(" ");

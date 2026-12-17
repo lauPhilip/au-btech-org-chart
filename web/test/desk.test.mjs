@@ -52,3 +52,15 @@ test("the board adds up hours per press and spots the safety work", () => {
   assert.equal(st.text, "Everything fits, safety work included.");
   assert.ok(!("service" in place(plan, "service", null)), "a job can go back to the tray");
 });
+
+// Dialogue at a readable pace (pace.js): pauses on an ellipsis and at the end of a sentence.
+import { delayAfter } from "../pace.js";
+
+test("dialogue pauses on an ellipsis and after a sentence, not inside a word", () => {
+  const text = "...Right. Fine, e.g. later.";
+  assert.ok(delayAfter(text, 2) > delayAfter(text, 8), "the ellipsis pause is the longest");
+  assert.equal(delayAfter(text, 0), delayAfter(text, 4), "the first dots of an ellipsis are quick");
+  assert.ok(delayAfter(text, 8) > delayAfter(text, 5), "a full stop before a space pauses");
+  assert.equal(delayAfter(text, 17), delayAfter(text, 5), "a dot inside e.g. does not");
+  assert.ok(delayAfter(text, 26) > delayAfter(text, 5), "the end of the line pauses");
+});
