@@ -135,6 +135,8 @@ test("the product's numbers read as plain sentences", () => {
   assert.equal(tradeoff({ cost: 10 }), "Cheaper");
   assert.equal(tradeoff({ compliance: -8 }), "Further from the rules");
   assert.equal(tradeoff({}), "");
+  assert.equal(tradeoff({ appeal: 12, compliance: 10, cost: -5, quality: -2 }), "Much more appealing and closer to the rules, but a little dearer");
+  assert.equal(tradeoff({ quality: -2 }), "A little less well made");
   assert.equal(riskLine([{ kind: "type", label: "Audit", pct: 5 }, { kind: "type", label: "Shadow AI", pct: 12 },
     { kind: "shock", title: "A rumour of a data leak", times: 3 }]),
   "Harder shadow AI and audit problems, and “A rumour of a data leak” is likelier.");
