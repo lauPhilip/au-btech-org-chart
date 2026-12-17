@@ -75,7 +75,8 @@ def header(s) -> dict:
         "left": camp.weeks_left, "heads": len(camp.heads_beaten),
         "heads_total": len(camp.spec.content.heads),
         "day": world.site.days[world.day], "slot": world.slot_name,
-        "squad": [colleague(camp, cid) | {"level": camp.level(cid)} for cid in camp.squad],
+        "squad": [colleague(camp, cid) | {"level": camp.level(cid), "tired": tiredness(camp, cid)["tired"]}
+                  for cid in camp.squad],
         "agm_due": not camp.weeks_left and not camp.result,
         "agm_open": camp.spec.agm_room in camp.unlocked,
         "readiness": ready(camp),
