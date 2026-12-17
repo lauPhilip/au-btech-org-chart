@@ -63,7 +63,9 @@ export function go(next) {
   $("to-picker").hidden = true;
   if (!$("gamebar").hidden) { renderGamebar(gs.header, next, { go }); renderMeter(gs.header); }
   if (next === "team") renderTeam(gs.squad, cat, { save: saveSquad });
-  if (next === "final") renderFinal(gs.final, { newGame: openTitle, debrief: () => go("debrief") });
+  if (next === "final") renderFinal(gs.final, { newGame: openTitle, debrief: () => go("debrief"),
+    again: () => restart(Math.floor(Math.random() * 100000), gs.final.starter),
+    replay: gs.final.seed != null ? () => restart(gs.final.seed, gs.final.starter) : null });
   if (next === "debrief") renderDebrief(gs.final, { back: () => go("final"), newGame: openTitle });
   show(next);
   if (next === "map") { showMap(place); place = false; }
@@ -102,6 +104,14 @@ export function openTitle() {
   }
   $("title-note").textContent = "";
   go("title");
+}
+
+/** Play again from the final screen: same starter, a new or the same seed. */
+function restart(seed, who) {
+  $("game-seed").value = String(seed);
+  starter = who || starter;
+  if (!starter) return openTitle(); // no starter known: pick one first
+  newGame();
 }
 
 async function newGame() {
