@@ -4,7 +4,6 @@
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .screen-head { display: grid; gap: 0.35rem; margin-bottom: var(--gap); max-width: 60rem; }
 .screen-sub { color: var(--muted); font-size: 1.02rem; }
-.eyebrow { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
 
 /* The bar under the masthead */
 .gamebar {
