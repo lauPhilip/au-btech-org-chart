@@ -1,20 +1,17 @@
 // The people and things on the map: colleagues, problem characters, the
 // problem waiting in each room, the department heads and what you can
-// inspect. Each is a "spot" with a key, a room and a place. When the world
-// moves on, colleagues walk to their new room along the doors.
+// inspect. Each is a "spot" with a key, a room and a place. Everyone keeps
+// their own place in a room (walk.js assignSeats), so people coming and going
+// never reshuffle the others. When the office clock moves the world on,
+// whoever changed room walks there along the doors, a few at a time; between
+// slots people stand still or take a small idle step, which is only for show.
 
 import { h, img, reducedMotion } from "./ui.js";
 import { pct } from "./sitemap.js";
-import { seats, route, dist, mainFloor } from "./walk.js";
+import { places, assignSeats, seatAt, drift, walkable, roomAt, route, dist, mainFloor } from "./walk.js";
 
 const MOOD_WORD = { focused: "Focused", chatty: "Chatty", busy: "Busy", stressed: "Stressed" };
 const MAX_BUBBLES = 2;
-
-function hash(text) {
-  let n = 0;
-  for (const ch of text) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
-  return n;
-}
 
 const LOCK_BAND = 56; // map units at the bottom of a locked room kept free for its tag
 
@@ -27,25 +24,33 @@ function peopleIn(r) {
   ];
 }
 
+const SEATS = new Map(); // room -> { spot key -> place index }: who stands where
+
+/** Put ``list`` on stable places from ``pool``, remembering them under ``key``. */
+function seat(out, memory, key, room, pool, list, extra = {}) {
+  const at = assignSeats(pool.length, list.map((p) => p.key), memory.get(key));
+  memory.set(key, at);
+  for (const p of list) out.push({ room, ...p, ...seatAt(pool, at[p.key]), ...extra });
+}
+
 /** Everyone and everything on the map, from the campaign state. ``more``
  *  has the problems and heads with their pictures (bridge.catalog). */
-export function spotModel(P, gs, more) {
+export function spotModel(P, gs, more, memory = SEATS) {
   const problems = Object.fromEntries(more.problems.map((p) => [p.id, p]));
   const heads = Object.fromEntries(more.heads.map((x) => [x.id, x]));
   const out = [];
   for (const r of gs.map) {
     const room = P.rooms[r.id];
     if (!room) continue;
-    const fixed = [];
     const fl = mainFloor(room);
-    const put = (spot) => { out.push({ room: r.id, ...spot }); fixed.push(spot); };
+    const put = (spot) => out.push({ room: r.id, ...spot });
     // A locked room shows its padlock tag along the bottom (sitemap.js). Nothing
     // there can be reached, so it shows only who is inside, standing clear of the tag.
     if (!r.open) {
       const shut = { ...room, floors: [[fl[0], fl[1], fl[2], Math.max(50, fl[3] - LOCK_BAND)]] };
       const inside = [...(r.head_ids || []).map((hid) => ({ key: `h:${hid}`, kind: "head", id: hid,
         name: heads[hid]?.name ?? hid, portrait: heads[hid]?.portrait })), ...peopleIn(r)];
-      seats(shut, inside.length, [], 46).forEach((p, i) => out.push({ room: r.id, ...inside[i], ...p }));
+      seat(out, memory, `${r.id}#shut`, r.id, places(shut, [], 46), inside, { shut: true });
       continue;
     }
     (r.problem_ids || []).forEach((pid, i) => {
@@ -60,16 +65,12 @@ export function spotModel(P, gs, more) {
     for (const t of P.things.filter((t) => t.room === r.id)) {
       put({ key: `t:${t.id}`, kind: "thing", id: t.id, x: t.at[0], y: t.at[1], name: t.name });
     }
-    const people = peopleIn(r);
-    // Stable places: each person prefers the same place in a room.
-    const places = seats(room, Math.max(people.length, 6), fixed);
-    const taken = new Set();
-    for (const p of people) {
-      let i = hash(p.id) % places.length;
-      while (taken.has(i)) i = (i + 1) % places.length;
-      taken.add(i);
-      out.push({ room: r.id, ...p, ...places[i] });
-    }
+    // Keep clear of where a problem or head would stand even when there is
+    // none, so the places never change with what the room holds today.
+    const marks = Object.values(room.spots || {}).map(([x, y]) => ({ x, y }));
+    const avoid = [...marks, ...marks.map((m) => ({ x: m.x - 64, y: m.y })),
+      ...P.things.filter((t) => t.room === r.id).map((t) => ({ x: t.at[0], y: t.at[1] }))];
+    seat(out, memory, r.id, r.id, places(room, avoid), peopleIn(r));
   }
   return out;
 }
@@ -102,21 +103,38 @@ export function createSpots(P, layers, { onTap }) {
     Object.assign(el.style, pct(P, s.x, s.y));
   }
 
-  function walkAnim(el, from, to, pace = 0.6) {
-    if (reducedMotion() || !el.animate) return;
+  const C = P.clock || {};
+  const moving = new Map(); // key -> when their walk ends (ms)
+  const offsets = new Map(); // key -> a small idle step from their place, map units
+
+  /** Walk ``el`` from one place to another along the doors. ``delay`` holds
+   *  them at the start for a moment, so not everyone sets off at once. */
+  function walkAnim(el, from, to, pace = 0.6, delay = 0, cap = 2600) {
+    if (reducedMotion() || !el.animate) return 0;
     const pts = [from, ...route(P, from, to)];
     let total = 0;
     for (let i = 1; i < pts.length; i++) total += dist(pts[i - 1], pts[i]);
-    if (total < 2) return;
+    if (total < 2) return 0;
     let run = 0;
     const frames = pts.map((p, i) => {
       if (i) run += dist(pts[i - 1], p);
       return { ...pct(P, p.x, p.y), offset: run / total };
     });
-    el.animate(frames, { duration: Math.min(2600, Math.max(500, (total / P.speed) * 1000 * pace)), easing: "ease-in-out" });
+    el.getAnimations?.().forEach((a) => a.cancel());
+    const duration = Math.min(cap, Math.max(500, (total / P.speed) * 1000 * pace));
+    el.animate(frames, { duration, delay, fill: "backwards", easing: "ease-in-out" });
+    return delay + duration;
   }
 
-  function sync(model, here, seeker = null) {
+  function still(el, key) {
+    offsets.delete(key);
+    el.style.translate = "";
+  }
+
+  /** ``animate`` is true only after a slot of the office clock: whoever
+   *  changed place walks there, a few at a time at a calm pace. Anything
+   *  else (a reload, the return from an encounter) puts people straight in place. */
+  function sync(model, here, seeker = null, animate = false) {
     const next = new Map(model.map((s) => [s.key, s]));
     for (const [key, el] of els) {
       if (next.has(key)) continue;
@@ -124,6 +142,7 @@ export function createSpots(P, layers, { onTap }) {
       el.classList.add("leaving");
       setTimeout(() => el.remove(), reducedMotion() ? 0 : 400);
     }
+    let order = 0;
     for (const s of model) {
       let el = els.get(s.key);
       const before = current.get(s.key);
@@ -132,7 +151,10 @@ export function createSpots(P, layers, { onTap }) {
         els.set(s.key, el);
         layers.spots.append(el);
       } else if (before && (before.x !== s.x || before.y !== s.y)) {
-        walkAnim(el, before, s);
+        const from = { x: before.x + (offsets.get(s.key)?.x ?? 0), y: before.y + (offsets.get(s.key)?.y ?? 0) };
+        still(el, s.key);
+        const ms = animate ? walkAnim(el, from, s, C.walk_pace ?? 2, order++ * (C.stagger ?? 0.8) * 1000, 12000) : 0;
+        if (ms) moving.set(s.key, performance.now() + ms);
       }
       place(el, s);
       el.dataset.mood = s.mood ?? "";
@@ -142,6 +164,30 @@ export function createSpots(P, layers, { onTap }) {
       el.querySelector(".spot-mood").title = MOOD_WORD[s.mood] ?? "";
     }
     current = next;
+  }
+
+  /** How many ms until ``key`` arrives where they are going: 0 when standing. */
+  const isMoving = (key) => Math.max(0, (moving.get(key) ?? 0) - performance.now());
+
+  /** Now and then one person takes a small step, or steps back to their
+   *  place. Only for show: the game reads their place, never the step. */
+  function idle(token) {
+    if (reducedMotion()) return;
+    const people = [...current.values()].filter((s) => (s.kind === "person" || s.kind === "roamer")
+      && !s.shut && !isMoving(s.key) && !els.get(s.key)?.classList.contains("visiting"));
+    const s = people[Math.floor(Math.random() * people.length)];
+    if (!s) return;
+    const el = els.get(s.key);
+    if (offsets.has(s.key) && Math.random() < 0.5) { still(el, s.key); return; }
+    const others = [...current.values()].filter((o) => o.key !== s.key)
+      .map((o) => ({ x: o.x + (offsets.get(o.key)?.x ?? 0), y: o.y + (offsets.get(o.key)?.y ?? 0) }));
+    if (token) others.push(token);
+    const ok = (p) => walkable(P, p.x, p.y) && roomAt(P, p) === s.room;
+    const off = drift(s, others, { radius: C.idle_radius ?? 10, gap: 48, ok });
+    if (!off) return;
+    offsets.set(s.key, off);
+    const unit = layers.box.clientWidth / P.width;
+    el.style.translate = `${off.x * unit}px ${off.y * unit}px`;
   }
 
   function near(keys) {
@@ -176,6 +222,7 @@ export function createSpots(P, layers, { onTap }) {
     const el = els.get(key);
     const s = current.get(key);
     if (!el || !s) return;
+    still(el, key);
     walkAnim(el, s, to, 1.4);
     place(el, to);
     el.classList.add("visiting");
@@ -192,5 +239,6 @@ export function createSpots(P, layers, { onTap }) {
     place(el, s);
   }
 
-  return { sync, near, say, notice, approach, release, get: (key) => current.get(key), all: () => [...current.values()] };
+  return { sync, near, say, notice, approach, release, idle, moving: isMoving,
+    get: (key) => current.get(key), all: () => [...current.values()] };
 }
