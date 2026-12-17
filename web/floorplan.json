@@ -128,6 +128,69 @@
       "text": "A small lectern facing the long table. Once a week you can give a short talk here, with a colleague from your squad beside you."
     },
     {
+      "id": "desk_sales",
+      "room": "sales_floor",
+      "at": [150, 70],
+      "name": "The key account desk",
+      "desk": true,
+      "screens": ["inbox", "chat"],
+      "text": "A headset, a half-written email and a customer waiting for an answer."
+    },
+    {
+      "id": "desk_meeting",
+      "room": "meeting_room",
+      "at": [428, 70],
+      "name": "The meeting room laptop",
+      "desk": true,
+      "screens": ["inbox", "sheet"],
+      "text": "Someone left the laptop open on the long table, with a contract in the inbox."
+    },
+    {
+      "id": "desk_open_office",
+      "room": "open_office",
+      "at": [530, 290],
+      "name": "A desk computer",
+      "desk": true,
+      "screens": ["chat", "inbox", "sheet"],
+      "text": "A free desk by the window. The screen is awake, and something in the inbox is marked urgent."
+    },
+    {
+      "id": "desk_finance",
+      "room": "finance_office",
+      "at": [615, 420],
+      "name": "The finance PC",
+      "desk": true,
+      "screens": ["sheet"],
+      "text": "Two spreadsheets open side by side. Søren's sticky note says: check the totals, then check them again."
+    },
+    {
+      "id": "desk_data",
+      "room": "data_corner",
+      "at": [990, 70],
+      "name": "The data team's workstation",
+      "desk": true,
+      "screens": ["code", "sheet", "chat"],
+      "text": "A pull request waits for review, and the team chat is busy."
+    },
+    {
+      "id": "desk_server",
+      "room": "server_room",
+      "at": [1150, 300],
+      "name": "The admin console",
+      "desk": true,
+      "screens": ["code"],
+      "text": "A keyboard on a trolley and a screen full of logs. Someone has left a review open."
+    },
+    {
+      "id": "desk_planner",
+      "room": "factory_floor",
+      "at": [760, 300],
+      "name": "The shift planner's PC",
+      "desk": true,
+      "screens": ["board"],
+      "text": "The press schedule for next week, half filled in."
+    },
+    {
       "id": "board_table",
       "room": "boardroom",
       "at": [1420, 455],

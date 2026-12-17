@@ -101,6 +101,7 @@ function thingPanel(t, ctx) {
   const rest = t.break && (ctx.gs.breaks || []).find((b) => b.kind === t.break);
   const choices = agm ? [{ label: "Call the AGM", primary: true, onclick: () => ctx.agm() }]
     : t.present ? [{ label: "Give a presentation", primary: true, onclick: () => ctx.present(t.present) }]
+    : t.desk ? [{ label: "Use the computer", primary: true, onclick: () => ctx.desk(t) }]
     : rest ? [{ label: rest.label, cost: rest.cost, primary: true, disabled: Boolean(rest.why), onclick: () => ctx.rest(rest.kind) }] : [];
   return { art: sceneFor(t.room, room?.scene), name: t.name, role: room?.name ?? "",
     eyebrow: agm ? "The end of the quarter" : rest ? "Time for a break?" : "You take a closer look",

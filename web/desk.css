@@ -1,0 +1,184 @@
+/* The desk computer (web/desk.js). The desk close-up is drawn large enough
+   that its monitor fills most of the window, and the task UI sits exactly in
+   the monitor's blank screen (SCREEN_RECT in desk.js: 29.31% from the left,
+   19.44% from the top, 41.375% wide, 40.78% high). Everything inside scales
+   with the screen through container units. On portrait and small screens
+   the UI fills the window and the desk art becomes the frame behind it.
+   A calm, unbranded desktop in the game's palette. */
+
+.desk { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: #E9DFCB;
+  animation: dk-up 420ms cubic-bezier(.2,.8,.2,1); }
+.desk[hidden] { display: none; }
+.desk.leaving { animation: dk-down 280ms ease-in forwards; }
+@keyframes dk-up { from { transform: translateY(100%); } }
+@keyframes dk-down { to { transform: translateY(100%); } }
+.dk-art { position: absolute; }
+.dk-photo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+.dk-screen { position: absolute; left: 29.3125%; top: 19.4444%; width: 41.375%; height: 40.7778%;
+  container-type: size; overflow: hidden; border-radius: 0.3%; background: var(--paper); }
+.token.sitting { transform: translate(-50%, -50%) scale(0.82); transition: transform 300ms ease; }
+
+/* -- the desktop ---------------------------------------------------------------- */
+.dk-desktop { --u: clamp(12px, 1.6cqw, 40px); font-size: var(--u); height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr);
+  color: var(--navy); font-family: var(--body); background: linear-gradient(160deg, #F6F0E4 0%, #EFE5D2 100%); position: relative; }
+.dk-bar { display: flex; align-items: center; gap: 0.6em; padding: 0.25em 0.6em; background: var(--navy); color: var(--paper); font-size: 0.8em; }
+.dk-brand { display: inline-flex; gap: 0.15em; }
+.dk-brand i { width: 0.7em; height: 0.7em; border-radius: 0.15em; background: var(--honey); }
+.dk-brand i + i { background: var(--paper); }
+.dk-clock { margin-left: auto; font-variant-numeric: tabular-nums; }
+.dk-close { min-height: max(44px, 2.2em); padding: 0 0.8em; border-radius: 0.4em; border: 1px solid rgba(246, 240, 228, 0.4);
+  background: transparent; color: inherit; font: inherit; cursor: pointer; display: inline-flex; gap: 0.4em; align-items: center; }
+.dk-close kbd { font-size: 0.75em; opacity: 0.75; }
+.dk-window { margin: 0.5em; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #FFFDF8;
+  border-radius: 0.6em; box-shadow: 0 0.3em 1.2em rgba(28, 39, 64, 0.18); overflow: hidden; }
+.dk-titlebar { display: flex; align-items: center; gap: 0.6em; padding: 0.35em 0.7em; background: #EDE4D2; border-bottom: 1px solid var(--line); }
+.dk-dots { display: inline-flex; gap: 0.3em; }
+.dk-dots i { width: 0.6em; height: 0.6em; border-radius: 50%; background: #CDBF9F; }
+.dk-app { font-size: 0.75em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue); }
+.dk-titlebar h2 { margin: 0; font: 700 1em/1.2 var(--head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-body { overflow: auto; padding: 0.7em; overscroll-behavior: contain; }
+
+/* -- a task: who it is from beside the screen ------------------------------------- */
+.dk-task { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 2fr); gap: 0.8em; align-items: start; }
+.dk-from { display: grid; gap: 0.4em; font-size: 0.85em; line-height: 1.35; }
+.dk-from img { width: 3.6em; height: 3.6em; border-radius: 50%; object-fit: cover; border: 2px solid var(--honey); background: var(--paper-2); }
+.dk-from p { margin: 0; }
+.dk-who { font-weight: 700; font-family: var(--head); }
+.dk-who small { display: block; font-family: var(--body); font-weight: 400; color: var(--muted); }
+.dk-hook { font-style: italic; }
+.dk-ask { padding: 0.4em 0.6em; border-radius: 0.4em; background: #E6ECFA; color: var(--blue); font-weight: 600; }
+.dk-helper { color: var(--muted); }
+.dk-work { display: grid; gap: 0.6em; min-width: 0; }
+.dk-link { justify-self: start; min-height: 44px; padding: 0 0.2em; background: none; border: 0; color: var(--blue);
+  font: inherit; font-size: 0.85em; text-decoration: underline; cursor: pointer; }
+.dk-praise { margin: 0; color: #2C7A55; font-weight: 700; }
+.dk-choices { display: grid; gap: 0.45em; padding-top: 0.5em; border-top: 2px solid var(--honey); }
+.dk-choices[hidden] { display: none; }
+.dk-choose { margin: 0; font: 700 0.9em var(--head); color: var(--blue); }
+.dk-choice, .dk-btn { min-height: max(44px, 2.4em); padding: 0.45em 0.8em; border-radius: 0.45em; border: 2px solid var(--line);
+  background: #fff; color: var(--navy); font: inherit; font-weight: 600; text-align: left; cursor: pointer; touch-action: manipulation; }
+.dk-choice:hover, .dk-btn:hover { border-color: var(--blue); }
+.dk-choice.ask { border-color: var(--honey); background: #FFF6DE; }
+.dk-btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.desk :focus-visible { outline: 3px solid var(--honey); outline-offset: 2px; }
+
+/* -- inbox ----------------------------------------------------------------------- */
+.dk-mail-list { display: grid; border: 1px solid var(--line); border-radius: 0.4em; overflow: hidden; }
+.dk-mail-row { display: grid; grid-template-columns: auto minmax(0, 0.9fr) minmax(0, 1.6fr); gap: 0.6em; align-items: center;
+  min-height: max(44px, 2.4em); padding: 0.3em 0.7em; border: 0; border-bottom: 1px solid var(--line); background: #fff;
+  font: inherit; color: var(--navy); text-align: left; }
+.dk-mail-row span:last-child, .dk-mail-row strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.dk-mail-row { cursor: pointer; }
+.dk-mail-row.unread { background: #EEF2FC; font-weight: 700; }
+.dk-mail-row.old { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr); padding-left: 1.9em; color: var(--muted); border-bottom: 0; }
+.dk-dot { width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--blue); }
+.dk-mail-row:not(.unread) .dk-dot { background: transparent; }
+.dk-mail { padding: 0.5em 0.2em; line-height: 1.45; }
+.dk-mail-subject { margin: 0; font: 700 1.05em var(--head); }
+.dk-mail-from { margin: 0.1em 0 0.5em; color: var(--muted); font-size: 0.85em; }
+.dk-mail p { margin: 0 0 0.45em; }
+
+/* -- spreadsheet ------------------------------------------------------------------- */
+.dk-sheet-scroll { overflow-x: auto; }
+.dk-sheet { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.9em; }
+.dk-sheet caption { text-align: left; font-weight: 700; padding-bottom: 0.3em; color: #2C7A55; }
+.dk-sheet th { background: #EDE4D2; font-weight: 600; padding: 0.2em 0.4em; border: 1px solid var(--line); text-align: left; }
+.dk-sheet td { border: 1px solid var(--line); padding: 0; background: #fff; }
+.dk-cell { width: 100%; min-height: max(44px, 2.2em); padding: 0.2em 0.5em; border: 0; background: none; font: inherit; color: inherit;
+  text-align: right; cursor: pointer; }
+.dk-cell:hover { background: #F2F5FC; }
+.dk-cell.ok { animation: dk-shake 260ms; }
+.dk-cell.bad { background: #FBE3DD; color: var(--bad); font-weight: 700; box-shadow: inset 0 0 0 2px var(--bad); }
+.dk-hint td { background: #FFF6DE; }
+.dk-cell.dk-label { text-align: left; }
+.dk-sheet-foot { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; }
+.dk-sheet-note { margin: 0; flex: 1 1 12em; font-weight: 600; }
+@keyframes dk-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+/* -- chat ---------------------------------------------------------------------------- */
+.dk-channel { margin: 0 0 0.3em; font-weight: 700; color: var(--blue); }
+.dk-chat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4em; max-height: 60cqh; overflow: auto; }
+.dk-msg { display: grid; gap: 0.1em; padding: 0.4em 0.6em; border-radius: 0.6em 0.6em 0.6em 0.15em; background: #fff; border: 1px solid var(--line);
+  animation: dk-in 220ms ease-out; justify-self: start; max-width: 92%; }
+.dk-msg-who { font-weight: 700; font-size: 0.85em; display: flex; gap: 0.6em; }
+.dk-msg-who time { font-weight: 400; color: var(--muted); }
+.dk-typing { display: inline-flex; gap: 0.25em; margin: 0; padding: 0.5em 0.7em; background: #fff; border-radius: 0.6em; justify-self: start; }
+.dk-typing span { width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--muted); animation: dk-blink 900ms infinite; }
+.dk-typing span:nth-child(2) { animation-delay: 150ms; } .dk-typing span:nth-child(3) { animation-delay: 300ms; }
+@keyframes dk-in { from { opacity: 0; transform: translateY(0.4em); } }
+@keyframes dk-blink { 50% { opacity: 0.3; } }
+
+/* -- code review ------------------------------------------------------------------------ */
+.dk-file { margin: 0; font-weight: 700; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.85em; }
+.dk-diff { margin: 0; padding: 0.4em 0; border-radius: 0.4em; background: var(--navy); color: var(--paper); overflow-x: auto; display: grid;
+  font: 0.85em/1.5 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+.dk-ln { display: grid; grid-template-columns: 2.2em 1.2em 1fr; white-space: pre; padding-right: 0.6em; font: inherit; }
+.dk-no { color: #7F8AA6; text-align: right; padding-right: 0.6em; }
+.dk-ln.add { background: rgba(62, 158, 114, 0.28); } .dk-ln.add .dk-sign { color: #8FE0B5; }
+.dk-ln.del { background: rgba(192, 83, 58, 0.3); } .dk-ln.del .dk-sign { color: #FFAE98; }
+.dk-code-note { margin: 0; font-size: 0.85em; color: var(--muted); }
+
+/* -- planning board ------------------------------------------------------------------------ */
+.dk-board { display: grid; gap: 0.5em; }
+.dk-tray { display: flex; flex-wrap: wrap; gap: 0.4em; min-height: max(48px, 2.8em); padding: 0.35em; border: 2px dashed var(--line); border-radius: 0.5em; }
+.picking .dk-tray { border-color: var(--blue); }
+.dk-empty { margin: auto 0.3em; color: var(--muted); font-size: 0.85em; }
+.dk-job { display: inline-flex; gap: 0.5em; align-items: center; justify-content: space-between; text-align: left; min-height: max(44px, 2.2em); padding: 0.2em 0.7em; border-radius: 0.4em;
+  border: 2px solid var(--blue); background: #fff; color: var(--navy); font: inherit; font-weight: 600; cursor: grab; touch-action: none; }
+.dk-job small { font-weight: 400; color: var(--muted); white-space: nowrap; }
+.dk-job.safety { border-color: #2C7A55; background: #E7F4EC; }
+.dk-job[aria-pressed="true"] { outline: 3px solid var(--honey); }
+.dk-job.dragging { position: relative; z-index: 5; cursor: grabbing; box-shadow: 0 0.5em 1.2em rgba(28, 39, 64, 0.3); }
+.dk-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.5em, 100%), 1fr)); gap: 0.45em; }
+.dk-slot { min-width: 0; display: grid; align-content: start; gap: 0.3em; min-height: 6em; padding: 0.4em; border-radius: 0.5em; background: #F2EBDD; border: 2px solid transparent; }
+.picking .dk-slot { border-color: var(--blue); background: #EEF2FC; cursor: pointer; }
+.dk-slot.over { border-color: var(--bad); background: #FBE3DD; }
+.dk-slot-name { margin: 0; font-weight: 700; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.3em; }
+.dk-slot .dk-job { width: 100%; }
+.dk-slot-name small { font-weight: 400; font-variant-numeric: tabular-nums; }
+.dk-cap { height: 0.4em; border-radius: 1em; background: #DDD1B9; overflow: hidden; }
+.dk-cap span { display: block; height: 100%; background: var(--blue); }
+.over .dk-cap span { background: var(--bad); }
+.dk-board-foot p { margin: 0; }
+.dk-board-status { font-weight: 700; }
+.dk-board-note { color: var(--muted); font-size: 0.85em; }
+
+/* -- the result and leaving ------------------------------------------------------------------ */
+.dk-result { display: grid; gap: 0.5em; max-width: 44em; line-height: 1.45; }
+.dk-result p { margin: 0; }
+.dk-eyebrow { font-weight: 700; color: var(--blue); text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.05em; }
+.dk-result[data-good="true"] .dk-eyebrow { color: #2C7A55; }
+.dk-you { color: var(--muted); }
+.dk-reply { font-size: 1.05em; }
+.dk-changed { margin: 0; padding-left: 1.1em; }
+.dk-teaches { padding: 0.5em 0.7em; border-left: 0.3em solid var(--honey); background: #FFF6DE; border-radius: 0.3em; }
+.dk-actions { display: flex; flex-wrap: wrap; gap: 0.5em; }
+.dk-leave { position: absolute; inset: auto 0.5em 0.5em; z-index: 9; display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center;
+  padding: 0.6em; border-radius: 0.5em; background: var(--navy); color: var(--paper); }
+.dk-leave[hidden] { display: none; }
+.dk-leave p { margin: 0; flex: 1 1 14em; }
+
+/* Narrow screens inside the monitor: who it is from goes above the work. */
+@container (max-width: 820px) {
+  .dk-task { grid-template-columns: 1fr; }
+  .dk-from { grid-template-columns: auto 1fr; column-gap: 0.7em; }
+  .dk-from > :not(img):not(div) { grid-column: 1 / -1; }
+  .dk-from img { width: 2.8em; height: 2.8em; }
+}
+
+/* Portrait tablets and small screens: the UI fills the window, the desk is the frame. */
+@media (orientation: portrait), (max-width: 760px), (max-height: 520px) {
+  .dk-art { inset: 0 !important; width: auto !important; height: auto !important; animation: none; }
+  .dk-photo { object-fit: cover; object-position: 50% 30%; filter: blur(2px) brightness(0.8); }
+  .dk-screen { left: max(12px, 2.5vw); right: max(12px, 2.5vw); top: max(12px, 2.5vh); bottom: max(12px, 2.5vh); width: auto; height: auto;
+    border: 10px solid var(--navy); border-radius: 18px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35); }
+  .dk-desktop { --u: clamp(15px, 2.4cqw, 22px); }
+}
+.projector .dk-desktop { --u: clamp(15px, 1.9cqw, 48px); }
+@media (prefers-reduced-motion: reduce) {
+  .desk, .desk.leaving, .dk-msg, .dk-cell.ok, .dk-typing span { animation: none; }
+  .desk.leaving { display: none; }
+}
+/* On the map: a desk computer shows a small monitor instead of the "i". */
+.spot-thing[data-use="desk"] .spot-glyph::after { content: ""; width: 56%; height: 38%; border: 0.14em solid #2F4FB5; border-radius: 0.12em;
+  box-shadow: 0 0.32em 0 -0.08em #2F4FB5; margin-top: -0.2em; }

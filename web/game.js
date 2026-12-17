@@ -12,6 +12,7 @@ import { renderDebrief } from "./debrief.js";
 import { startIntro, introRunning, introSeen, skip as skipIntro } from "./intro.js";
 import { openPresentation } from "./present.js";
 import { runTask } from "./tasks.js";
+import { openDesk } from "./desk.js";
 
 const SAVE_KEY = "oc-campaign";
 const $ = (id) => document.getElementById(id);
@@ -203,6 +204,8 @@ function practice(out) {
   $("gamebar").hidden = true;
 }
 const task = (id, ui) => runTask({ act, queued }, id, ui); // a small task in the panel (tasks.js)
+/** Sit down at a desk computer for a small task with a screen (desk.js). */
+const desk = (t) => openDesk({ act, room: t.room, screens: t.screens, name: t.name, after: () => go("map"), fight: queued });
 
 const LINE_CLASS = { promoted: "big", unlocked: "big", head_beaten: "big", level_up: "up",
   agm_won: "big", agm_lost: "big", quarter_over: "warn",
@@ -238,7 +241,7 @@ export function setupGame(d) {
   game = d.engine.game;
   cat = game.catalog();
   siteReady = setupSite({ state: () => gs, cat, more: d.engine.catalog(), act, go, speak: d.speak, talk: d.engine.talk,
-    active: () => screen === "map" && !$("map").hidden, quiet: introRunning, face, challenge, agm, present, task, queued, practice });
+    active: () => screen === "map" && !$("map").hidden, quiet: introRunning, face, challenge, agm, present, task, queued, practice, desk });
   $("new-game").addEventListener("click", newGame);
   $("continue").addEventListener("click", continueGame);
   $("replay-intro").addEventListener("click", replayIntro);
