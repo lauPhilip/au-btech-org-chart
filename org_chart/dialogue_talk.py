@@ -211,6 +211,7 @@ def overheard(talk: Talk, scene: Scene) -> list[dict]:
             pools.append(Pool(4, _entries("care", rel["care"]), {"a": "nadia", "b": sad[0]}))
         if here_event:
             pools.append(Pool(3, _entries(f"office.{office['id']}.heard", office["overheard"])))
+        pools += _remembered(talk, scene, people)
         if room in rel["rooms"]:
             pools.append(Pool(1.5, _entries(f"room.{room}.heard", rel["rooms"][room])))
         pools.append(Pool(1, _entries("generic", rel["generic"])))
@@ -218,6 +219,21 @@ def overheard(talk: Talk, scene: Scene) -> list[dict]:
         out.append(_bubble(talk, scene, rng, room, people, key, exchange, pool))
     talk.memory.heard = {"tick": scene.tick, "bubbles": out}
     return out
+
+
+def _remembered(talk, scene, people) -> list[Pool]:
+    """Exchanges about something that happened to one of them (dialogue_memory.py):
+    a fight, the bench, a misfire, tiredness, being new or how they feel about you."""
+    from . import dialogue_memory as dm
+    heard, pools = talk.data.memory.get("heard", {}), []
+    for a in people:
+        b = next(c for c in people if c != a)
+        for f in dm.facts(scene, a, talk.data.words, sc.name_of):
+            if f.name in heard and talk.memory.facts.get(f.key or f.name, 0) < 2:
+                pools.append(Pool(3, _entries(f"heard.{f.name}", heard[f.name]), {"a": a, "b": b, **f.values},
+                                  f.key or None))
+                break
+    return pools
 
 
 def _bubble(talk, scene, rng, room, people, key, exchange, pool) -> dict:
@@ -232,6 +248,7 @@ def _bubble(talk, scene, rng, room, people, key, exchange, pool) -> dict:
         said = [(a, exchange[0]), (b, exchange[1])]
     a, b = said[0][0], said[1][0]
     values = fill_values(scene, a, rng, room, talk.data)
+    values.update({k: v for k, v in pool.extra.items() if k not in ("a", "b")})  # a fact's slots
     rest = [c for c in scene.positions if c not in (a, b)]
     values.update(a=sc.name_of(a), b=sc.name_of(b), other=sc.name_of(rng.choice(rest)))
     if scene.office and scene.office.get("who"):
