@@ -75,8 +75,10 @@ export function spotModel(P, gs, more, memory = SEATS) {
       const [x, y] = room.spots?.head ?? [fl[0] + fl[2] - 30, fl[1] + 30];
       put({ key: `h:${hid}`, kind: "head", id: hid, x, y, name: heads[hid]?.name ?? hid, portrait: heads[hid]?.portrait });
     }
-    for (const t of P.things.filter((t) => t.room === r.id)) {
-      put({ key: `t:${t.id}`, kind: "thing", id: t.id, x: t.at[0], y: t.at[1], name: t.name, use: t.desk ? "desk" : t.present ? "lectern" : "" });
+    const shown = new Set(gs.product?.spots || []); // product things show when web/product.py lists them
+    for (const t of P.things.filter((t) => t.room === r.id && (!t.product || shown.has(t.id)))) {
+      put({ key: `t:${t.id}`, kind: "thing", id: t.id, x: t.at[0], y: t.at[1], name: t.name,
+        use: t.desk ? "desk" : t.present ? "lectern" : t.product ? `product-${t.product}` : "", flag: productFlag(t, gs) });
     }
     // Keep clear of where a problem or head would stand even when there is
     // none, so the places never change with what the room holds today.
@@ -92,6 +94,14 @@ export function spotModel(P, gs, more, memory = SEATS) {
   return out;
 }
 
+/** A marker on a product thing that wants the player: no brief yet, a decision, a visitor. */
+function productFlag(t, gs) {
+  const p = gs.product;
+  if (!p) return "";
+  if (t.product === "board") return !p.brief ? "Brief" : p.decision ? "Decide" : "";
+  return t.product === "customer" ? "!" : "";
+}
+
 function face(spot) {
   if (spot.kind === "thing") return h("span.spot-face.spot-thing", {}, h("span.spot-glyph", { "aria-hidden": "true" }));
   return h("span.spot-face", {}, img(spot.portrait, ""));
@@ -105,6 +115,7 @@ function build(spot, onTap) {
   }, face(spot),
   spot.kind === "problem" || spot.kind === "roamer" ? h("span.spot-flag", {}, "!") : null,
   spot.kind === "head" ? h("span.spot-flag.head", {}, "Head") : null,
+  spot.kind === "thing" ? h("span.spot-flag.spot-pflag", { hidden: true }) : null,
   h("span.spot-seek", {}, "Looking for you"), h("span.spot-notice", { "aria-hidden": "true" }, "!"),
   h("span.spot-mood"), h("span.spot-sick", {}, "Off sick"), h("span.spot-name", {}, spot.name.split(",")[0]));
   return el;
@@ -181,6 +192,8 @@ export function createSpots(P, layers, { onTap }) {
       el.classList.toggle("sick", Boolean(s.sick));
       el.classList.toggle("seeking", s.key === seeker);
       el.querySelector(".spot-mood").title = MOOD_WORD[s.mood] ?? "";
+      const flag = el.querySelector(".spot-pflag"); // a product thing that wants the player
+      if (flag) { flag.textContent = s.flag || ""; flag.hidden = !s.flag; }
     }
     current = next;
   }
