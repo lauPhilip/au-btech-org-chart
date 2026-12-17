@@ -181,6 +181,9 @@ def test_the_catalog_lists_every_room_and_starter():
     cat = json.loads(play.catalog())
     assert len(cat["rooms"]) == 10 and len(cat["starters"]) == 4
     assert {r["opens"] for r in cat["rooms"]} >= {"start", "cto"}
+    # The title screen's badges say what each starter is strong against, from the chart.
+    strong = {c["id"]: [t["id"] for t in c["strong"]] for c in cat["starters"]}
+    assert strong["mette"] == ["audit", "shadow_ai"] and strong["jonas"] == ["tech_debt"]
 
 
 def test_a_battle_survives_a_reload():
