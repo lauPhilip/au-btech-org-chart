@@ -149,48 +149,6 @@ rasmus:
 
 # Not yet rewritten to docs/voices.md:
 
-soren:
-  greet:
-    - Hello. If this is about the budget, the answer is probably no. Sit down anyway.
-    - Ah. A visitor. I'll pretend this is in the plan.
-    - Good to see you. Mind the folders, they're in an order only I understand.
-  approach:
-    - "Ah. You must be the one spending the money. Come here a moment."
-    - "Excuse me. Yes, you. Have you got a minute for the controller?"
-    - "Hello. I've been expecting you. I've been expecting your expenses, anyway."
-  focused: ["Reconciling. It's like a crossword, except the answers cost money.", "Somebody expensed a fruit basket as 'tooling'. I admire the effort."]
-  chatty: ["{other} thinks I'm stingy. I just like every krone to come home safely at night.", There's cake in the budget this month. Don't tell anyone I put it there.]
-  busy: ["Month-end. Talk to me on the first, I'll be a different man.", "I have eleven spreadsheets open and they all disagree."]
-  stressed: ["The forecast moved again. Nobody told me why. That's the part I mind.", "I'm not worried. I'm just recounting everything twice."]
-
-lin:
-  greet:
-    - Oh, hi! Give me one second, I'm saving. Twice.
-    - Hello. I've built a little model of when people drop by. You're early.
-    - Hi! Do you want the short answer or the one with a chart?
-  approach:
-    - "Oh! Hi! You're the project lead, right? I've modelled you as 'likely to drop by'."
-    - "Hey, hang on! Do you have a second? I've got a chart."
-    - "Hi! Sorry, I've been meaning to say hello since you started."
-  focused: ["Three scenarios done. The fourth one is the scary one.", "I'm modelling cash flow. And, separately, the canteen queue."]
-  chatty: ["I worked out the best time to get lunch. It's eleven forty-two.", "{other} said my model was overkill. Then they asked for a copy."]
-  busy: ["The board wants the numbers by four. The numbers want more time.", "Can't stop, the sensitivity analysis is very sensitive today."]
-  stressed: ["My model and Søren's model disagree, and I think mine is right. That's stressful.", "I've got a spreadsheet with forty tabs and one of them is lying to me."]
-
-birgitte:
-  greet:
-    - Hello. Before you say anything, have you signed the NDA? I'm joking. Mostly.
-    - Ah, hello. I've just read forty pages so you don't have to.
-    - Hi. You look like someone about to sign something. Let me see it first.
-  approach:
-    - "One moment, please. You're the one starting a project? Let's talk before you sign anything."
-    - "Hello! Wait. Have you read the project charter? Properly?"
-    - "Ah, the new project lead. Come here, I have a small print question for you."
-  focused: ["Clause fourteen says one thing and clause nine says the opposite. Fun.", "I'm reading the small print. There's always more small print."]
-  chatty: ["Did you know our cleaning contract has a penalty clause for dust? I love this job.", "{other} asked me to 'just glance' at a contract. Glancing is how lawsuits start."]
-  busy: ["Contract due at noon and the other side has sent version eleven.", "I'll be with you as soon as the lawyers in Hamburg stop emailing."]
-  stressed: ["Somebody signed a supplier deal without me. I found out from the supplier.", "I've read the same paragraph six times and I still don't like it."]
-
 kasper:
   greet:
     - Hey. Want to see something cool? The model is ninety-four percent accurate. On something.
