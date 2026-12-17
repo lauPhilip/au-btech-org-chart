@@ -12,7 +12,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
-from . import campaign_save, fatigue, quarter_log, readiness
+from . import campaign_save, fatigue, quarter_log, readiness, shocks, stories
 from .attacks import agm_types
 from .battle import Battle
 from .campaign_content import CampaignSpec, load_campaign
@@ -39,6 +39,8 @@ class Campaign(RecruitMixin):
     fatigue: dict[str, int] = field(default_factory=dict)  # id -> tiredness (fatigue.py)
     readiness: int = 0  # the product, 0 to 100 (readiness.py)
     stats: dict = field(default_factory=dict)  # counts for the final debrief
+    stories: dict = field(default_factory=dict)  # id -> personal story state (stories.py)
+    shocks: dict = field(default_factory=dict)  # active, done and log (shocks.py)
     result: str | None = None
     pending: dict | None = field(default=None, repr=False)
 
@@ -133,6 +135,7 @@ class Campaign(RecruitMixin):
         self._check_open(needs_time=False)
         if not 1 <= len(ids) <= self.spec.max_squad or len(set(ids)) != len(ids):
             raise ValueError(f"a squad has one to {self.spec.max_squad} different colleagues")
+        shocks.check_squad(self, ids)
         if any(cid not in self.roster for cid in ids):
             raise ValueError("only recruited colleagues can join the squad")
         self.squad = list(ids)
@@ -196,8 +199,12 @@ class Campaign(RecruitMixin):
         if pending["mode"] == "agm":  # the board looks at how ready the product is
             scale *= readiness.agm_scale(self)
         battle = Battle.start(self.spec.content, self.squad_levels(), phases,
-                              seed=self.rng.randrange(2**31), scale=scale,
+                              seed=self.rng.randrange(2**31), scale=scale * shocks.scale(self, phases),
                               tired=fatigue.tired_map(self))
+        stories.prepare(self, battle)
+        if pending["mode"] == "agm":  # colleagues whose story came true speak up
+            battle.opening += stories.agm_lines(self, battle)
+            battle.log = list(battle.opening)
         fatigue.note_start(self, battle)
         self.pending = {**pending, "battle": battle}
         return battle
@@ -234,8 +241,9 @@ class Campaign(RecruitMixin):
                 events += self._gain_xp(member.spec.id, reward)
         if mode == "head" and won:
             events += self._beat_head(key)
+        events += stories.after_encounter(self, battle, mode, key, weeks_before)
         quarter_log.encounter(self, battle, mode, key)
-        return events
+        return events + shocks.after_encounter(self, battle, mode, key, weeks_before)
 
     def _gain_xp(self, cid: str, amount: int) -> list[dict]:
         before = self.level(cid)
