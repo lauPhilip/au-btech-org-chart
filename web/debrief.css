@@ -7,7 +7,7 @@
 .dhead { display: grid; gap: 0.6rem; padding: clamp(1rem, 2vw, 2rem); border-radius: var(--radius);
   background: var(--navy); color: var(--paper); border-top: 6px solid var(--honey); }
 .dhead[data-result="lost"] { border-top-color: var(--operations); }
-.dhead .eyebrow { color: #C9CFDD; }
+.dhead .eyebrow { color: #C9CFDD; font-size: max(15px, var(--t-sm)); }
 .dhead h1 { font-size: clamp(1.9rem, 3.6vw, 3.6rem); font-weight: 800; }
 .dlead { font-size: 1.15rem; max-width: 50rem; }
 .dhead .fine { color: #C9CFDD; }
@@ -15,12 +15,12 @@
 .dfacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
   gap: 0.5rem; margin: 0.4rem 0 0; }
 .dfacts div { padding: 0.6rem 0.8rem; border-radius: 0.35rem; background: rgba(246, 240, 228, 0.1); }
-.dfacts dt { font-size: 0.8rem; color: #C9CFDD; }
+.dfacts dt { font-size: max(15px, var(--t-sm)); color: #C9CFDD; }
 .dfacts dd { margin: 0; font-family: var(--head); font-size: 1.35rem; font-weight: 700; }
 
 .dtools { display: flex; flex-wrap: wrap; align-items: end; gap: 0.6rem; padding: 0.8rem 1rem;
   border-radius: var(--radius); background: var(--paper-2); border: 1px solid var(--line); }
-.dname { display: grid; gap: 0.2rem; font-size: 0.85rem; font-weight: 600; flex: 1 1 14rem; max-width: 22rem; }
+.dname { display: grid; gap: 0.2rem; font-size: max(15px, var(--t-sm)); font-weight: 600; flex: 1 1 14rem; max-width: 22rem; }
 .dname input { min-height: var(--tap); padding: 0.4rem 0.7rem; font: inherit; font-size: 1rem; font-weight: 400;
   border: 2px solid var(--navy); border-radius: var(--radius); background: #FFFDF8; color: var(--ink); }
 .dtools-gap { flex: 1 1 0; }
@@ -31,14 +31,14 @@
   box-shadow: 0 2px 0 rgba(28, 39, 64, 0.06); }
 .dpanel h2 { font-size: 1.25rem; padding-right: 2.6rem; }
 .dpanel-num { position: absolute; top: 0.7rem; right: 0.9rem; font-family: var(--head); font-weight: 800;
-  font-size: 1.5rem; color: var(--honey); }
+  font-size: 1.5rem; color: #8A6414; } /* a dark honey: 5.3:1 on the panel */
 .dchart-box { width: 100%; min-height: 4rem; font-size: 1rem; }
 .dchart-box svg { display: block; max-width: 100%; height: auto; overflow: visible; }
 .dsentence { font-family: var(--head); font-size: 1.08rem; font-weight: 600; line-height: 1.3;
   padding-left: 0.8rem; border-left: 4px solid var(--honey); }
-.dnumbers summary { cursor: pointer; font-size: 0.85rem; color: var(--muted); min-height: var(--tap);
+.dnumbers summary { cursor: pointer; font-size: max(15px, var(--t-sm)); color: var(--muted); min-height: var(--tap);
   display: flex; align-items: center; }
-.dnumbers p { font-size: 0.9rem; }
+.dnumbers p { font-size: max(15px, var(--t-sm)); }
 
 .dquestions { display: grid; gap: 0.6rem; padding: clamp(1rem, 2vw, 2rem); border-radius: var(--radius);
   background: var(--paper-2); border-left: 6px solid var(--blue); }
