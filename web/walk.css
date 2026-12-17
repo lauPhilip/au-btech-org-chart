@@ -132,6 +132,7 @@ kbd { font: inherit; font-size: 0.78em; padding: 0 0.45em; border-radius: 0.3em;
   background: var(--paper); border-top: 5px solid var(--honey); box-shadow: 0 -10px 30px rgba(28, 39, 64, 0.3);
   animation: slideup 0.28s ease-out; }
 @keyframes slideup { from { transform: translateY(40%); opacity: 0; } }
+.dialogue[data-size="tall"] { max-height: 92%; }
 .dlg-art img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 15%; border-radius: var(--radius);
   border-bottom: 6px solid var(--disc, var(--navy)); }
 .dlg-art .dlg-scene { aspect-ratio: 4 / 3; border-bottom-color: var(--blue); }
