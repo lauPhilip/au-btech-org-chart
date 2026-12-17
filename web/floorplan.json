@@ -7,6 +7,14 @@
   "speed": 200,
   "reach": 76,
   "notice": 130,
+  "clock": {
+    "about": "The office clock (web/clock.js): one slot of the day passes every slot_seconds of time on the map, paused during conversations, encounters and the introduction. People who change room walk there at walk_pace times slower than the player, setting off stagger seconds apart. Every idle_seconds someone may take a small idle step of up to idle_radius map units.",
+    "slot_seconds": 45,
+    "walk_pace": 2,
+    "stagger": 0.8,
+    "idle_seconds": 4,
+    "idle_radius": 10
+  },
   "start": "reception",
   "entrance": null,
   "rooms": {
@@ -177,7 +185,7 @@
     "stressed": "Honestly, this week is a lot. Glad you stopped by."
   },
   "locked": "Opens after {head}",
-  "help": "Tap the map or a room to walk there, or use the arrow keys or WASD. People who notice you come over to talk; walk up to anyone else and press E. Each room you walk into moves the day on by one slot; walking never uses up weeks.",
+  "help": "Tap the map or a room to walk there, or use the arrow keys or WASD. People who notice you come over to talk; walk up to anyone else and press E. The day moves on by itself while you are on the map, and people come and go; it never uses up weeks.",
   "art": {
     "href": "art/scenes/site-map.jpg",
     "width": 1600,
