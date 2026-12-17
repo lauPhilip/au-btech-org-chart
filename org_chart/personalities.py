@@ -105,7 +105,8 @@ def reaction(cid: str, delta: int) -> str:
     if delta > -2:
         return "calm"
     hurts = [rules()["traits"][t]["hurt"] for t in of(cid).traits]
-    return "worried" if hurts.count("withdraws") >= hurts.count("bristles") else "annoyed"
+    top = max(("withdraws", "bristles"), key=lambda h: (hurts.count(h), h == hurts[0]))
+    return "worried" if top == "withdraws" else "annoyed"  # a tie goes by their first trait
 
 
 # -- battle quirks (called from relationships.py) -----------------------------------

@@ -1,0 +1,70 @@
+# How each colleague takes the tone the player used: one short line before
+# their actual answer, written to docs/voices.md. Whether it lands, and the
+# trust it moves, comes from their traits in personalities.yaml, so a line
+# here should match: Freja does not enjoy being talked at bluntly, Rasmus
+# does. A tone given as {warm_plus: [...], otherwise: [...]} picks lines by
+# whether they trust the player at least Warm (Søren's jokes). When a tone
+# lands badly the colleague withdraws or bristles and gives no answer at all.
+
+jonas:
+  warm: ["That's kind of you. I'm all right, really.", "Thanks. It's nice to be asked, you know.", "Lovely. I'll take that."]
+  direct: ["Right. Straight to it, then.", "Fair enough. No napkin for this one.", "Mm. Bit brisk, but fine."]
+  curious: ["Ah, now you're asking. Let me draw it for you.", "Good question. Hand me that napkin.", "You'd be surprised. Sit down a second."]
+  joking: ["Ha. The machine would agree with you.", "That's very good. I'm stealing that for the late shift.", "Ha! Go on, then."]
+freja:
+  warm: ["Thanks. I'm fine.", "Okay. That's nice of you.", "Mm. Appreciated. Mostly fine."]
+  direct: ["...Right.", "Okay. Noted. Headphones back on.", "Sure. I'll put it in a message."]
+  curious: ["Actually, yes. Good question.", "Huh. Nobody asks that. Okay.", "Oh. Since you ask."]
+  joking: ["...Hm.", "Was that a joke? Okay.", "I'll laugh later. In a message."]
+amira:
+  warm: ["Oh, that's lovely of you. Honestly, it makes my day.", "Aw, thank you. You're very good at this, you know.", "That's so kind. Leave the worrying to me."]
+  direct: ["Oh. Right. Of course. Sorry.", "Absolutely, yes. I'll... sort it.", "Gosh. Okay. Leave it with me."]
+  curious: ["Ooh, I'm glad you asked!", "Do you want the honest version? Course you do.", "Now that's a question I can work with."]
+  joking: ["Ha! Stop it, I'm meant to be on a call.", "You're terrible. I love it.", "Ha! Don't tell the Aarhus client."]
+mikkel:
+  warm: ["Cheers. Means a lot, that.", "Ah, you're a good one. I'll tell the buyers.", "Thanks, mate."]
+  direct: ["Done. Consider it done.", "Straight to business. I respect it.", "Right you are."]
+  curious: ["Funny you ask. I know a guy who asked the same.", "Good question. Let me tell you a story.", "Now, that depends who you ask."]
+  joking: ["Ha! That's going in my trade fair speech.", "Mate. Brilliant. Doing that at lunch.", "Ha! You'd do well in sales."]
+soren:
+  warm: ["That's decent of you.", "Thank you. It's noted. Not in the budget, but noted.", "Kind. Unnecessary, but kind."]
+  direct: ["Good. Precisely the right question.", "I prefer it put that way.", "Finally, someone who gets to the point."]
+  curious: ["A fair question. Let me be exact.", "Interesting. Most people don't ask.", "Hm. I'll give you the real number."]
+  joking:
+    warm_plus: ["Ha. That's good. I'll allow it.", "That's almost funny. Almost. Ha.", "Careful. I might start liking you."]
+    otherwise: ["Hm.", "Is that a joke? It's not in the budget.", "I'll pretend I didn't hear that."]
+lin:
+  warm: ["Thanks. That's nice to hear, actually.", "Oh. Thank you. I wasn't expecting that.", "That helps. Really."]
+  direct: ["The model is fine, if that's what you're implying.", "I did check that. Twice.", "Technically, that's not quite fair."]
+  curious: ["Oh, now that's a good question. Let me open tab four.", "I modelled exactly that, actually.", "Do you want the short version or scenario three?"]
+  joking: ["Ha. Very funny. It is not overkill.", "The model doesn't find that funny either.", "I'll add it to the risks tab."]
+mette:
+  warm: ["Thank you. That's considerate.", "That's kind. I'm well, thank you.", "I appreciate you asking."]
+  direct: ["Good. I prefer it said plainly.", "Precisely. Thank you for being clear.", "That's the right question to ask."]
+  curious: ["That's worth asking. Let me be exact.", "I'm glad someone asked. In writing, ideally.", "Good. Questions first, sign-off later."]
+  joking: ["I see.", "Mm. I'd rather we kept this documented.", "Very good. Shall we get back to it?"]
+birgitte:
+  warm: ["That's kind of you. In principle, I'm fine.", "Thank you. Strictly speaking, that helps.", "How nice. No caveats on that one."]
+  direct: ["Good. Clear terms. I like clear terms.", "In principle, yes. Let me be precise.", "Finally, a plain question."]
+  curious: ["Now, that depends on clause nine. Let me explain.", "Interesting question, subject to the small print.", "I've been waiting for someone to ask."]
+  joking: ["I see. Is that... a joke? Provided that it is.", "Mm. Not as drafted.", "I'll pretend that was off the record."]
+rasmus:
+  warm: ["Yeah, yeah. I'm fine. What do you need?", "Nice of you. Now, the board.", "Fine. Can we get to it?"]
+  direct: ["Good. First, then, done. I like it.", "That's how you ask. Here's the answer.", "Straight question. Straight answer."]
+  curious: ["Hm. Why do you ask?", "That's a long one. Short version?", "Ask me on Tuesday."]
+  joking: ["Ha. Put it on the board.", "Funny. Line two would laugh.", "Ha! Right. Back to work."]
+nadia:
+  warm: ["That's lovely of you. And how are you, really?", "Thank you. You do that well, you know.", "That means a lot. Tea?"]
+  direct: ["Okay. Can I ask why you want to know?", "Sure. And what's behind the question?", "Right. Let's talk properly, though."]
+  curious: ["Oh, I like that you asked. Sit down.", "Good question. What made you think of it?", "Now we're talking. Tea first?"]
+  joking: ["Ha. You're in a good mood. How come?", "That's nice. Biscuit?", "Ha. Someone's had a good week."]
+kasper:
+  warm: ["Yeah, I'm good. Obviously.", "Thanks. I'm fine. Ninety-four percent fine.", "All good. Never better."]
+  direct: ["Love it. Ask me anything.", "Finally. Let's ship it.", "That's the spirit. Here's the answer."]
+  curious: ["Long story. Do you know what a loss curve is?", "Hm. It's complicated. Technically.", "Okay, but do you have an hour?"]
+  joking: ["Ha! The model saw that coming.", "Ha. Good one. I'll train on it.", "Ha! Put that on a slide."]
+priya:
+  warm: ["Fine.", "Mm. Thanks.", "Noted."]
+  direct: ["Good question. Here's the answer.", "Yes. Plainly put. Thank you.", "Right. No small talk. Perfect."]
+  curious: ["You actually want to know? Okay.", "That's in the lineage notes. But fine.", "Hm. Good question."]
+  joking: ["That's a good one. Dry. I like it.", "Ha. Logged.", "Funny. Don't put it in prod."]

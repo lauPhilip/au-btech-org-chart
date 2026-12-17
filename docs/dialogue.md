@@ -56,7 +56,15 @@ When the map's noticing mechanic brings someone over, call `approach`. A colleag
 
 When the player walks up and presses Talk, call `greet` instead. Colleagues answer with a personal greeting and then one remark, weighted towards fresh news (a head just won over, a problem beaten or lost, a problem avoided, a new recruit, someone burnt out, a misfire), their mood, a current office event and the people they get on or bicker with, and away from plainer remarks about the room, the time of day, the day of the week and how close the trade fair is.
 
-The options for a team member are always "How are you holding up?" plus two of "What do you make of the next problem?", "How is everyone getting on?" and "Any news?", then "See you later." After a reply, the option just used is dropped from the list.
+The options for a team member come in the player's own words and in a tone of voice (see "Talking with a tone" below): a check-in written for the situation they are in, plus up to two of the next problem, the team and the news, each in a different tone, then "See you later." An outsider gets Join, the news in one tone and "See you later." After a reply, the topic just used is dropped from the list. "See you later" always closes the panel.
+
+## Talking with a tone
+
+Every option for a team member is a topic said in one of four tones: warm, direct, curious or joking. Its id is `<topic>~<tone>` (for example `how~direct`), and it carries `tone`, `tone_label` (shown as a small tag on the button) and `topic`. The words are in `org_chart/content/dialogue_tones.yaml`: the check-in (`how`) is written for the most pressing thing about the colleague, in this order: a misfire, a lost or won fight, the week's shock, being exhausted or tired, the bench, being new, their story getting somewhere, and otherwise their mood. So a benched Kasper is asked "I've had you on the bench for three weeks, Kasper. I haven't forgotten you." in a warm voice, or "Tidied the stationery cupboard yet?" in a joking one. `org_chart/dialogue_tone.py` picks the topics and tones on the talk stream, so it is seeded and changes nothing.
+
+How the tone lands comes from the colleague's traits (docs/personalities.md). The reply to a toned option starts with a reaction line from `dialogue_tones_replies.yaml`, written to each voice, and carries `reaction` (pleased, calm, worried or annoyed) for the portrait, a `trust` effect `{"type": "trust", "who", "amount", "why"}`, and then their answer to the topic as before. A tone that lands badly enough (-3 or worse) gets no answer at all: Freja asked bluntly says "...Right." and puts her headphones back on, and the only option left is to leave. A check-in only lifts morale if it pleased them. Trust moves at most once per colleague per slot of the office clock, so asking the same thing twice does not farm it. The map sends the `trust` effect to `play.do({action: "effects"})`, which applies it through `org_chart/trust.py` and returns its written line.
+
+Lines in the colleague, memory and remember pools can now be written for trust: `dialogue_memory.py` adds `trust_cold`, `trust_wary`, `trust_warm` and `trust_loyal` for the speaker's trust band (Neutral has none), so a `{text, needs: [trust_loyal]}` line is only said by someone who would back you.
 
 ## Effects
 
