@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 
 import yaml
 
+from . import personalities
 from .types import Discipline, ProblemType
 
 if TYPE_CHECKING:
@@ -130,7 +131,7 @@ def start(battle: "Battle") -> list[dict]:
         label = (f"{who[0]} and the squad" if pair.partner == "any" else names(who))
         events.append({"kind": "pair", "pair": pair.name, "who": label,
                        "friction": pair.kind == "friction", "effect": pair.effect})
-    return events
+    return events + personalities.start(battle)  # and each colleague's own quirk
 
 
 def power(battle: "Battle", who: "Colleague", move: "Move") -> float:
@@ -147,7 +148,7 @@ def power(battle: "Battle", who: "Colleague", move: "Move") -> float:
         if fx.get("members_only") and who.spec.id not in bond.people:
             continue
         total += float(fx["power"])
-    return total
+    return total + personalities.power(battle, who, move)
 
 
 def factor(battle: "Battle", kind: str) -> float:
@@ -156,7 +157,7 @@ def factor(battle: "Battle", kind: str) -> float:
     for bond in battle.bonds:
         if kind in bond.pair.effects and _live(battle, bond):
             total *= float(bond.pair.effects[kind])
-    return total
+    return total * personalities.factor(battle, kind)
 
 
 def end_turn(battle: "Battle") -> list[dict]:

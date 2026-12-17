@@ -56,6 +56,8 @@ TEMPLATES = {
     "mentored": "{text}",
     "practice_over": "{text}",
     "agenda": "{text}",
+    # Personal quirks at the start of an encounter (personalities.py).
+    "quirk": "{text}",
     # Trust (trust.py, trust.yaml).
     "trust_up": "{text}",
     "trust_down": "{text}",
