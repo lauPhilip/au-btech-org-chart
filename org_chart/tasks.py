@@ -133,6 +133,23 @@ def helper(camp: "Campaign", task: dict, present) -> str | None:
 
 # -- doing a task -------------------------------------------------------------------
 
+def _capped(camp: "Campaign", effects: list[dict]) -> list[dict]:
+    """Tasks are small: what they add to readiness is capped each week (a setback
+    is never capped). Keeps the product's readiness about encounters."""
+    used = outcomes.state(camp).setdefault("task_readiness", {})
+    left = int(rules()["readiness_per_week"]) - used.get(str(camp.week), 0)
+    out = []
+    for fx in effects:
+        if fx["kind"] == "readiness" and fx["amount"] > 0:
+            fx = {**fx, "amount": max(0, min(left, int(fx["amount"])))}
+            left -= fx["amount"]
+            used[str(camp.week)] = used.get(str(camp.week), 0) + fx["amount"]
+            if not fx["amount"]:
+                continue
+        out.append(fx)
+    return out
+
+
 def _fill(camp: "Campaign", text: str, task: dict, hid: str | None) -> str:
     return text.format(who=camp._name(task["who"]), helper=camp._name(hid) if hid else "")
 
@@ -169,7 +186,7 @@ def choose(camp: "Campaign", tid: str, choice: str, ctx: dict | None = None) -> 
     if c is None:
         raise ValueError(f"unknown choice {choice!r}")
     good = choice == "ask" or bool(c.get("good"))
-    effects = list(c.get("effects") or [])
+    effects = _capped(camp, list(c.get("effects") or []))
     if t["who"] in camp.roster:
         effects.append({"kind": "xp", "who": t["who"], "amount": rules()["xp_good" if good else "xp"]})
     effects.append({"kind": "lesson", "id": tid})

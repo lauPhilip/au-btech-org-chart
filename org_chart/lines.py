@@ -52,6 +52,10 @@ TEMPLATES = {
     "fight_queued": "{text}",
     "value_revealed": "{text}",
     "lesson": "{text}",
+    # Workshops, mentoring and the AGM rehearsal (training.py).
+    "mentored": "{text}",
+    "practice_over": "{text}",
+    "agenda": "{text}",
 }
 
 
