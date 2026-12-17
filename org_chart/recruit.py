@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from . import quarter_log
 from .campaign_content import VALUES
 
 if TYPE_CHECKING:
@@ -59,6 +60,7 @@ class RecruitMixin:
         cid = self.talk["who"]
         spec = self.spec.content.colleagues[cid]
         events = [{"kind": "pitch", "value": value, "who": spec.name}]
+        quarter_log.pitch(self, cid, value, value == spec.values)
         if value == spec.values:
             self.talk = None
             return events + self._recruit(cid)

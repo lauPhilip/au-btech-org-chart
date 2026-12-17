@@ -9,6 +9,7 @@ from __future__ import annotations
 from org_chart import approach as approach_rules
 from org_chart import fatigue, readiness
 from org_chart.campaign_lines import PITCH_WORDS, debrief
+from org_chart.debrief import summary as quarter_report
 from org_chart.relationships import load_pairs
 from org_chart.content import RANK_LEVELS
 from org_chart.types import CHART, Discipline, ProblemType
@@ -274,4 +275,5 @@ def final(s) -> dict | None:
             "heads_total": len(camp.spec.content.heads), "weeks": camp.week,
             "weeks_total": camp.spec.quarter_weeks, "wins": won,
             "squad": [colleague(camp, c) | {"level": camp.level(c)} for c in camp.squad],
-            "team": len(camp.roster), "readiness": ready(camp), "debrief": debrief(camp)}
+            "team": len(camp.roster), "readiness": ready(camp), "debrief": debrief(camp),
+            "report": quarter_report(camp)}

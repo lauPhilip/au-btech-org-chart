@@ -12,7 +12,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
-from . import campaign_save, fatigue, readiness
+from . import campaign_save, fatigue, quarter_log, readiness
 from .attacks import agm_types
 from .battle import Battle
 from .campaign_content import CampaignSpec, load_campaign
@@ -152,12 +152,15 @@ class Campaign(RecruitMixin):
         self._check_open(needs_time=False)
         self._need_room(self.spec.problem_rooms[problem_id])
         problem = self.spec.content.problems[problem_id]
-        if any(h["problem"] == problem_id and h["result"] == "won" for h in self.history):
+        solved = any(h["problem"] == problem_id and h["result"] == "won" for h in self.history)
+        if solved:
             # Already solved once: walking past it again is not held against you.
+            quarter_log.avoided(self, problem_id, solved=True)
             return [{"kind": "avoided", "problem": problem.name, "solved": True}]
         self.avoided.append(problem.type.value)
-        return ([{"kind": "avoided", "problem": problem.name}]
-                + readiness.avoided(self, problem.name))
+        events = readiness.avoided(self, problem.name)
+        quarter_log.avoided(self, problem_id, solved=False)
+        return [{"kind": "avoided", "problem": problem.name}] + events
 
     def challenge(self, head_id: str) -> Battle:
         """Take on a department head in their room."""
@@ -210,6 +213,7 @@ class Campaign(RecruitMixin):
         won = battle.result == "won"
         if mode == "agm":
             self.result = "won" if won else "lost"
+            quarter_log.encounter(self, battle, mode, key)
             return [{"kind": "agm_won" if won else "agm_lost"}]
 
         events: list[dict] = []
@@ -230,6 +234,7 @@ class Campaign(RecruitMixin):
                 events += self._gain_xp(member.spec.id, reward)
         if mode == "head" and won:
             events += self._beat_head(key)
+        quarter_log.encounter(self, battle, mode, key)
         return events
 
     def _gain_xp(self, cid: str, amount: int) -> list[dict]:
