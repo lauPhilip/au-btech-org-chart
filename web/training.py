@@ -67,7 +67,8 @@ def view(s) -> dict:
             "early": {"why": training.early_why(camp), "weeks": camp.weeks_left,
                       "bonus": training.early_bonus(camp),
                       "confirm": outcomes.rules()["early_agm"]["confirm"].format(
-                          weeks=camp.weeks_left, bonus=training.early_bonus(camp))}}
+                          weeks=f"{camp.weeks_left} week{'' if camp.weeks_left == 1 else 's'}",
+                          bonus=training.early_bonus(camp))}}
 
 
 def _late(s, key: str) -> str:
@@ -158,9 +159,17 @@ def _begin(s, battle, events, title: str) -> str:
 
 
 def _fresh(s) -> None:
-    """A practice fight lost to a reload is forgotten, and costs nothing."""
+    """A practice fight with no battle behind it is charged like walking away."""
     if outcomes.state(s.camp).get("practice") and _practice is None:
-        training.drop_practice(s.camp)
+        training.forfeit_practice(s.camp)
+
+
+def forfeit(s) -> list[dict]:
+    """After loading a save: a practice fight that was going on is forfeited
+    (one of the week's sessions, no experience), never replayed for free."""
+    global _practice
+    _practice = None
+    return training.forfeit_practice(s.camp)
 
 
 def _workshop(s, req: dict) -> str:
