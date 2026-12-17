@@ -149,48 +149,6 @@ rasmus:
 
 # Not yet rewritten to docs/voices.md:
 
-amira:
-  greet:
-    - There you are! I was just telling a client how lucky we are to have you.
-    - Hello, hello. Coffee? I'll walk you to the machine.
-    - Ah, my favourite project lead. Don't tell the others I said that.
-  approach:
-    - "Hello! You must be the new project lead. I've heard wonderful things. Well, things."
-    - "There you are! Come here, I want to introduce myself properly."
-    - "Oh, perfect, I was hoping to bump into you."
-  focused: ["I'm writing a quote. If I round it the wrong way, Søren will find me.", "Shh, client on hold. They think I'm checking the warehouse."]
-  chatty: ["I may have promised a sample by Thursday. It's fine. It's probably fine.", "{other} says I promise things a day too early. I say I'm optimistic on a schedule."]
-  busy: ["Three calls back to back. Walk and talk?", "The Aarhus account wants everything yesterday. I said we'd do it the day before."]
-  stressed: ["Brickworks Nord quoted under us again. I don't know how they make money.", "I've smiled on four calls this morning. My face needs a rest."]
-
-mikkel:
-  greet:
-    - Hey! You know the man who runs the garden centre in Herning? Great guy. Anyway, hello.
-    - Hi there. I was just about to ring you. Well, someone like you.
-    - Hello! Have you met my new lead? Lovely company, has a spaniel.
-  approach:
-    - "Hey! You're new, right? I know everyone, so I'd know. Mikkel. Sales."
-    - "Hi! Hang on, let me guess your name. No, tell me, it's quicker."
-    - "Oi, project lead! Got a second? I've got a story about a spaniel."
-  focused: ["I'm going through the contact list. Every name is a coffee waiting to happen.", "Trying to remember the name of the buyer's dog. It matters, trust me."]
-  chatty: ["I know everyone at the trade fair. Not well, but by first name.", "{other} bet me I couldn't get a meeting with the Odense chain. I got lunch."]
-  busy: ["Phone's ringing. Phone's always ringing. That's a good sign.", "Got a demo in an hour and the projector cable has walked off again."]
-  stressed: ["Two leads went cold this week. I'm going to warm them up with pastries.", "Nobody's returning my calls. That never happens. I'm a bit rattled."]
-
-nadia:
-  greet:
-    - Hi! How are you, really? You can say 'fine', but I'll know.
-    - Hello. Come in, I've got tea and about ten minutes.
-    - Oh, good, I was hoping to catch you. How's the team?
-  approach:
-    - "Hi! You're new. I make a point of saying hello to everyone new. So, hello!"
-    - "Hey, wait up. How are you settling in? Really?"
-    - "Oh, there you are. I've been meaning to check in on you."
-  focused: ["I'm planning the training day. Nobody likes the trust exercise, so it's out.", "Going through the one-to-ones. Most people are fine. I'm checking on the rest."]
-  chatty: ["{other} has gone a bit quiet this week. I'll pop by later.", The secret to a good team is snacks and being listened to. Mostly the second one.]
-  busy: ["Two interviews and an onboarding before lunch. Can we talk at three?", "I'm in back-to-backs, but I always have a minute for a check-in."]
-  stressed: ["Everyone's tired at once this week. I can't be in every room.", "I'm looking after everyone and nobody's looking after me. I'll survive."]
-
 soren:
   greet:
     - Hello. If this is about the budget, the answer is probably no. Sit down anyway.

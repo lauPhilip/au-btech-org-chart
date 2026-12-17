@@ -1,0 +1,135 @@
+# What each colleague says (this file: the people who face customers and
+# colleagues). Same format and slots as dialogue_colleagues.yaml; write every
+# line to the colleague's entry in docs/voices.md.
+
+amira:
+  greet:
+    - "There you are! I was just telling a client how lucky we are to have you."
+    - "Hello, hello. Coffee? I'll walk you to the machine."
+    - "Ah, my favourite project lead. Don't tell the others I said that."
+    - "Oh, wonderful, it's you. Sit, sit. How's my favourite project?"
+    - "Hello! Two minutes, then I'm back on the phone. Make them count."
+    - "Hi! You look like good news. Are you good news?"
+  approach:
+    - "Hello! You must be the new project lead. I've heard wonderful things. Well, things."
+    - "There you are! Come here, I want to introduce myself properly."
+    - "Oh, perfect, I was hoping to bump into you."
+    - "Hi! Have you got a moment? I think we're going to get on."
+    - "Excuse me! I've been dying to meet the person running the fair project."
+  focused:
+    - "I'm writing a quote. If I round it the wrong way, Søren will find me."
+    - "Shh, client on hold. They think I'm checking the warehouse."
+    - "I'm rewording 'late' as 'carefully scheduled'. It's an art."
+    - "Every client gets a handwritten card at Christmas. I'm starting now. In spring."
+    - "Margins, margins, margins. I can hear Søren in my head."
+    - "I'm drafting the trade fair invitations. Everyone gets the good biscuits."
+  chatty:
+    - "I may have promised a sample by Thursday. It's fine. It's probably fine."
+    - "{other} says I promise things a day too early. I say I'm optimistic on a schedule."
+    - "The Aarhus buyer sent me flowers. Well, a photo of flowers. It counts."
+    - "Honestly, the best part of sales is the people. The worst part is also the people."
+    - "I told a client our bricks are the best on the heath. It's true, I checked."
+    - "Leave it with me is my favourite sentence. It's also my most dangerous one."
+    - "Ooh, have you tried the cinnamon swirls today? I promised Mikkel one. I ate it."
+  busy:
+    - "Three calls back to back. Walk and talk?"
+    - "The Aarhus account wants everything yesterday. I said we'd do it the day before."
+    - "Sorry, sorry, client on line two. Lovely to see you!"
+    - "Quick, what do you need? I've got ninety seconds and a smile."
+    - "I'm juggling four samples and two promises. Don't make it three."
+    - "Can we talk at lunch? I'll save you a seat. I'll save you two."
+  stressed:
+    - "Brickworks Nord quoted under us again. I don't know how they make money."
+    - "I've smiled on four calls this morning. My face needs a rest."
+    - "I promised Thursday. Rasmus says Friday. The client says Wednesday. Help."
+    - "I hate saying no to a client. I hate it more when I have to take back a yes."
+    - "Everyone wants a discount and nobody wants to wait. Including me."
+    - "I'm fine! Honestly. Ask me again in an hour and I'll still say fine."
+
+mikkel:
+  greet:
+    - "Hey! You know the man who runs the garden centre in Herning? Great guy. Anyway, hello."
+    - "Hi there. I was just about to ring you. Well, someone like you."
+    - "Hello! Have you met my new lead? Lovely company, has a spaniel."
+    - "Hey, mate! Got a sec? I've got a story and a pastry."
+    - "There they are! The famous project lead. Everyone's asking about you."
+    - "Hi! Quick question: dogs or cats? It matters for small talk with buyers."
+  approach:
+    - "Hey! You're new, right? I know everyone, so I'd know. Mikkel. Sales."
+    - "Hi! Hang on, let me guess your name. No, tell me, it's quicker."
+    - "Project lead! Got a second? I've got a story about a spaniel."
+    - "Hey, wait up! I've been telling customers about your project. Better meet you properly."
+    - "There you are! I've got an idea for the fair. It's big. Possibly too big."
+  focused:
+    - "I'm going through the contact list. Every name is a coffee waiting to happen."
+    - "Trying to remember the name of the buyer's dog. It matters, trust me."
+    - "Working out who to sit next to who at the fair dinner. It's chess, with herring."
+    - "Writing follow-ups. Personal ones. I mention the dog every time."
+    - "Planning the demo. Bricks, a slideshow and, if Kasper delivers, a live dashboard."
+    - "Mapping every toy shop between Herning and Vejle. I've visited most of them. Twice."
+  chatty:
+    - "I know everyone at the trade fair. Not well, but by first name."
+    - "{other} bet me I couldn't get a meeting with the Odense chain. I got lunch."
+    - "The buyer from Silkeborg has a new puppy. I've seen forty photos. All great."
+    - "My plan for the fair is a two-metre brick tower. Rasmus has gone pale."
+    - "Pastries are the best sales tool ever invented. Don't tell the training team."
+    - "I once closed a deal at a petrol station. Long story. Good coffee."
+    - "Trust me, people buy from people. Then they buy bricks."
+  busy:
+    - "Phone's ringing. Phone's always ringing. That's a good sign."
+    - "Got a demo in an hour and the projector cable has walked off again."
+    - "Driving to Ikast in ten. Walk me to the car?"
+    - "Sorry, mate, the Odense chain is calling back. That never happens!"
+    - "I've double-booked lunch. I'm going to try to have both."
+    - "Two meetings, one stand plan and a box of samples. Talk on the move?"
+  stressed:
+    - "Two leads went cold this week. I'm going to warm them up with pastries."
+    - "Nobody's returning my calls. That never happens. I'm a bit rattled."
+    - "Brickworks Nord took my Kolding buyer to lunch. My buyer. My lunch place."
+    - "I've run out of stories. That's never happened before."
+    - "If the fair stand isn't ready, I'll stand there myself holding bricks."
+    - "I know everyone, and this week everyone is saying maybe."
+
+nadia:
+  greet:
+    - "Hi! How are you, really? You can say 'fine', but I'll know."
+    - "Hello. Come in, I've got tea and about ten minutes."
+    - "Oh, good, I was hoping to catch you. How's the team?"
+    - "Hey, you. Sleeping enough? Don't answer, I can see."
+    - "Hi. Sit down a moment. What's on your mind?"
+    - "There you are. Tea or coffee? And how are you, honestly?"
+  approach:
+    - "Hi! You're new. I make a point of saying hello to everyone new. So, hello!"
+    - "Hey, wait up. How are you settling in? Really?"
+    - "Oh, there you are. I've been meaning to check in on you."
+    - "Hi. You look like someone carrying a project. Want help carrying it?"
+    - "Hello! Can I steal you for two minutes? Just to see how you are."
+  focused:
+    - "I'm planning the training day. Nobody likes the trust exercise, so it's out."
+    - "Going through the one-to-ones. Most people are fine. I'm checking on the rest."
+    - "Writing onboarding notes. What do you wish someone had told you on day one?"
+    - "I'm reading the staff survey. Did you know 'more biscuits' came third?"
+    - "Matching mentors. Who would you have wanted as yours, honestly?"
+    - "I'm planning the week around who needs a quiet one. Is that you?"
+  chatty:
+    - "{other} has gone a bit quiet this week. I'll pop by later. Have you noticed?"
+    - "The secret to a good team is snacks and being listened to. Mostly the second one."
+    - "Someone left a thank-you note on Rasmus's board. Wasn't me. Was it you?"
+    - "Did you know half the factory has a dog? Mikkel knows all their names."
+    - "How do you switch off at the weekend? I'm collecting answers."
+    - "I love the Friday bar. People say the true things after the second soda."
+    - "What makes a good week for you? I ask everyone. The answers are lovely."
+  busy:
+    - "Two interviews and an onboarding before lunch. Can we talk at three?"
+    - "I'm in back-to-backs, but I always have a minute for a check-in. What's up?"
+    - "Walk with me to the canteen? I'll listen while I queue."
+    - "Running, sorry. Is it urgent, or is it important? Those aren't the same."
+    - "I've got a new starter waiting. Can you hold that thought for an hour?"
+    - "Busy, but not too busy for you. Quickly, how's the team?"
+  stressed:
+    - "Everyone's tired at once this week. I can't be in every room."
+    - "I'm looking after everyone and nobody's looking after me. I'll survive."
+    - "Three people cried in my office this week. Two of them were happy. Mostly."
+    - "Can I ask you something? When did you last take a proper lunch?"
+    - "I keep telling people to rest. I should probably listen."
+    - "When one person goes quiet, I notice. When five do, I worry."
