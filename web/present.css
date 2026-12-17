@@ -68,7 +68,7 @@
 .pr-card:hover { border-color: var(--honey); }
 .pr-card:focus-visible { outline: 3px solid var(--honey); outline-offset: 2px; }
 .pr-card.special { background: #FFF6DE; border-color: var(--honey); }
-.pr-unlock { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #8A6514; }
+.pr-unlock { font-size: var(--t-sm); font-weight: 700; color: #7A5A12; }
 .pr-answer { font-weight: 500; }
 
 .pr-confirm { position: absolute; inset: auto 0 0 0; z-index: 6; padding: 1rem var(--gap); background: var(--paper); color: var(--navy);
@@ -109,3 +109,6 @@
 }
 .projector .pr-line, .projector .pr-card { font-size: 1.1rem; }
 .projector .pr-card { border-width: 3px; }
+
+/* The full list of what happened, on tap under the short result (words.js resultSummary). */
+.pr-full { font-size: var(--t-sm); max-height: 30vh; overflow: auto; }

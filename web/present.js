@@ -6,6 +6,7 @@
 // the source of truth: this module only draws its replies and sends choices.
 
 import { h, img, fill, show, reducedMotion } from "./ui.js";
+import { resultSummary } from "./words.js";
 import { sfx } from "./walker.js";
 
 const $ = (id) => document.getElementById(id);
@@ -143,6 +144,7 @@ function ending(out) {
   sfx(t.mood >= 1 ? "win" : t.mood <= -1 ? "lose" : "click");
   run.done = true;
   const lines = [...(out.lines.filter((l) => l.kind === "present_end").map((l) => l.text)), ...(out.outcome?.lines || [])];
+  const summary = resultSummary(lines.map((text) => ({ cls: "plain", text })));
   fill(root(),
     h("div.pr-view.pr-over", { dataset: { audience: t.audience } },
       scenes(t.scene, t.mood),
@@ -150,7 +152,10 @@ function ending(out) {
         h("p.eyebrow", {}, agm ? "Your opening to the board" : t.title),
         h("h1", { id: "pr-title", tabindex: "-1" }, t.result.label),
         meter(t.mood),
-        h("ul.pr-outcome", {}, lines.map((l) => h("li", {}, l))),
+        // The few lines that matter, short; every line in full on tap (words.js).
+        h("ul.pr-outcome", {}, summary.shown.map((l) => h("li", {}, l.text))),
+        summary.cut ? h("details.disclosure", {}, h("summary", {}, `Everything that happened (${lines.length})`),
+          h("ul.pr-outcome.pr-full", {}, lines.map((l) => h("li", {}, l)))) : null,
         h("button.primary.pr-go", { type: "button", onclick: finish }, agm ? "Face the board" : "Back to the site"))));
   root().querySelector(".pr-go").focus();
 }
