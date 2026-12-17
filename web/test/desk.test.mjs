@@ -1,4 +1,4 @@
-// Node tests for the desk computer (web/desk.js, web/desk_board.js): where the
+// Node tests for the desk computer (web/desk.js, web/desk_board.js) and the canteen scenes: where the
 // monitor sits in the art, and the planning board's sums.
 // Run with: node --test web/test/*.test.mjs
 import test from "node:test";
@@ -63,4 +63,66 @@ test("dialogue pauses on an ellipsis and after a sentence, not inside a word", (
   assert.ok(delayAfter(text, 8) > delayAfter(text, 5), "a full stop before a space pauses");
   assert.equal(delayAfter(text, 17), delayAfter(text, 5), "a dot inside e.g. does not");
   assert.ok(delayAfter(text, 26) > delayAfter(text, 5), "the end of the line pauses");
+});
+
+// -- the canteen's scenes (web/canteen_scene.js, canteen_board.js, canteen_games.js) --------
+import { fitArt, fridayArt, canteenKind, TABLES, ART } from "../canteen_scene.js";
+import { boardCards, CARDS } from "../canteen_board.js";
+import { ballAt, inZone, gameSpec, ZONES } from "../canteen_games.js";
+
+test("the canteen art always shows whole, and the tables sit on the picture", () => {
+  for (const [w, hgt] of [[768, 600], [1366, 500], [1920, 820], [3840, 1700], [500, 900]]) {
+    const f = fitArt(w, hgt);
+    assert.ok(f.width <= w + 0.01 && f.height <= hgt + 0.01 && f.left >= -0.01 && f.top >= -0.01);
+    assert.ok(Math.abs(f.width / f.height - 16 / 9) < 1e-9);
+    assert.ok(Math.abs(f.width - w) < 0.01 || Math.abs(f.height - hgt) < 0.01); // as large as it can be
+  }
+  assert.equal(TABLES.length, 4);
+  for (const t of TABLES) assert.ok(t.x > 0.1 && t.x < 0.9 && t.y > 0.3 && t.y < 0.8);
+});
+
+test("the Friday bar uses its own art only once it is in the build", () => {
+  assert.deepEqual(fridayArt([ART.lunch]), { src: ART.lunch, evening: true });
+  assert.deepEqual(fridayArt(null), { src: ART.lunch, evening: true });
+  assert.deepEqual(fridayArt([ART.lunch, ART.friday]), { src: ART.friday, evening: false });
+});
+
+test("canteen things on the map open their scene, and nothing else does", async () => {
+  const plan = JSON.parse(await (await import("node:fs/promises")).readFile(new URL("../floorplan.json", import.meta.url), "utf8"));
+  const kinds = plan.things.filter((t) => t.canteen).map((t) => canteenKind(plan, { kind: "thing", id: t.id }));
+  assert.deepEqual(kinds.sort(), ["board", "coffee", "football", "lunch"]);
+  assert.equal(canteenKind(plan, { kind: "thing", id: "sofa" }), null);
+  assert.equal(canteenKind(plan, { kind: "person", id: "coffee" }), null);
+  for (const t of plan.things.filter((x) => x.room === "canteen")) {
+    const [x, y, w, hgt] = plan.rooms.canteen.floor[0];
+    assert.ok(t.at[0] >= x && t.at[0] <= x + w && t.at[1] >= y && t.at[1] <= y + hgt, t.id);
+  }
+});
+
+test("the noticeboard fills only the cards in the art, and stays on the board", () => {
+  const b = { labels: { events: "This week", news: "News", rumours: "Overheard", signup: "Sign-up", ads: "Hiring" },
+    events: [{ day: "Tuesday", name: "Cake in the canteen" }], quiet: "Quiet", news: [], week: 3,
+    rumours: ["a", "b"], signup: ["Søren", "Lin"], signup_none: "Nobody", ads: ["x", "y", "z"], ads_none: "None" };
+  const cards = boardCards(b);
+  assert.deepEqual(cards.map((c) => c.id).sort(), Object.keys(CARDS).sort());
+  assert.deepEqual(cards.find((c) => c.id === "week").lines, ["Tue: Cake in the canteen"]);
+  assert.deepEqual(cards.find((c) => c.id === "signup").lines, ["Søren", "Lin"]);
+  for (const [x, y, w, hgt] of Object.values(CARDS)) assert.ok(x > 0.1 && y > 0.1 && x + w < 0.9 && y + hgt < 0.9);
+  const empty = boardCards({ ...b, events: [], signup: [], ads: [] });
+  assert.deepEqual(empty.find((c) => c.id === "week").lines, ["Quiet"]);
+  assert.deepEqual(empty.find((c) => c.id === "ad0").lines, ["None"]);
+});
+
+test("table football: the ball goes there and back, and reduced motion is kinder", () => {
+  const { period, zone } = gameSpec(false);
+  assert.equal(ballAt(0, period), 0);
+  assert.equal(ballAt(period, period), 1);
+  assert.ok(Math.abs(ballAt(1.5 * period, period) - 0.5) < 1e-9);
+  assert.equal(ballAt(2 * period, period), 0);
+  const slow = gameSpec(true);
+  assert.ok(slow.period > period && slow.zone > zone);
+  for (const c of ZONES) {
+    assert.ok(inZone(c, c, zone) && !inZone(c + zone, c, zone));
+    assert.ok(c - slow.zone / 2 >= 0 && c + slow.zone / 2 <= 1); // the zone stays on the pitch
+  }
 });
