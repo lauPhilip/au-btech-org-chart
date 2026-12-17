@@ -2,7 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { mainFloor, prepare, walkable, roomAt, route, roomsOnRoute, slide, step, heldDirection, seats, within, nearestWalkable } from "../walk.js";
+import { mainFloor, prepare, walkable, roomAt, route, roomsOnRoute, slide, step, heldDirection, seats, within, nearestWalkable,
+  places, assignSeats, seatAt, drift, dist } from "../walk.js";
 
 const plan = JSON.parse(readFileSync(new URL("../floorplan.json", import.meta.url)));
 const P = prepare(plan);
@@ -88,4 +89,50 @@ test("seats keep clear of spots and fit a full canteen", () => {
 test("within finds the nearest spots in reach", () => {
   const spots = [{ id: "a", x: 0, y: 0 }, { id: "b", x: 50, y: 0 }, { id: "c", x: 500, y: 0 }];
   assert.deepEqual(within(spots, { x: 40, y: 0 }, 82).map((s) => s.id), ["b", "a"]);
+});
+
+test("places in a room stay put when people come and go", () => {
+  const pool = places(P.rooms.open_office, [{ x: 300, y: 600 }]);
+  const crew = ["nadia", "kasper", "freja", "lin", "rasmus"];
+  const first = assignSeats(pool.length, crew);
+  assert.equal(new Set(Object.values(first)).size, crew.length);
+  // Without memory, the order people are listed in does not matter.
+  assert.deepEqual(assignSeats(pool.length, [...crew].reverse()), first);
+  // Someone arrives, someone leaves: everyone else keeps their place.
+  const more = assignSeats(pool.length, [...crew, "amira", "mikkel"], first);
+  for (const id of crew) assert.equal(more[id], first[id], `${id} moved when others arrived`);
+  const fewer = assignSeats(pool.length, ["lin", "freja"], more);
+  assert.equal(fewer.lin, first.lin);
+  assert.equal(fewer.freja, first.freja);
+  // A newcomer whose place is taken takes another free one; nobody is moved for them.
+  const full = assignSeats(3, ["a", "b", "c", "d"], { a: 0, b: 1, c: 2 });
+  assert.deepEqual([full.a, full.b, full.c], [0, 1, 2]);
+  assert.equal(full.d, 3);
+  assert.ok(dist(seatAt(pool.slice(0, 3), 3), seatAt(pool.slice(0, 3), 0)) > 10);
+});
+
+test("idle steps are small, stay on the floor and keep clear of others", () => {
+  const home = { x: 1200, y: 570 };
+  let n = 0;
+  const rand = () => ((n = (n * 9301 + 49297) % 233280) / 233280);
+  const ok = (p) => roomAt(P, p) === "canteen";
+  for (let i = 0; i < 50; i++) {
+    const off = drift(home, [{ x: 1250, y: 570 }], { radius: 10, gap: 40, ok, rand });
+    if (!off) continue;
+    const at = { x: home.x + off.x, y: home.y + off.y };
+    assert.ok(Math.hypot(off.x, off.y) <= 10.5 && ok(at) && dist(at, { x: 1250, y: 570 }) >= 40);
+  }
+  assert.equal(drift(home, [home], { gap: 40, rand }), null);
+});
+
+test("the office clock counts only active time and stops at the end of the week", async () => {
+  const { clockStep } = await import("../clock.js");
+  let t = { elapsed: 0, fire: false };
+  const fired = [];
+  for (let i = 0; i < 50; i++) {
+    t = clockStep(t.elapsed, 0.25, { paused: i >= 10 && i < 30, stopped: false, seconds: 3 });
+    if (t.fire) fired.push(i);
+  }
+  assert.deepEqual(fired, [31, 43]); // 12 active steps of a quarter second per slot, none while paused
+  assert.deepEqual(clockStep(2.9, 0.25, { paused: false, stopped: true, seconds: 3 }), { elapsed: 0, fire: false });
 });
