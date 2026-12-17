@@ -7,6 +7,7 @@
 import { h, img, fill, chip } from "./ui.js";
 import { sceneFor } from "./map.js";
 import { trainPanel } from "./train.js";
+import { productPanel } from "./product.js";
 import { trustMeter } from "./people.js";
 import { reveal, setupPace } from "./pace.js";
 
@@ -16,7 +17,8 @@ const MOODS = { focused: "Focused", chatty: "Chatty", busy: "Busy", stressed: "S
  * The panel. ``d`` is plain data:
  *   { portrait, art, name, role, chip: {kind, label}, eyebrow, lines: [{text, quote}],
  *     choices: [{label, cost, primary, disabled, onclick, tone}], note, closable,
- *     mood: pleased | calm | worried | annoyed, trust: state.trust entry }
+ *     mood: pleased | calm | worried | annoyed, trust: state.trust entry,
+ *     artNode: a drawn picture instead of ``art``, body: a node under the lines }
  * New lines (``fresh`` not false) appear at a readable pace (pace.js).
  */
 export function renderDialogue(el, d, onClose) {
@@ -25,7 +27,7 @@ export function renderDialogue(el, d, onClose) {
   if (!el.dataset.paced) { el.dataset.paced = "1"; setupPace(el); }
   fill(el,
     h("div.dlg-art", { dataset: { disc: d.disc ?? "", mood: d.mood ?? "" } },
-      d.portrait ? img(d.portrait, "", "dlg-portrait") : img(d.art, "", "dlg-scene")),
+      d.portrait ? img(d.portrait, "", "dlg-portrait") : d.artNode ?? img(d.art, "", "dlg-scene")),
     h("div.dlg-main", {},
       h("div.dlg-head", {},
         h("div.dlg-who", {},
@@ -37,6 +39,7 @@ export function renderDialogue(el, d, onClose) {
           : h("button.secondary.dlg-close", { type: "button", onclick: onClose }, "Keep walking", h("kbd", {}, "Esc"))),
       h("div.dlg-lines", { "aria-live": "polite" },
         (d.lines || []).map((l, i, all) => h(`p.dlg-line${l.quote ? ".quote" : ""}${l.fresh === false ? "" : ".fresh"}${i === all.length - 1 ? ".last" : ""}`, {}, l.text))),
+      d.body ?? null, // richer content, such as the product card (product.js)
       d.note ? h("p.fine.dlg-note", {}, d.note) : null,
       d.choices?.length ? h("div.dlg-choices", { role: "group", "aria-label": "What do you do?" },
         d.choices.map((c, i) => h(`button.${c.primary ? "primary" : "choice"}`, {
@@ -107,6 +110,7 @@ function headPanel(x, ctx) {
 function thingPanel(t, ctx) {
   const trained = trainPanel(t, ctx); // workshops, the rehearsal and the early AGM (train.js)
   if (trained) return trained;
+  if (t.product) return productPanel(t, ctx); // the brief, features, milestones, visitors (product.js)
   const hd = ctx.gs.header;
   const room = ctx.cat.rooms.find((r) => r.id === t.room);
   const agm = t.agm && (hd.agm_open || hd.agm_due);
