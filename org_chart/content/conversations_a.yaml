@@ -1,0 +1,165 @@
+# Short branching conversations: two or three exchanges with a team member at
+# a moment that matters. org_chart/conversations.py reads every
+# conversations_*.yaml file; docs/conversations.md explains the format.
+#
+#   id:
+#     who: the colleague (must be on the team)
+#     when: [conditions]   any one is enough: a memory condition from
+#                          dialogue_memory.py (misfired, benched, fight_lost,
+#                          tired, shock_data_leak, story_progress, ...),
+#                          mood_<focused|chatty|busy|stressed> or trust_<band>
+#     open: {tone, text}   how the player starts it, offered with a tone tag
+#     start: the first node
+#     nodes:
+#       name: {say: [their lines], choices: [...]}
+#     A choice is {tone, text, to: node} or it ends the conversation with
+#     {tone, text, reply: [their lines], effects: [outcomes]}. Every choice's
+#     tone also moves trust by the colleague's personality (personalities.yaml);
+#     effects use the outcomes contract (docs/training.md), trust included.
+# Each conversation happens at most once a quarter.
+
+kasper_shaky_model:
+  who: kasper
+  when: [misfired, fight_lost, mood_stressed]
+  open: {tone: curious, text: "You look stressed, Kasper. What's going on?"}
+  start: open
+  nodes:
+    open:
+      say: ["Stressed? Me? No. Well. The forecast model is a bit... jumpy."]
+      choices:
+        - {tone: curious, text: "Jumpy how?", to: admit}
+        - {tone: direct, text: "Is it ready for the fair or not?", reply: ["It's ready. Ninety-four percent ready. Ninety-one. It's fine."],
+           effects: [{kind: readiness, amount: -1, why: "a shaky model went unchecked"}]}
+        - {tone: joking, text: "Jumpy like the coffee machine predictor?", to: admit}
+    admit:
+      say: ["Honestly? It's brilliant on last year's data and guesses on this year's. I haven't checked the drift.",
+            "I wanted it shipped before the fair."]
+      choices:
+        - {tone: direct, text: "Let's bring Mette in and check it properly before it goes anywhere.",
+           reply: ["Mette. Fine. She'll find something.", "...Something useful, I mean."],
+           effects: [{kind: readiness, amount: 2, why: "the model is checked before it ships"},
+                     {kind: lesson, id: govern_before_ship}, {kind: trust, who: mette, amount: 3, why: "you asked for her sign-off"}]}
+        - {tone: warm, text: "I trust you. Take the time you need and check it yourself.",
+           reply: ["Thanks. I'll check the drift tonight. Properly this time."],
+           effects: [{kind: trust, who: kasper, amount: 5, why: "you trusted him with it"}, {kind: story, who: kasper, step: progress}]}
+        - {tone: joking, text: "Ship it. We'll fix it live.",
+           reply: ["Ha! Yes! ...Wait, were you joking?"],
+           effects: [{kind: fight, problem: shadow_chatbot, scale: 0.5}, {kind: lesson, id: govern_before_ship}]}
+
+mette_access_review:
+  who: mette
+  when: [shock_data_leak, mood_busy, mood_stressed]
+  open: {tone: warm, text: "You look buried, Mette. Can I help?"}
+  start: open
+  nodes:
+    open:
+      say: ["It's the access review. Forty-two people can open the customer table. Eleven of them have left the company."]
+      choices:
+        - {tone: direct, text: "Which eleven? Let's shut them out today.",
+           reply: ["Good. I prefer it done that way. I have the list ready."],
+           effects: [{kind: readiness, amount: 2, why: "former staff lost access to customer data"}, {kind: lesson, id: audit_trail}]}
+        - {tone: curious, text: "How did that happen?", to: why}
+        - {tone: joking, text: "Eleven ghosts with database access. Spooky.", reply: ["Yes. Very. Shall we get back to it?"], effects: []}
+    why:
+      say: ["Nobody owns the list. Everyone assumes someone else does."]
+      choices:
+        - {tone: warm, text: "Then you own it, and I'll back you in front of the CTO.",
+           reply: ["Thank you. In writing, ideally. But thank you."],
+           effects: [{kind: trust, who: mette, amount: 5, why: "you gave her the authority to fix it"}, {kind: morale, who: mette, amount: 10}]}
+        - {tone: direct, text: "Then we fix ownership first, and the list second.",
+           reply: ["Precisely. I'll write the policy. One page."],
+           effects: [{kind: lesson, id: audit_trail}, {kind: readiness, amount: 1, why: "someone owns the access list"}]}
+        - {tone: joking, text: "Sounds like a job for next quarter.",
+           reply: ["It isn't."], effects: [{kind: readiness, amount: -2, why: "the access list was left for later"}]}
+
+freja_meeting_storm:
+  who: freja
+  when: [mood_stressed, mood_busy, benched]
+  open: {tone: curious, text: "You've gone very quiet, Freja. Everything okay?"}
+  start: open
+  nodes:
+    open:
+      say: ["Four meetings about one bug. The fix is one line. I've written it.", "Nobody will let me merge it until the meetings are done."]
+      choices:
+        - {tone: direct, text: "Merge it. I'll cancel the meetings.",
+           reply: ["...Really? Okay. Merging."],
+           effects: [{kind: trust, who: freja, amount: 6, why: "you cancelled four meetings about one line"},
+                     {kind: fatigue, who: freja, amount: -1}, {kind: lesson, id: protect_focus}]}
+        - {tone: warm, text: "That sounds exhausting. Want me to sit in on the next one with you?", to: sit_in}
+        - {tone: joking, text: "Have you tried a meeting about the meetings?", reply: ["Hm."], effects: []}
+    sit_in:
+      say: ["Sit in? That's... another person in the meeting."]
+      choices:
+        - {tone: curious, text: "Fair. What would actually help?",
+           reply: ["A message. One message saying 'merge it'."],
+           effects: [{kind: trust, who: freja, amount: 3, why: "you asked what would help"}, {kind: lesson, id: protect_focus}]}
+        - {tone: direct, text: "I'll just send the message, then.",
+           reply: ["Fine. Send it."], effects: [{kind: lesson, id: protect_focus}]}
+
+soren_honest_forecast:
+  who: soren
+  when: [shock_budget_review, pressure_late, mood_stressed, mood_focused]
+  open: {tone: direct, text: "Søren, how does the quarter actually look?"}
+  start: open
+  nodes:
+    open:
+      say: ["In the plan, fine. In reality, eleven percent over on granulate.", "Lin's model says it's a blip. My calculator says it isn't."]
+      choices:
+        - {tone: curious, text: "Show me both numbers.", to: numbers}
+        - {tone: joking, text: "Round it down. Nobody reads the footnotes.",
+           reply: ["The board reads the footnotes. I write them."],
+           effects: [{kind: trust, who: soren, amount: -3, why: "you suggested rounding the forecast down"}]}
+    numbers:
+      say: ["Lin's assumes granulate prices drop in March. Mine assumes they don't.", "Prices never drop in March."]
+      choices:
+        - {tone: direct, text: "Then we plan on yours and tell the board the honest number.",
+           reply: ["Good. Precisely that. I'll have it on one page by Friday."],
+           effects: [{kind: lesson, id: honest_numbers}, {kind: trust, who: soren, amount: 4, why: "you chose the honest number"}]}
+        - {tone: warm, text: "Can you and Lin sit down together and agree a number?",
+           reply: ["...Fine. She can bring the forty tabs. I'll bring the calculator."],
+           effects: [{kind: trust, who: lin, amount: 3, why: "you asked for her model in the forecast"}, {kind: lesson, id: honest_numbers}]}
+
+lin_inputs:
+  who: lin
+  when: [fight_lost, misfired, mood_stressed]
+  open: {tone: curious, text: "What did the numbers say about the last one, Lin?"}
+  start: open
+  nodes:
+    open:
+      say: ["Before you say it: the model was right. The inputs were wrong. That's different."]
+      choices:
+        - {tone: direct, text: "Then who owns the inputs?",
+           reply: ["...Fair. Me. I'll add a check on the inputs."],
+           effects: [{kind: lesson, id: clean_data}, {kind: trust, who: lin, amount: 3, why: "the hard question was the right one"}]}
+        - {tone: warm, text: "Nobody is blaming the model, Lin.", to: soren}
+    soren:
+      say: ["Søren is. Quietly. With a calculator."]
+      choices:
+        - {tone: curious, text: "What would convince him?",
+           reply: ["A back-test. Last quarter, side by side. I'll run it tonight."],
+           effects: [{kind: story, who: lin, step: progress}, {kind: trust, who: lin, amount: 2, why: "you took her model seriously"}]}
+        - {tone: joking, text: "Challenge him to a calculator duel.",
+           reply: ["That's not funny.", "...It's a bit funny."], effects: []}
+
+amira_thursday:
+  who: amira
+  when: [shock_customer_cancels, mood_busy, mood_chatty]
+  open: {tone: warm, text: "You look busy, Amira. Good busy or bad busy?"}
+  start: open
+  nodes:
+    open:
+      say: ["Good busy! Mostly. I may have told the Aarhus client they'd have samples on Thursday."]
+      choices:
+        - {tone: curious, text: "Which Thursday?", to: rasmus}
+        - {tone: joking, text: "Thursday is a state of mind.",
+           reply: ["Ha! Is it, though? Is it?"], effects: [{kind: fatigue, who: rasmus, amount: 1}]}
+    rasmus:
+      say: ["This one. Rasmus doesn't know yet."]
+      choices:
+        - {tone: direct, text: "Call the client today and give them a date Rasmus can keep.",
+           reply: ["You're right. I hate it, but you're right. Calling now."],
+           effects: [{kind: lesson, id: promise_less}, {kind: readiness, amount: 1, why: "the client has a date the line can keep"}]}
+        - {tone: warm, text: "Let's go and tell Rasmus together.",
+           reply: ["Oh, would you? You're lovely. Bring a cinnamon swirl."],
+           effects: [{kind: trust, who: amira, amount: 3, why: "you didn't leave her to face Rasmus alone"},
+                     {kind: trust, who: rasmus, amount: 2, why: "you told him early"}, {kind: lesson, id: promise_less}]}
