@@ -97,3 +97,41 @@ export function qualitySummary(list) {
 
 /** A talk line without "(Pitches left: 2.)": the dialogue shows that as pips. */
 export const withoutPitchCount = (text) => String(text ?? "").replace(/\s*\(Pitches left: \d+\.?\)/, "");
+
+// -- results: the few lines that matter, the rest on tap ----------------------------
+
+const XP = /^(.+) gains (\d+) experience\.$/;
+// big moments first, then warnings and shocks, gains, plain news; colleague stories last.
+const RANK = (cls = "") => (/\bbig\b/.test(cls) ? 0 : /\b(warn|shock)\b/.test(cls) ? 1 : /\bup\b/.test(cls) ? 2
+  : /\bstory\b/.test(cls) ? 4 : 3);
+
+/** "Mette, Søren and Jonas gain 10 experience": one line for everyone who gained the same. */
+export function mergeExperience(items) {
+  const out = [];
+  const groups = new Map();
+  for (const it of items) {
+    const m = XP.exec(it.text);
+    if (!m) { out.push(it); continue; }
+    const g = groups.get(m[2]);
+    if (g) { g.who.push(m[1]); continue; }
+    const fresh = { ...it, who: [m[1]], xp: m[2] };
+    groups.set(m[2], fresh);
+    out.push(fresh);
+  }
+  return out.map((it) => (it.who ? { cls: it.cls, text: it.who.length === 1 ? `${it.who[0]} gains ${it.xp} experience.`
+    : `${join(it.who)} gain ${it.xp} experience.` } : it));
+}
+
+/**
+ * A result moment: at most ``max`` short lines, the most important first
+ * (``cls`` from the result list: big, warn, up, story, shock), with bracketed
+ * numbers dropped. ``more`` says how many lines the full list holds.
+ */
+export function resultSummary(items, max = 5) {
+  const merged = mergeExperience(items.filter((it) => it.text));
+  const shown = merged.map((it, i) => ({ ...it, i })).sort((a, b) => RANK(a.cls) - RANK(b.cls) || a.i - b.i).slice(0, max)
+    .sort((a, b) => a.i - b.i).map(({ cls, text }) => ({ cls, text: toastText(text, 140).text }));
+  const all = items.filter((it) => it.text);
+  // ``cut``: something was left out or shortened, so the full list is worth offering.
+  return { shown, more: all.length, cut: shown.length < all.length || shown.some((it, i) => it.text !== all[i]?.text) };
+}
