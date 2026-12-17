@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING
 
 import yaml
 
-from . import quarter_log, readiness, stories, trust
+from . import product, quarter_log, readiness, stories, trust
 from .relationships import names
 from .types import CHART, Discipline, ProblemType
 
@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 EFFECTS = {"xp": ("who", "amount"), "morale": ("who", "amount"), "fatigue": ("who", "amount"),
            "readiness": ("amount",), "matchup": ("discipline", "type"), "story": ("who", "step"),
            "fight": ("problem",), "reveal_value": ("who",), "lesson": ("id",),
-           "trust": ("who", "amount", "why")}
+           "trust": ("who", "amount", "why"), "product": ("quality", "amount")}
 # Event kinds this module adds; each carries its written line as ``text``.
 KINDS = {"boosted", "dampened", "wearied", "breather", "matchup", "fight_queued", "value_revealed",
          "lesson"} | trust.KINDS
@@ -101,7 +101,7 @@ def check(camp: "Campaign", effects: list[dict]) -> None:
         if who == "squad" and kind in ("story", "reveal_value"):
             raise ValueError(f"{kind}: needs one colleague, not the squad")
         cap = {"xp": "xp_limit", "readiness": "readiness_limit", "fatigue": "fatigue_limit",
-               "morale": "morale_cap"}.get(kind)
+               "morale": "morale_cap", "product": "product_limit"}.get(kind)
         if cap and abs(int(fx["amount"])) > int(limits[cap]):
             raise ValueError(f"{kind}: {fx['amount']} is more than {limits[cap]}")
         if kind == "trust" and abs(int(fx["amount"])) > int(trust.rules()["limit"]):
@@ -118,6 +118,8 @@ def check(camp: "Campaign", effects: list[dict]) -> None:
             low, high = limits["scale_range"]
             if not low <= float(fx.get("scale", 1)) <= high:
                 raise ValueError(f"fight: scale must be between {low} and {high}")
+        if kind == "product" and fx["quality"] not in product.QUALITIES:
+            raise ValueError(f"product: unknown quality {fx['quality']!r}")
         if kind == "lesson":
             lesson_text(fx["id"], fx.get("text", ""))
 
@@ -176,6 +178,12 @@ def _readiness(camp, fx, pools, ctx) -> list[dict]:
     return readiness.change(camp, int(fx["amount"]), "task", why)
 
 
+def _product(camp, fx, pools, ctx) -> list[dict]:
+    """One product quality (product.py); without a brief, a fifth of it on readiness."""
+    why = fx.get("why") or ctx.get("title") or "a call made between encounters"
+    return readiness.change(camp, 0, "task", why, amounts={fx["quality"]: int(fx["amount"])})
+
+
 def _matchup(camp, fx, pools, ctx) -> list[dict]:
     d, t = Discipline(fx["discipline"]), ProblemType(fx["type"])
     value = CHART[d][t]
@@ -229,7 +237,7 @@ def _trust(camp, fx, pools, ctx) -> list[dict]:
 
 HANDLERS = {"xp": _xp, "morale": _morale, "fatigue": _fatigue, "readiness": _readiness,
             "matchup": _matchup, "story": _story, "fight": _fight, "reveal_value": _value,
-            "lesson": _lesson, "trust": _trust}
+            "lesson": _lesson, "trust": _trust, "product": _product}
 
 
 # -- a queued fight ---------------------------------------------------------------
