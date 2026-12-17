@@ -1,0 +1,134 @@
+# The product (org_chart/product.py). At the start of the quarter, at the open
+# office whiteboard, the player picks one of three briefs. A brief sets what
+# the board and the customers value ("weights", which add up to 1), where the
+# five product qualities start ("start", added to the starting readiness) and
+# which problem types and shocks it invites ("risk"). Overall readiness is the
+# brief-weighted mean of the qualities, so the AGM, the header meter and the
+# debrief still read one number. A quarter where no brief has been picked (an
+# older save, or a test) keeps the single readiness number.
+#
+# risk: {types: {problem type: scale}, shocks: {shock id: weight}}. A type's
+#   scale makes encounters with that problem type harder (scales multiply);
+#   a shock's weight makes it that many times more likely when a shock hits.
+
+qualities:
+  appeal: {label: Appeal, meaning: how much buyers and children want it}
+  quality: {label: Quality, meaning: how well it is made and how well it holds together}
+  cost: {label: Cost, meaning: how cheaply it can be made and sold (higher is cheaper)}
+  safety: {label: Safety, meaning: how safe it is for small hands}
+  compliance: {label: Compliance, meaning: how well it meets the rules on toys, data and claims}
+
+# What solving or walking away from a problem does to the qualities. A solved
+# problem's readiness amount (campaign.yaml) times "pool" is shared between
+# the qualities its type touches; walking away takes the same share off.
+pool: 4
+types:
+  audit: {compliance: 0.7, safety: 0.3}
+  tech_debt: {quality: 0.7, cost: 0.3}
+  rival_pitch: {appeal: 0.7, cost: 0.3}
+  budget_freeze: {cost: 0.7, appeal: 0.3}
+  supply_crisis: {quality: 0.5, cost: 0.5}
+  burnout_wave: {quality: 0.5, safety: 0.5}
+  shadow_ai: {compliance: 0.6, safety: 0.4}
+
+briefs:
+  heath:
+    name: Heath Collection
+    short: a premium set of wooden-look bricks
+    pitch: A premium set of bricks with a wooden look in heath colours, for collectors and gift shops.
+    board: The board wants a set people buy as a gift, so looks and build quality come first.
+    weights: {appeal: 0.3, quality: 0.3, cost: 0.1, safety: 0.15, compliance: 0.15}
+    start: {quality: 5, cost: -10}
+    risk: {types: {rival_pitch: 1.05}, shocks: {customer_cancels: 2}}
+    features: [premium_box, recycled_plastic, safety_connectors, ai_designed_sets]
+  starter:
+    name: Starter Bucket
+    short: a cheap first set for small children
+    pitch: A bucket of big, simple bricks at a low price, the first set a family buys.
+    board: The board wants a price parents do not think twice about, and nothing a toddler can choke on.
+    weights: {appeal: 0.1, quality: 0.15, cost: 0.35, safety: 0.3, compliance: 0.1}
+    start: {cost: 10, appeal: -5, safety: -5}
+    risk: {types: {budget_freeze: 1.08, burnout_wave: 1.05}, shocks: {budget_review: 2, machine_breaks: 1.5}}
+    features: [bulk_packaging, recycled_plastic, safety_connectors, premium_box]
+  smart:
+    name: Smart Bricks
+    short: a set with sensor bricks and an app
+    pitch: Bricks with a small sensor inside that talk to a companion app, so builds can light up and keep score.
+    board: The board wants the wow of the app, and it will not sign anything that breaks the rules on children's data.
+    weights: {appeal: 0.25, quality: 0.2, cost: 0.1, safety: 0.15, compliance: 0.3}
+    start: {appeal: 5, quality: 5, compliance: -10}
+    risk: {types: {shadow_ai: 1.08, audit: 1.05}, shocks: {data_leak: 3}}
+    features: [app_companion, ai_designed_sets, safety_connectors, recycled_plastic]
+
+# Features: added at the whiteboard. Each needs colleagues of these
+# disciplines on the team, costs weeks or office-clock slots (two slots are
+# half a day), moves the qualities and carries a risk. Cutting one gives back
+# the qualities it added, costs "cut.appeal" on top and gives the team a
+# breather ("cut.rest" points of tiredness off everyone).
+max_features: 3
+cut: {appeal: -6, rest: 2}
+features:
+  premium_box:
+    name: Premium gift box
+    needs: [sales]
+    slots: 2
+    qualities: {appeal: 16, cost: -6}
+    risk: {types: {budget_freeze: 1.05}}
+    teaches: A beautiful box sells the first set, and it costs money on every set after that.
+  recycled_plastic:
+    name: Recycled plastic
+    needs: [operations, compliance]
+    slots: 4
+    qualities: {appeal: 12, compliance: 10, cost: -5, quality: -2}
+    risk: {types: {supply_crisis: 1.12}, shocks: {machine_breaks: 2}}
+    teaches: Recycled granulate is a real selling point, but its supply chain is younger and less predictable.
+  safety_connectors:
+    name: Safety-tested connectors
+    needs: [engineering]
+    slots: 2
+    qualities: {safety: 16, quality: 8, cost: -4}
+    risk: {types: {tech_debt: 1.05}}
+    teaches: Testing with small hands early is far cheaper than a recall later.
+  ai_designed_sets:
+    name: AI-designed build ideas
+    needs: [data_ai]
+    slots: 2
+    qualities: {appeal: 14, quality: 6, compliance: -8}
+    risk: {types: {shadow_ai: 1.12, audit: 1.05}, shocks: {data_leak: 2}}
+    teaches: AI widens the design space, but someone has to own what it generates and the data it learned from.
+  app_companion:
+    name: App companion
+    needs: [engineering, data_ai]
+    slots: 4
+    qualities: {appeal: 16, quality: 6, compliance: -10}
+    risk: {types: {shadow_ai: 1.15, audit: 1.1}, shocks: {data_leak: 3}}
+    teaches: An app turns a toy into a data product, and children's data brings rules, audits and responsibility.
+  bulk_packaging:
+    name: Bulk refill packs
+    needs: [operations]
+    slots: 2
+    qualities: {cost: 16, appeal: -4}
+    risk: {types: {supply_crisis: 1.05}}
+    teaches: Cheaper packaging helps the price, and rarely the shelf.
+
+# Milestones: what the product looks like, shown as objects on the map. A
+# stage is reached at its week or at its readiness, whichever comes first.
+milestones:
+  - {id: sketch, name: Sketches, week: 0, ready: 0, room: open_office,
+     text: Napkin sketches and coloured drawings of the product, pinned around Jonas's desk.}
+  - {id: prototype, name: The prototype, week: 4, ready: 35, room: factory_floor,
+     text: A first working prototype on the workbench, still warm from the press.}
+  - {id: box, name: The box mock-up, week: 8, ready: 60, room: sales_floor,
+     text: A box mock-up on the sales floor, the way a buyer at the fair would first see it.}
+
+# The AGM: the board weighs the qualities by the brief (overall readiness)
+# and pushes harder on a quality it values ("key", a weight of at least this)
+# that is still weak ("below"): each such weak spot scales the AGM by "scale".
+agm: {key: 0.25, below: 35, scale: 1.06}
+
+lines:
+  brief: "You write it on the whiteboard: the {name}, {short}. {board}"
+  feature: "{name} is in the product. {teaches}"
+  cut: "{name} is cut. The team gets some breathing room, and the product loses a little appeal."
+  milestone: "The product has a new milestone: {name}. {text}"
+  # Readiness lines add the qualities that moved, e.g. "(appeal +12, cost -6)".

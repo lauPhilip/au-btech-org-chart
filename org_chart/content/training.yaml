@@ -8,6 +8,7 @@
 outcomes:
   morale_cap: 30        # the most morale one colleague can bank for the next encounter
   readiness_limit: 10   # one effect moves readiness by at most this much either way
+  product_limit: 16     # one product effect moves a quality by at most this much (product.py)
   xp_limit: 60          # one effect gives at most this much experience
   fatigue_limit: 2      # one effect changes tiredness by at most this much either way
   scale_range: [0.3, 1.2]  # the strength a queued fight may have

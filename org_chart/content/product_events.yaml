@@ -1,0 +1,221 @@
+# Product decisions, customer visits and the trade fair (org_chart/product_events.py).
+#
+# Decisions come up during the quarter once a brief is picked: from "week"
+# on, one at a time, in the order below, if their "when" fits ({brief: [...]}
+# or {feature: [...]}, any of them). A colleague ("speaker") brings it to you
+# in the dialogue panel. Each option's "effects" go through outcomes.apply
+# (docs/training.md; {kind: product, quality, amount, why} moves one quality).
+# An option with "needs" is only offered with that discipline on the team.
+# A decision left for "wait" weeks is made for you: option "default" happens.
+# Every decision teaches one thing ("teaches"), which goes into the lessons.
+
+wait: 2
+
+decisions:
+  speed_or_test:
+    week: 2
+    speaker: jonas
+    title: Speed or another test round?
+    text: "The first prototype is rough. We can send the drawings to the factory now and gain a week on the tooling, or run one more test round with real children first. Your call."
+    default: 0
+    teaches: Speed now is paid for later in quality, and a test round is cheapest before the tooling is cut.
+    options:
+      - label: Send it to the factory now
+        effects: [{kind: product, quality: quality, amount: -6, why: the prototype went to tooling untested},
+                  {kind: product, quality: cost, amount: 4, why: the tooling started early}]
+      - label: One more test round with real children
+        effects: [{kind: product, quality: quality, amount: 6, why: children found the weak joints},
+                  {kind: product, quality: safety, amount: 4, why: a sharp edge was caught in testing},
+                  {kind: fatigue, who: squad, amount: 1}]
+  kids_data:
+    week: 3
+    when: {brief: [smart], feature: [app_companion]}
+    speaker: kasper
+    title: What does the app collect?
+    text: "The app could log every build a child makes. That would be brilliant data for the next set. Do we collect it?"
+    default: 1
+    teaches: Data minimisation is a design decision. Collect what the product needs, and decide it before launch.
+    options:
+      - label: Only what the app needs to work
+        effects: [{kind: product, quality: compliance, amount: 8, why: the app collects only what it needs},
+                  {kind: product, quality: appeal, amount: -2, why: fewer clever app features}]
+      - label: Everything, we will find a use for it
+        effects: [{kind: product, quality: appeal, amount: 4, why: the app learns from every build},
+                  {kind: product, quality: compliance, amount: -10, why: the app logs children's play without a reason},
+                  {kind: fight, problem: surprise_audit, scale: 1.1}]
+      - label: Bring Compliance in to design it with you
+        needs: compliance
+        effects: [{kind: product, quality: compliance, amount: 10, why: privacy was designed in from the start},
+                  {kind: product, quality: safety, amount: 2, why: no child can be identified from the data}]
+  cheaper_connectors:
+    week: 4
+    speaker: soren
+    title: A cheaper connector supplier
+    text: "A supplier in Poland offers the connector parts at two thirds of the price. They do not have the toy-safety certificate yet. It would fix our cost problem overnight."
+    default: 0
+    teaches: Cost and safety only trade against each other until someone tests the cheaper option properly.
+    options:
+      - label: Take the cheaper parts
+        effects: [{kind: product, quality: cost, amount: 8, why: the connectors are a third cheaper},
+                  {kind: product, quality: safety, amount: -10, why: the connectors are not safety certified}]
+      - label: Stay with the certified supplier
+        effects: [{kind: product, quality: cost, amount: -4, why: the certified parts cost more},
+                  {kind: product, quality: safety, amount: 4, why: every connector is certified}]
+      - label: Ask Compliance to test the cheaper parts first
+        needs: compliance
+        effects: [{kind: product, quality: cost, amount: 5, why: the cheaper parts passed the test},
+                  {kind: product, quality: compliance, amount: 3, why: the test report is on file}]
+  late_feature:
+    week: 6
+    speaker: amira
+    title: A big customer wants one more thing
+    text: "Legetøj Larsen will place a big order if we add a glow-in-the-dark brick. Seven weeks to the fair. Can we?"
+    default: 1
+    teaches: Late scope is never free. It is paid for with quality, the team's energy, or both.
+    options:
+      - label: Add it, the order is too good to miss
+        effects: [{kind: product, quality: appeal, amount: 10, why: a glow-in-the-dark brick was added late},
+                  {kind: product, quality: quality, amount: -8, why: the late brick was rushed through testing},
+                  {kind: fatigue, who: squad, amount: 2}]
+      - label: Say no and protect the scope
+        effects: [{kind: product, quality: appeal, amount: -4, why: a customer heard no},
+                  {kind: product, quality: quality, amount: 4, why: the team finished what it started}]
+      - label: Offer it for the autumn range instead
+        needs: sales
+        effects: [{kind: product, quality: appeal, amount: 3, why: the customer has a date for the glow brick},
+                  {kind: trust, who: amira, amount: 5, why: you trusted her to sell the later date}]
+  customer_or_director:
+    week: 8
+    speaker: nadia
+    title: The families or the sales director?
+    text: "Our test families say the bricks are too hard for small hands to pull apart. The sales director says the fair stand is printed and we ship as it is."
+    default: 1
+    teaches: The customer in the room beats the opinion in the meeting, even a senior one.
+    options:
+      - label: Listen to the families and change the clutch
+        effects: [{kind: product, quality: safety, amount: 6, why: small hands can pull the bricks apart},
+                  {kind: product, quality: appeal, amount: 6, why: test families loved the new clutch},
+                  {kind: product, quality: cost, amount: -4, why: the moulds were adjusted}]
+      - label: Go with the sales director
+        effects: [{kind: product, quality: cost, amount: 3, why: nothing was changed},
+                  {kind: product, quality: appeal, amount: -6, why: the bricks frustrate small hands},
+                  {kind: product, quality: safety, amount: -3, why: children use their teeth to pull bricks apart}]
+  box_claims:
+    week: 9
+    when: {brief: [smart], feature: [ai_designed_sets, app_companion]}
+    speaker: freja
+    title: What goes on the box?
+    text: "Marketing wants \"Designed by AI\" in big letters on the front of the box. Is that true enough to print?"
+    default: 1
+    teaches: A claim on the box is a promise, and regulators and parents read it literally.
+    options:
+      - label: A small, true claim on the back
+        effects: [{kind: product, quality: compliance, amount: 4, why: the box claims only what is true},
+                  {kind: product, quality: appeal, amount: 2, why: the claim is small but true}]
+      - label: The big claim on the front
+        effects: [{kind: product, quality: appeal, amount: 8, why: the box shouts about AI},
+                  {kind: product, quality: compliance, amount: -10, why: the box claims more than the AI did}]
+      - label: No claim at all
+        effects: [{kind: product, quality: compliance, amount: 2, why: the box makes no promises it cannot keep}]
+
+# Customer visits: a buyer or a parent comes to reception now and then. The
+# visit weeks come from the seed ("per_quarter" visits between "first" and
+# "last", at least "gap" weeks apart); which visitor comes is drawn from the
+# ones whose "when" fits. A visitor waits "weeks" weeks. You pick who meets
+# them: someone whose discipline is in "good" scores 2, a Warm or Loyal
+# colleague 1 more, a Wary or Cold one 1 less. "results" by score: good (2 or
+# more), fair (1) and poor (0 or less). A good meeting moves "quality" by the
+# result's amount and makes the board value "values" a little more.
+schedule: {per_quarter: [2, 3], first: 3, last: 11, gap: 3, weeks: 2}
+results:
+  good: {amount: 8, values: 0.04, appeal: 0}
+  fair: {amount: 3, values: 0, appeal: 0}
+  poor: {amount: 0, values: 0, appeal: -4}
+left: {appeal: -3}
+
+visitors:
+  small_parts:
+    name: Birthe Kjær
+    role: Buyer for a chain of nurseries
+    text: "Parents keep asking me about small parts. What do I tell them about your set?"
+    good: [compliance, engineering]
+    quality: safety
+    values: safety
+  price:
+    when: {brief: [starter], feature: [bulk_packaging]}
+    name: Lars Mogensen
+    role: Toy buyer for a supermarket chain
+    text: "Your bucket has to sit under 199 kroner on my shelf, with my margin. Can it?"
+    good: [finance, operations]
+    quality: cost
+    values: cost
+  looks:
+    when: {brief: [heath], feature: [premium_box]}
+    name: Ida Holm
+    role: Owner of a gift shop in Ribe
+    text: "My customers want it to look like real wood, not plastic pretending. Will it?"
+    good: [engineering, sales]
+    quality: quality
+    values: appeal
+  app_data:
+    when: {brief: [smart], feature: [app_companion, ai_designed_sets]}
+    name: The school parents' panel
+    role: Three parents from the local school
+    text: "Before we let our children use it: what does the app know about them, and who sees it?"
+    good: [compliance, data_ai]
+    quality: compliance
+    values: compliance
+  green:
+    when: {feature: [recycled_plastic]}
+    name: Søs Lund
+    role: Buyer for an eco toy shop
+    text: "Recycled plastic sells in my shop, if it is real. Can you show me where it comes from?"
+    good: [operations, compliance]
+    quality: compliance
+    values: appeal
+
+# The trade fair after the AGM: a score from the product's readiness, a
+# seeded swing of up to "swing" either way and the AGM's verdict, then the
+# brief's line for the highest tier reached and up to two remarks whose
+# condition fits ({feature, quality, below} or {quality, at_least}).
+fair:
+  swing: 6
+  agm: {won: 5, lost: -12}
+  tiers: [{from: 0, id: slow}, {from: 45, id: mixed}, {from: 62, id: well}, {from: 80, id: sold_out}]
+  lines:
+    heath:
+      slow: The Heath Collection drew admiring looks and few orders. Buyers wanted it finished.
+      mixed: The Heath Collection sold steadily to gift shops, though the big chains held back.
+      well: The Heath Collection sold well. Two gift-shop chains ordered for the whole of Jutland.
+      sold_out: The Heath Collection sold out on day two, and the stand ran a waiting list.
+    starter:
+      slow: The Starter Bucket sat on the stand. Buyers found cheaper buckets two aisles away.
+      mixed: The Starter Bucket picked up a few supermarket orders, at a thin margin.
+      well: The Starter Bucket sold well. Two supermarket chains put it on their spring shelves.
+      sold_out: The Starter Bucket sold out on day two, and a nursery chain ordered for every room.
+    smart:
+      slow: Smart Bricks drew a crowd for the demo and very few orders. Buyers did not trust it yet.
+      mixed: Smart Bricks impressed the tech press, while toy buyers asked for more time.
+      well: Smart Bricks sold well. The demo table never emptied and a big chain signed on.
+      sold_out: Smart Bricks sold out on day two, and parents queued to see the app.
+  remarks:
+    - {feature: app_companion, quality: compliance, below: 50, text: "Buyers liked the box but asked about the app's data."}
+    - {feature: ai_designed_sets, quality: compliance, below: 45, text: "A journalist asked who checks what the AI designs. Nobody had a clear answer."}
+    - {feature: premium_box, quality: cost, below: 35, text: "The gift box won praise, and the price on it lost a few orders."}
+    - {feature: recycled_plastic, quality: compliance, at_least: 50, text: "The recycled-plastic story, with its paperwork, won the eco shops."}
+    - {feature: safety_connectors, quality: safety, at_least: 60, text: "Nursery buyers stopped at the safety-tested connectors."}
+    - {quality: safety, below: 30, text: "A buyer pulled a brick apart with their teeth and put the set down."}
+    - {quality: quality, at_least: 75, text: "Buyers kept building on the stand. It felt well made."}
+
+lines:
+  decision: "{who} needs a product decision: {title}"
+  decided: "Product decision, {title}: {choice}."
+  defaulted: "Nobody decided on {title}, so it happened anyway: {choice}."
+  customer: "{name}, {role_lower}, is waiting in reception with a question about the product."
+  customer_met: "{who} met {name}. {result}"
+  customer_left: "{name} left reception without meeting anyone. The product loses a little appeal."
+  result:
+    good: "{name} left reassured, and will tell other buyers."
+    fair: "{name} got an answer, if not a great one."
+    poor: "{name} left unconvinced."
+  link: Real product teams make the same trades every week. A brief says what to value, every feature is a bet with a risk attached, and the customer, the board and the rules all have to be satisfied before launch.
