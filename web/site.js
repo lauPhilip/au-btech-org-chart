@@ -88,7 +88,8 @@ function ctx() {
   return { gs: gs(), P, cat: api.cat, more: api.more, chat: (p) => chatLine(P, p), go: api.go,
     talk: startTalk, pitch, face: (id) => leave(() => api.face(id)),
     challenge: (id) => leave(() => api.challenge(id)), agm: () => leave(api.agm),
-    avoid: (id) => { const out = api.act({ action: "avoid", problem: id }); if (!out.error) { close(); drawWorld(); } } };
+    avoid: (id) => { const out = api.act({ action: "avoid", problem: id }); if (!out.error) { close(); drawWorld(); } },
+    rest: (kind) => { const out = api.act({ action: "break", kind }); if (!out.error) { close(); drawWorld(true); toast((out.notes || []).join(" ")); } } };
 }
 
 function open(d, key) {

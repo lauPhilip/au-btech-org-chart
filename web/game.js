@@ -173,7 +173,9 @@ const challenge = (head) => battle(act({ action: "challenge", head }));
 const agm = () => battle(act({ action: "agm" }));
 
 const LINE_CLASS = { promoted: "big", unlocked: "big", head_beaten: "big", level_up: "up",
-  agm_won: "big", agm_lost: "big", quarter_over: "warn" };
+  agm_won: "big", agm_lost: "big", quarter_over: "warn",
+  story_progress: "story", story_done: "story up", story_agm: "story", // colleague stories
+  shock: "shock warn", shock_eased: "shock", shock_resolved: "shock up", shock_over: "shock" };
 
 function debrief(out, ctx) {
   const won = out.result === "won";
