@@ -17,6 +17,7 @@ import { renderSide, renderPrompt, inSentence, fitChrome } from "./map.js";
 import { createAmbient } from "./ambient.js";
 import { dialogueFor, talkPanel, renderDialogue, chatLine } from "./room.js";
 import { createConversations } from "./site_convo.js";
+import { decisionPanel } from "./product.js";
 import { createClock, chatter } from "./clock.js";
 import { canteenKind } from "./canteen_scene.js";
 
@@ -63,6 +64,7 @@ function drawWorld(animate = false) {
   renderSide(state, api.cat, { walkToRoom: (id) => walker.walkToRoom(id), agm: api.agm, help: P.help, queued: api.queued });
   ambient.update(state);
   walker.refresh();
+  setTimeout(offerProduct, 600); // the brief or a product decision, once each
   return model.reduce((ms, s) => Math.max(ms, spots.moving(s.key)), 0);
 }
 
@@ -92,6 +94,7 @@ function ctx() {
     talk: startTalk, pitch, face: (id) => leave(() => api.face(id)),
     challenge: (id) => leave(() => api.challenge(id)), agm: () => leave(api.agm), present: (a) => leave(() => api.present(a)), desk: (t) => leave(() => api.desk(t)),
     train: { act: api.act, practice: (out) => leave(() => api.practice(out)), open: (d) => open(d, "train"), close, toast },
+    product: { act: api.act, open: (d) => open(d, "product"), close, toast, draw: drawWorld, again: openThing },
     avoid: (id) => { const out = api.act({ action: "avoid", problem: id }); if (!out.error) { close(); drawWorld(); } },
     rest: (kind) => { const out = api.act({ action: "break", kind }); if (!out.error) { close(); drawWorld(true); toast((out.notes || []).join(" ")); } } };
 }
@@ -121,6 +124,27 @@ function leave(fn) {
   talk = null;
   close();
   fn();
+}
+
+/** Open (or reopen with fresh state) the panel of a thing on the map. */
+function openThing(id) {
+  const d = dialogueFor({ kind: "thing", id }, ctx());
+  if (d) open(d, `t:${id}`);
+  else close();
+}
+
+/** The product asks for the player once: the brief at the start of the
+ *  quarter, then each decision a colleague brings (product.js). */
+const offered = new Set();
+function offerProduct() {
+  const p = gs()?.product;
+  if (!p || busy || dialog || !api.active() || api.quiet?.() || $("result").open || gs().talk || gs().battle) return;
+  const ask = !p.brief ? "brief" : p.decision ? `decision:${p.decision.id}` : null;
+  if (!ask || offered.has(ask)) return;
+  offered.add(ask);
+  walker.stop();
+  if (ask === "brief") openThing("product_board");
+  else decisionPanel(ctx());
 }
 
 async function openSpot(key) {
@@ -168,6 +192,8 @@ async function pitch(value) {
 
 function checkApproach(pos) {
   if (busy || dialog || !api.active() || api.quiet?.()) return; // nobody interrupts the introduction
+  offerProduct();
+  if (dialog) return;
   const state = gs();
   const ready = new Set(state.approach?.ready || []);
   const seeker = state.approach?.seeker?.id;
@@ -237,6 +263,7 @@ export async function setupSite(a) {
  *  the campaign says you are in (a new game, a reload, after an encounter). */
 export function showMap(place = false) {
   fitChrome();
+  if (place) offered.clear(); // a new quarter or a reload asks again
   if (place || !walker.room || walker.room !== gs().here) walker.placeIn(gs().here);
   if (talk?.outcome || (dialog && dialog !== "talk")) { talk = null; close(); }
   drawWorld();

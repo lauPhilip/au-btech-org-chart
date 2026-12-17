@@ -56,7 +56,7 @@ briefs:
     pitch: Bricks with a small sensor inside that talk to a companion app, so builds can light up and keep score.
     board: The board wants the wow of the app, and it will not sign anything that breaks the rules on children's data.
     weights: {appeal: 0.25, quality: 0.2, cost: 0.1, safety: 0.15, compliance: 0.3}
-    start: {appeal: 5, quality: 5, compliance: -10}
+    start: {appeal: 5, quality: 3, compliance: -6}
     risk: {types: {shadow_ai: 1.08, audit: 1.05}, shocks: {data_leak: 3}}
     features: [app_companion, ai_designed_sets, safety_connectors, recycled_plastic]
 

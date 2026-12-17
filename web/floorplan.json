@@ -1,5 +1,5 @@
 {
-  "about": "The walkable floor plan of the Klods & Co. site, in map units: the pixels of art/scenes/site-map.jpg, which shows the ground floor. The sales floor, the meeting room and the data corner are not in the picture; they are drawn as an annex along the top. 'rect' is the room as drawn, 'floor' the rectangles a person can stand on, and each door [a, b, x, y] sits on the wall between two rooms that site.yaml lists as next to each other. 'spots' place the problem and the department head of a room, 'things' are what you can inspect, 'decor' is furniture in the annex. Problem blurbs and the short lines a recruited colleague says are here too, so the front end holds no game text.",
+  "about": "The walkable floor plan of the Klods & Co. site, in map units: the pixels of art/scenes/site-map.jpg, which shows the ground floor. The sales floor, the meeting room and the data corner are not in the picture; they are drawn as an annex along the top. 'rect' is the room as drawn, 'floor' the rectangles a person can stand on, and each door [a, b, x, y] sits on the wall between two rooms that site.yaml lists as next to each other. 'spots' place the problem and the department head of a room, 'things' are what you can inspect (one with 'product' shows only when web/product.py lists it: the product whiteboard, the milestones and a waiting customer), 'decor' is furniture in the annex. Problem blurbs and the short lines a recruited colleague says are here too, so the front end holds no game text.",
   "width": 1600,
   "height": 700,
   "wall": 12,
@@ -272,6 +272,46 @@
       "at": [880, 445],
       "name": "The moulding press",
       "text": "It presses a tray of bricks every few seconds. Without granulate it stands still."
+    },
+    {
+      "id": "product_board",
+      "room": "open_office",
+      "at": [330, 282],
+      "product": "board",
+      "name": "The product whiteboard",
+      "text": "The open office's big whiteboard, where the product for the spring fair is planned: the brief, the features and what each one risks."
+    },
+    {
+      "id": "product_sketch",
+      "room": "open_office",
+      "at": [610, 300],
+      "product": "sketch",
+      "name": "Jonas's drawing desk",
+      "text": "Napkin sketches and coloured drawings of the product, pinned around Jonas's desk."
+    },
+    {
+      "id": "product_prototype",
+      "room": "factory_floor",
+      "at": [965, 600],
+      "product": "prototype",
+      "name": "The prototype workbench",
+      "text": "A first working prototype on the workbench, still warm from the press."
+    },
+    {
+      "id": "product_box",
+      "room": "sales_floor",
+      "at": [185, 118],
+      "product": "box",
+      "name": "The box mock-up",
+      "text": "A box mock-up, the way a buyer at the fair would first see the product."
+    },
+    {
+      "id": "product_customer",
+      "room": "reception",
+      "at": [150, 520],
+      "product": "customer",
+      "name": "A visitor in reception",
+      "text": "Someone from outside is waiting by the sofa with a question about the product."
     }
   ],
   "problems": {
