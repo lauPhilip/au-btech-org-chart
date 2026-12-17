@@ -21,6 +21,13 @@ why:
   down: {warm: the warmth felt like fuss, direct: you were blunt, curious: the questions felt like prying,
          joking: the joke fell flat}
 
+# What a Loyal colleague adds to a check-in: a true tip about the next problem.
+# {discipline} is strong against {problem}.
+loyal_tip:
+  - "One more thing, between us: bring {discipline} to {problem}. Trust me on that."
+  - "And since it's you asking: {problem} folds when {discipline} turns up."
+  - "Off the record? {discipline} is what {problem} is scared of."
+
 situations: [misfired, fight_lost, fight_won, shock, exhausted, tired, benched, new_recruit,
              story_progress, stressed, busy, chatty, focused]
 
