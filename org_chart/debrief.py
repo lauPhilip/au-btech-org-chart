@@ -141,7 +141,10 @@ def rotation(camp: "Campaign", enc: list[dict]) -> dict:
          "carried_share": round(100 * top["encounters"] / len(enc)) if top and enc else 0,
          "fought": len(fought), "roster": len(camp.roster), "encounters": len(enc)}
     listed = ", ".join(f"{r['name']} {r['encounters']}" for r in rows)
-    trail = [{"week": e.get("week", 0), "fatigue": e.get("fatigue", 0)} for e in enc]
+    # How tired the most tired squad member was going into each encounter, the
+    # moment tiredness costs morale (older logs only have the level after).
+    trail = [{"week": e.get("week", 0), "fatigue": e.get("fatigue_in", e.get("fatigue", 0))}
+             for e in enc]
     return {"data": rows, "trail": trail, "max": int(camp.spec.fatigue["max"]),
             "tired_at": int(camp.spec.fatigue["tired_at"]),
             "metrics": m, "list": listed}
