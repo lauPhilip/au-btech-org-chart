@@ -204,3 +204,12 @@ def test_the_final_screen_carries_the_report():
     play._s.camp = camp
     final = json.loads(play._reply(play._s))["state"]["final"]
     assert final["report"]["seed"] == 1 and len(final["report"]["panels"]) == 6
+
+
+def test_the_final_screen_can_play_the_same_quarter_again():
+    import play
+    play.new(json.dumps({"starter": "nadia", "seed": 7}))
+    camp, _ = bot(7, starter="nadia")
+    play._s.camp = camp
+    final = json.loads(play._reply(play._s))["state"]["final"]
+    assert final["seed"] == 7 and final["starter"] == "nadia"
