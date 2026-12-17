@@ -13,7 +13,7 @@ import random
 from dataclasses import dataclass, field
 
 from . import campaign_save, canteen_battle, fatigue, presentations, quarter_log, readiness, shocks, stories
-from . import trust_effects
+from . import board, trust_effects
 from .attacks import agm_types
 from .battle import Battle
 from .campaign_content import CampaignSpec, load_campaign
@@ -207,7 +207,7 @@ class Campaign(RecruitMixin):
         stories.prepare(self, battle)
         canteen_battle.prepare(self, battle)  # lunch tables and the coffee machine
         if pending["mode"] == "agm":  # colleagues whose story came true speak up
-            battle.opening += stories.agm_lines(self, battle)
+            battle.opening += stories.agm_lines(self, battle) + board.opening(self, battle)
             battle.log = list(battle.opening)
         fatigue.note_start(self, battle)
         trust_effects.start(self, battle, pending["mode"])  # Loyal colleagues go in a little higher

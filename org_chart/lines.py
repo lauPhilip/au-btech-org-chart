@@ -62,6 +62,8 @@ TEMPLATES = {
     "trust_up": "{text}",
     "trust_down": "{text}",
     "trust_band": "{text}",
+    # The board at the AGM (board.py, board.yaml).
+    "agm_comment": "{text}",
     # What trust does (trust_effects.py).
     "loyal_start": "{text}",
     "loyal_agm": "{text}",
