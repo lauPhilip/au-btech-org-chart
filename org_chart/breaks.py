@@ -84,9 +84,11 @@ def _flat(world) -> bool:
     return bool(now and now["id"] == rules()["lunch"]["flat"]["event"])
 
 
-def take(camp, world, here: str, taken: Taken, kind: str) -> tuple[list[dict], dict, int]:
+def take(camp, world, here: str, taken: Taken, kind: str,
+         flat: bool | None = None) -> tuple[list[dict], dict, int]:
     """Take a break now. Returns (events, morale boosts by colleague id, slots
-    of the office clock it costs). The caller moves the clock on."""
+    of the office clock it costs). The caller moves the clock on. ``flat`` says
+    whether the coffee machine is broken (by default: while its event is on)."""
     if kind not in KINDS:
         raise ValueError(f"unknown break {kind!r}")
     reason = why_not(camp, world, here, taken, kind)
@@ -99,7 +101,7 @@ def take(camp, world, here: str, taken: Taken, kind: str) -> tuple[list[dict], d
         helper = r["helper"]["who"]
         if world.where(helper) == rules()["room"]:
             variant, ease = "lunch_helper", ease + int(r["helper"]["ease"])
-        if _flat(world):
+        if _flat(world) if flat is None else flat:
             variant, boost = "lunch_flat", int(r["flat"]["boost"])
     eased = {}
     for cid in who:
