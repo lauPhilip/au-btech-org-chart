@@ -2,7 +2,7 @@
 
 Kept apart from ``campaign.py`` so the campaign stays short. A save is plain
 JSON. Fields added after the first release (tiredness, readiness, the
-debrief counts, stories and shocks) are optional, so older saves still load.
+debrief counts, stories, shocks and training) are optional, so older saves still load.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 # Fields copied as they are, and the ones older saves may not have.
 FIELDS = ("roster", "squad", "week", "location", "unlocked", "heads_beaten",
           "history", "avoided", "not_now", "talk", "result")
-NEWER = ("fatigue", "readiness", "stats", "stories", "shocks")
+NEWER = ("fatigue", "readiness", "stats", "stories", "shocks", "training")
 
 
 def to_dict(camp: "Campaign") -> dict:
@@ -40,6 +40,7 @@ def to_dict(camp: "Campaign") -> dict:
         "fatigue": dict(camp.fatigue), "readiness": camp.readiness,
         "stats": {k: dict(v) if isinstance(v, dict) else v for k, v in camp.stats.items()},
         "stories": copy.deepcopy(camp.stories), "shocks": copy.deepcopy(camp.shocks),
+        "training": copy.deepcopy(camp.training),
     }
 
 
@@ -54,6 +55,7 @@ def from_dict(cls: type, data: dict, spec: "CampaignSpec") -> "Campaign":
     camp.stats = dict(data.get("stats") or {})
     camp.stories = copy.deepcopy(data.get("stories") or {})  # older saves have none
     camp.shocks = copy.deepcopy(data.get("shocks") or {})
+    camp.training = copy.deepcopy(data.get("training") or {})  # tasks and workshops
     if data.get("pending"):  # older saves have no battle in them
         saved = data["pending"]
         battle = Battle.from_dict(camp.spec.content, saved["battle"])
