@@ -43,6 +43,15 @@ TEMPLATES = {
     "shock_resolved": "{text}",
     "shock_over": "{text}",
     "shock_eased": "{text}",
+    # Outcomes of tasks, workshops and scenes (outcomes.py, training.yaml).
+    "boosted": "{text}",
+    "dampened": "{text}",
+    "wearied": "{text}",
+    "breather": "{text}",
+    "matchup": "{text}",
+    "fight_queued": "{text}",
+    "value_revealed": "{text}",
+    "lesson": "{text}",
 }
 
 
