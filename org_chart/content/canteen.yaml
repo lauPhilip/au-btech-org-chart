@@ -16,7 +16,7 @@ lunch:
   extra: {chance: 0.35, most: 2}   # team members not in the canteen who come for lunch
   trust: 2                 # trust with each colleague the player sits with
   story_chance: 0.25       # a team member at your table moves their story on
-  names: [By the window, Under the lamp, The long table, By the sofa corner]
+  names: [by the window, under the lamp, at the long table, by the sofa corner]   # "Sit ..."
 
 # Two people with friction (relationships.yaml) at one table can get on
 # better or worse. The roll is kinder when the player sits with them.

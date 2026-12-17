@@ -217,15 +217,32 @@
       "room": "canteen",
       "at": [1275, 522],
       "name": "The coffee machine",
+      "canteen": "coffee",
       "text": "Half the company's decisions are made while this machine grinds. It needs descaling."
+    },
+    {
+      "id": "noticeboard",
+      "room": "canteen",
+      "at": [1222, 514],
+      "name": "The noticeboard",
+      "canteen": "board",
+      "text": "This week's events, a Friday bar sign-up sheet and a few job ads."
+    },
+    {
+      "id": "table_football",
+      "room": "canteen",
+      "at": [1140, 624],
+      "name": "The table football",
+      "canteen": "football",
+      "text": "A battered table by the window. Best of three, once a day."
     },
     {
       "id": "lunch_counter",
       "room": "canteen",
       "at": [1154, 528],
       "name": "The lunch counter",
-      "break": "lunch",
-      "text": "Today's soup, rye bread and a long table behind it for the whole squad. Lunch together takes a point of tiredness off everyone and gives a little morale for the next encounter, once a day."
+      "canteen": "lunch",
+      "text": "Today's soup and rye bread, and four tables to choose from. Lunch takes a point of tiredness off the team and gives a little morale for the next encounter, once a day. On Friday evening it is the Friday bar."
     },
     {
       "id": "sofa",
