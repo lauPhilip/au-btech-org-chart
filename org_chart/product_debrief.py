@@ -5,13 +5,18 @@ week, the features and the risks they carried, the decisions and who made
 them, and the customers. ``panel`` returns the same shape as the other
 panels: ``data`` for the chart, ``metrics`` for the sentence and ``list`` for
 the text alternative. The sentences live in ``content/debrief.yaml``.
+
+A feature's risk travels as words (``risk_lines``) and as data
+(``risk_parts``), here for the debrief and in ``web/product.py`` for the
+whiteboard, so both show the same short risk line (web/words.js riskLine).
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from . import product, product_events
+from . import product, product_events, shocks
+from .types import ProblemType
 
 if TYPE_CHECKING:
     from .campaign import Campaign
@@ -22,7 +27,8 @@ def panel(camp: "Campaign") -> dict:
     q, w = camp.product["q"], product.weights(camp)
     log = [{"week": wk, **vals} for wk, vals in camp.product.get("log", [])]
     features = [{"name": data["features"][f]["name"], "on": f in camp.product["features"],
-                 "risks": _risks(data["features"][f].get("risk"))}
+                 "risks": risk_lines(data["features"][f].get("risk")),
+                 "risk_parts": risk_parts(data["features"][f].get("risk"))}
                 for f in [*camp.product["features"], *camp.product.get("cut", [])]]
     decided = []
     for d in camp.product.get("decided", []):
@@ -65,6 +71,20 @@ def words(camp: "Campaign") -> dict:
             "key_value": q[key], "feature_risk": feature_risk}
 
 
-def _risks(risk: dict | None) -> list[str]:
-    from .types import ProblemType
-    return [ProblemType(t).label for t in ((risk or {}).get("types") or {})]
+def risk_lines(risk: dict | None) -> list[str]:
+    """A feature's or brief's risk in plain words, in full."""
+    out, titles = [], {k: v["title"] for k, v in shocks.load_shocks()["shocks"].items()}
+    for t, x in ((risk or {}).get("types") or {}).items():
+        out.append(f"{ProblemType(t).label} problems hit {round((float(x) - 1) * 100)}% harder")
+    for sid, x in ((risk or {}).get("shocks") or {}).items():
+        out.append(f"\u201c{titles[sid]}\u201d is {x:g} times as likely")
+    return out
+
+
+def risk_parts(risk: dict | None) -> list[dict]:
+    """The same risk as data, for the one-line summary (web/words.js riskLine)."""
+    titles = {k: v["title"] for k, v in shocks.load_shocks()["shocks"].items()}
+    return ([{"kind": "type", "label": ProblemType(t).label, "pct": round((float(x) - 1) * 100)}
+             for t, x in ((risk or {}).get("types") or {}).items()]
+            + [{"kind": "shock", "title": titles[sid], "times": float(x)}
+               for sid, x in ((risk or {}).get("shocks") or {}).items()])
