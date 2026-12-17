@@ -84,6 +84,7 @@ lines:
   football: "Table football with {who}: {score} of {shots}. {verdict}"
   football_trust: "{who} enjoyed that: a little more trust."
   drink: "You buy {who} a drink. {line}"
+  friday_leaving: "{who} is thinking of leaving. Talk to them on the map: the conversation about staying on comes first."
   birthday_cake: "You make it to {who}'s birthday cake in the canteen. {who} notices."
   birthday_missed: "You missed {who}'s birthday cake. {who} noticed."
   coffee_grab: ["You grab a coffee. It is hot, strong and slightly too much like the rye bread.", "The machine grinds, hisses and hands you a perfectly ordinary coffee. Bliss.", "You grab a coffee and read the noticeboard over the rim of the cup.", "One coffee, black. Someone has written 'descale me' on the machine in marker."]

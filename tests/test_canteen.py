@@ -201,6 +201,10 @@ def test_the_friday_bar_tells_the_week_hints_at_unhappiness_and_takes_one_drink(
     hints = [e for e in events if e["kind"] == "unhappy_hint"]
     assert [h["who"] for h in hints] == ["soren"] and hints[0]["text"] == canteen.voices()["soren"]["unhappy"]
     assert scene == social.friday(camp, world, "canteen")[0]
+    camp.stats["notice"] = {"soren": camp.week}  # thinking of leaving: the scene points at the conversation
+    told = {p["id"]: p["note"] for p in social.friday(camp, world, "canteen")[0]["people"]}
+    assert "Søren" in told["soren"] and not told["lin"]
+    assert [e["leaving"] for e in social.friday(camp, world, "canteen")[1] if e["kind"] == "unhappy_hint"] == [True]
     before = trust.level(camp, ids[0])
     lined(social.drink(camp, world, "canteen", ids[0]))
     assert trust.level(camp, ids[0]) == before + canteen.rules()["friday"]["drink_trust"]

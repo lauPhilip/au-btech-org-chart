@@ -92,6 +92,7 @@
 .cn-teller.low { border-color: var(--honey); background: #FFF4DA; }
 .cn-teller .cn-btn { grid-column: 2; justify-self: start; }
 .cn-said p { margin: 0 0 0.3em; font-style: italic; line-height: 1.4; }
+.cn-said .cn-warn { font-style: normal; font-weight: 700; color: var(--bad); }
 
 /* -- table football ---------------------------------------------------------------------- */
 .fb-q { margin: 0.8em 0 0.3em; font: 700 1em var(--head); }

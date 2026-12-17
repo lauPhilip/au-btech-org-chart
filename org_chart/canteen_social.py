@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import random
 
-from . import office_events, shocks, stories
+from . import office_events, shocks, stories, trust_effects
 from .approach import clock
 from .canteen import apply, day_key, present, rules, say, state, trust, trust_level, voices
 from .types import CHART, Discipline, ProblemType
@@ -112,6 +112,7 @@ def friday(camp, world, here: str) -> tuple[dict, list[dict]]:
         raise ValueError(why)
     people, events = [], []
     all_stories = stories.load_stories()
+    leaving = set(trust_effects.warned(camp))  # thinking of handing in their notice (docs/trust.md)
     for cid in friday_people(camp, world):
         band, v = _band(camp, cid), voices()[cid]
         lines = [v["week"][band]]
@@ -119,10 +120,12 @@ def friday(camp, world, here: str) -> tuple[dict, list[dict]]:
         if cid in all_stories and stage in ("progress", "done"):
             lines.append(all_stories[cid].beats[stage])
         if band == "low":
-            events.append({"kind": "unhappy_hint", "who": cid, "name": camp._name(cid), "text": v["unhappy"]})
+            events.append({"kind": "unhappy_hint", "who": cid, "name": camp._name(cid), "text": v["unhappy"],
+                           "leaving": cid in leaving})
             lines.append(v["unhappy"])
         events.append({"kind": "friday_week", "who": cid, "name": camp._name(cid), "text": lines[0]})
-        people.append({"id": cid, "name": camp._name(cid), "band": band, "lines": lines})
+        note = rules()["lines"]["friday_leaving"].format(who=camp._name(cid)) if cid in leaving else ""
+        people.append({"id": cid, "name": camp._name(cid), "band": band, "lines": lines, "note": note})
     return {"people": people, "week": world.week}, events
 
 
