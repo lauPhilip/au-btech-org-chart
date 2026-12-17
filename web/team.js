@@ -127,7 +127,7 @@ export function renderTeam(sq, cat, { save }) {
 }
 
 /** The end of the quarter. */
-export function renderFinal(f, { newGame }) {
+export function renderFinal(f, { newGame, debrief }) {
   const won = f.result === "won";
   const r = f.readiness;
   fill(document.getElementById("final-body"),
@@ -140,7 +140,9 @@ export function renderFinal(f, { newGame }) {
         h("p", {}, won ? "The board signs off. The squad you built made the difference."
           : "The board is not convinced. Try a squad that covers more of the type chart."),
         r ? h("p.final-ready", {}, won ? `The product made the fair at ${r.value}% ready.`
-          : `The product stalled at ${r.value}% ready.`) : null)),
+          : `The product stalled at ${r.value}% ready.`) : null,
+        f.report && debrief ? h("div.wcard-actions", {}, h("button.primary", { type: "button", onclick: debrief },
+          "See your quarter debrief")) : null)),
     h("dl.stats", {},
       [["Department heads won over", `${f.heads} of ${f.heads_total}`],
         ["Weeks used", `${f.weeks} of ${f.weeks_total}`],

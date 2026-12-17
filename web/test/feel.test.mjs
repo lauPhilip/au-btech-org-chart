@@ -81,3 +81,32 @@ test("sound is off by default and never throws without audio", () => {
   play("nonsense");
   setEnabled(false);
 });
+
+// -- the debrief's text report (debrief_export.js) --------------------------------
+import { markdown, outcome, facts, fileName } from "../debrief_export.js";
+
+const report = () => ({
+  seed: 7, result: "won", partial: false, readiness: 62, band: "Getting there", heads: 2, heads_total: 3,
+  weeks: 13, weeks_total: 13, won: 8, encounters: 9, recruits: 5, pitches: 9,
+  panels: [{ id: "problems", title: "Problems faced and dodged", alt: "Walked away from: Budget freeze (twice).",
+    sentence: "You avoided the budget freeze twice. In a real project that is how scope creep starts." }],
+  questions: ["Which problem did you walk away from?", "What would you do differently?"],
+});
+
+test("the text report carries the name, date, seed, outcome, sentences and questions", () => {
+  const md = markdown(report(), { name: "  Ada  ", date: "17 December 2026" });
+  for (const bit of ["Name: Ada", "Date: 17 December 2026", "Seed: 7", "the product went to the spring trade fair",
+    "## Problems faced and dodged", "how scope creep starts", "The numbers: Walked away from",
+    "1. Which problem did you walk away from?", "2. What would you do differently?", "Product readiness: 62% (Getting there)"]) {
+    assert.ok(md.includes(bit), bit);
+  }
+  assert.ok(!markdown(report(), { name: " " }).includes("Name:"), "the name is optional");
+  assert.equal(fileName(report()), "org-chart-quarter-seed-7.md");
+});
+
+test("the outcome and facts read for every ending", () => {
+  assert.match(outcome({ result: "lost" }), /missed the fair/);
+  assert.match(outcome({ result: null }), /still running/);
+  assert.deepEqual(facts(report())[3], ["Encounters won", "8 of 9"]);
+  assert.match(markdown({ ...report(), partial: true }), /saved before the debrief existed/);
+});
