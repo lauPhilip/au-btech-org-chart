@@ -39,7 +39,7 @@ game.do({ action: "outcome", source: "scene:town_hall", title: "the town hall ta
 game.do({ action: "queued" });   // start the fight an outcome queued
 ```
 
-`state.training.queued` is `null` or `{problem, name, scale}`; when it is set the front end should offer to face it straight away. Morale goes into `extras.boosts` (given to the squad when the next encounter starts), matchups into the notebook and values onto the colleague's card on the map. The outcome action is refused while a recruiting talk or an encounter is going on. `training.apply_outcome(json)` does the same for code that imports the module directly.
+`state.training.queued` is `null` or `{problem, name, scale}`; when it is set the front end offers to face it straight away or later; a fight left for later waits with a button in the banner under the map. Morale goes into `extras.boosts` (given to the squad when the next encounter starts), matchups into the notebook and values onto the colleague's card on the map. The outcome action is refused while a recruiting talk or an encounter is going on. `training.apply_outcome(json)` does the same for code that imports the module directly.
 
 At the end of the quarter the final screen's debrief gets one line about the lessons picked up between encounters (`outcomes.debrief`).
 
@@ -92,7 +92,7 @@ game.do({ action: "task", room: "data_corner", screens: ["sheet"] });  // only s
 game.do({ action: "choose", id: "kasper_chatbot", choice: "check" });
 ```
 
-`task` returns `task`: `{id, who, name, role, portrait, discipline, title, hook, setup, screen, content, choices: [{id, text}], helper}`, where `content` is the screen block above and `helper` names the colleague behind an `ask` choice. Nothing changes until `choose`, which returns `result`: `{id, choice, good, reply, teaches}`, the applied `events` with their `lines`, and the world's events for the slot that passed. If `state.training.queued` is set afterwards, offer only to face it (`game.do({action: "queued"})`). Both actions are refused on Friday evening, when the working week is over. `web/training.py` also has `start_task(json)` and `choose(json)` for code that imports it directly.
+`task` returns `task`: `{id, who, name, role, portrait, discipline, title, hook, setup, screen, content, choices: [{id, text}], helper}`, where `content` is the screen block above and `helper` names the colleague behind an `ask` choice. Nothing changes until `choose`, which returns `result`: `{id, choice, good, reply, teaches}`, the applied `events` with their `lines`, and the world's events for the slot that passed. If `state.training.queued` is set afterwards, offer to face it now (`game.do({action: "queued"})`) or later; the desk offers both. Both actions are refused on Friday evening, when the working week is over. `web/training.py` also has `start_task(json)` and `choose(json)` for code that imports it directly.
 
 Conversation tasks (screen `none`) come to the player on the map. When a team member comes over, or the player walks up to one, `web/talk.py` may add their hook line and a `task:<id>` option (60 percent of the time, at most one task a slot, seeded by the seed, the colleague and the slot). `web/site.js` hands that option to `web/tasks.js`, which runs the task in the dialogue panel. Desk tasks are drawn by the desk scene; `screenLines(task)` in `web/tasks.js` gives a plain text version of any screen, for a fallback or a screen reader.
 
@@ -108,7 +108,24 @@ Once the boardroom is open, the board table offers a rehearsal, once a week on w
 
 The same panel offers to call the AGM before week 13. A confirm step says what it is worth: three readiness for every unused week, at most fifteen (`early_agm`). Confirming marks the call (`agm_early`), and the readiness is added when the AGM actually starts in the same week, before the board's scepticism is set, so the presentation to the board still comes first. In the last week the board table simply calls the AGM as before.
 
-The browser reaches all of this through `game.do`: `workshop` with a `type`, `rehearse`, `practice_act` with a `move` or `swap` for each turn of the practice fight (its last reply carries `result` and the events), `agm_early`, and `agm`. `state.training` carries `workshop` (`why`, `types` each with their own `why`, `mentors`, `blurb`), `rehearsal` (`why`, `agenda` once seen, `blurb`) and `early` (`why`, `weeks`, `bonus`, `confirm`). A practice fight is not saved: after a reload it is gone and has cost nothing.
+The browser reaches all of this through `game.do`: `workshop` with a `type`, `rehearse`, `practice_act` with a `move` or `swap` for each turn of the practice fight (its last reply carries `result` and the events), `agm_early`, and `agm`. `state.training` carries `workshop` (`why`, `types` each with their own `why`, `mentors`, `blurb`), `rehearsal` (`why`, `agenda` once seen, `blurb`) and `early` (`why`, `weeks`, `bonus`, `confirm`). A practice fight is not saved. If the page is reloaded in the middle of one, loading the save forfeits it: it counts as one of the week's sessions, with no experience, no tiredness and no clock time. A presentation in progress is forfeited the same way (`web/present.py` `forfeit`): a meeting-room talk uses up the week's talk, and the board's opening counts as given with no view either way. Each forfeit has a written line in the reply to `load`.
+
+## The canteen
+
+The canteen has its own scenes (`web/canteen_scene.js`, `canteen_board.js`, `canteen_games.js`), run by `org_chart/canteen.py` and `canteen_social.py` and reached through `game.do` like everything else. Numbers and lines live in `content/canteen.yaml` and `content/canteen_voices.yaml`, and the state lives in `camp.training["canteen"]`, so it travels with the save. Every change goes through the outcomes contract above, trust included (docs/trust.md).
+
+| Action | What it does | Cost |
+| --- | --- | --- |
+| `lunch_tables` | who sits at which of the four tables (the last is kept free) | none |
+| `lunch_sit` with `table` | the old lunch restore, a line of table talk, trust with everyone at the table, sometimes a story beat, and the friction roll for a pair at one table | one slot, once a day |
+| `coffee` with `choice` fix (and `who`), leave or grab | fix the broken machine (squad morale, trust with the fixer; a recruited engineer elsewhere walks over), leave it (the squad starts this week's encounter grumpy), or grab a coffee | fix one slot; grab once a slot |
+| `football` with `partner`, `rival`, `score` | trust with your partner (more for each goal), a little with the rival, and a friction pair who play against each other get on better | one slot, once a day |
+| `friday` | Friday evening only: up to four team members tell you their week, by trust band, with their story's latest beat; low trust gives an `unhappy_hint` event, marked `leaving` for anyone thinking of handing in their notice | none |
+| `drink` with `who` | trust with one person at the Friday bar | once a week |
+| `noticeboard` | this week's office events, shocks, true rumours, the Friday bar sign-up and job ads | none |
+| `noted` with `who` | what someone says, once, about a birthday cake the player missed | none |
+
+A friction pair who shared a table or a game carries a flag into the next encounter they share, read by `org_chart/canteen_battle.py`: their friction is halved, or made half as bad again, with an opening line in the battle log, and it survives a save in the middle of the fight. Birthday cake is checked after walking and after each slot of the clock (`web/canteen.py` `arrived`): be in the canteen on the day and the birthday colleague gains morale and trust; miss it and they notice, with a line for the next time you talk. `state.canteen` tells the map what the canteen offers right now.
 
 ## Balance
 
