@@ -34,11 +34,11 @@
 .problem-face { width: 3.6rem; height: 3.6rem; border-radius: 50%; object-fit: cover;
   object-position: 50% 15%; flex: none; border: 2px solid var(--navy); }
 .problem-card h1 { font-size: clamp(1.25rem, 1.9vw, 2rem); }
-.meter-row { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; }
+.meter-row { display: flex; justify-content: space-between; font-size: var(--t-sm); font-weight: 600; }
 .meter-num { font-variant-numeric: tabular-nums; }
 .problem-card .bar { height: 0.8rem; }
 .notes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem;
-  font-size: 0.78rem; color: var(--muted); }
+  font-size: var(--t-sm); color: var(--muted); }
 
 .log {
   width: min(100%, 38rem); display: grid; gap: 0.3rem;
@@ -46,7 +46,7 @@
   background: rgba(28, 39, 64, 0.9); color: var(--paper);
   backdrop-filter: blur(4px);
 }
-.log-turn { font-size: 0.75rem; font-weight: 600; opacity: 0.7; }
+.log-turn { font-size: var(--t-xs); font-weight: 600; opacity: 0.8; }
 .log-line { padding-left: 0.8rem; border-left: 3px solid var(--blue); }
 .log-line.them { border-color: var(--operations); }
 .log-line.good { border-color: var(--finance); }
@@ -88,7 +88,7 @@
   background: rgba(246, 240, 228, 0.12); font-size: 0.8rem; font-weight: 700; }
 .move-text { display: grid; }
 .move-name { font-family: var(--head); font-weight: 700; font-size: 1.1rem; }
-.move-meta { font-size: 0.8rem; opacity: 0.75; }
+.move-meta { font-size: var(--t-sm); opacity: 0.8; }
 .risk { font-size: 0.72rem; font-weight: 700; padding: 0.15em 0.5em; border-radius: 999px;
   background: var(--honey); color: var(--navy); }
 
@@ -110,7 +110,7 @@
 .member-text { display: grid; gap: 0.25rem; flex: 1; min-width: 0; }
 .member-name { font-weight: 700; }
 .burn { color: var(--operations); font-weight: 600; font-size: 0.85rem; }
-.member-state { font-size: 0.75rem; opacity: 0.75; }
+.member-state { font-size: var(--t-xs); opacity: 0.8; }
 .keys { text-align: right; }
 
 

@@ -12,8 +12,7 @@ body:has(#boot:not([hidden])) { background: var(--navy); }
   width: min(40rem, 100%);
   display: grid; gap: clamp(0.8rem, 1.6vh, 1.4rem);
 }
-.loader-card .eyebrow { color: var(--honey); letter-spacing: 0.08em; text-transform: uppercase;
-  font-size: 0.8rem; font-weight: 600; margin: 0; }
+.loader-card .eyebrow { color: var(--honey); font-size: 0.92rem; font-weight: 600; margin: 0; }
 .loader-card h1 {
   font-family: var(--head); font-weight: 800; margin: 0; line-height: 1.02;
   font-size: clamp(2rem, 3.6vw + 0.5rem, 3.8rem); color: var(--paper);

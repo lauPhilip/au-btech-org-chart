@@ -34,7 +34,7 @@
 .dk-titlebar { display: flex; align-items: center; gap: 0.6em; padding: 0.35em 0.7em; background: #EDE4D2; border-bottom: 1px solid var(--line); }
 .dk-dots { display: inline-flex; gap: 0.3em; }
 .dk-dots i { width: 0.6em; height: 0.6em; border-radius: 50%; background: #CDBF9F; }
-.dk-app { font-size: 0.75em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue); }
+.dk-app { font-size: 0.85em; font-weight: 700; color: var(--blue); }
 .dk-titlebar h2 { margin: 0; font: 700 1em/1.2 var(--head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dk-body { overflow: auto; padding: 0.7em; overscroll-behavior: contain; }
 
@@ -146,7 +146,7 @@ button.dk-mail-row { cursor: pointer; }
 /* -- the result and leaving ------------------------------------------------------------------ */
 .dk-result { display: grid; gap: 0.5em; max-width: 44em; line-height: 1.45; }
 .dk-result p { margin: 0; }
-.dk-eyebrow { font-weight: 700; color: var(--blue); text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.05em; }
+.dk-eyebrow { font-weight: 700; color: var(--blue); font-size: 0.88em; }
 .dk-result[data-good="true"] .dk-eyebrow { color: #2C7A55; }
 .dk-you { color: var(--muted); }
 .dk-reply { font-size: 1.05em; }

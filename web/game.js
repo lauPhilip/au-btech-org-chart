@@ -3,6 +3,7 @@
 // reply carries the whole state and a save, which is stored after each action.
 
 import { h, fill, show } from "./ui.js";
+import { resultSummary } from "./words.js";
 import { renderGamebar, renderNews } from "./map.js";
 import { setupSite, showMap, note as toast, say } from "./site.js";
 import { ambience } from "./walker.js";
@@ -209,10 +210,17 @@ function debrief(out, ctx) {
       : "The week is gone, but the team still learned something.";
   $("result-img").src = won ? "art/scenes/key-art-squad.jpg" : "art/scenes/office-night.jpg";
   $("result").dataset.result = out.result;
-  const items = (out.events || []).map((e, i) => [e.kind, out.lines[i]])
-    .filter(([kind, text]) => text && kind !== "debrief");
-  fill($("result-list"), items.map(([kind, text]) => h(`li.${LINE_CLASS[kind] || "plain"}`, {}, text)));
-  $("result-list").hidden = !items.length;
+  const items = (out.events || []).map((e, i) => ({ cls: LINE_CLASS[e.kind] || "plain", kind: e.kind, text: out.lines[i] }))
+    .filter((it) => it.text && it.kind !== "debrief");
+  // Peak-end: the few lines that matter, short; every line in full on tap (words.js).
+  const { shown, more, cut } = resultSummary(items);
+  const li = (it) => h(`li.${it.cls.split(" ").join(".")}`, {}, it.text);
+  fill($("result-list"), shown.map(li));
+  $("result-list").hidden = !shown.length;
+  $("result-more").hidden = !cut;
+  $("result-more").open = false;
+  $("result-more").querySelector("summary").textContent = `Everything that happened (${more})`;
+  fill($("result-more").querySelector("ul"), items.map(li));
   $("again").hidden = $("new-squad").hidden = true;
   $("to-site").hidden = false;
   $("to-site").textContent = gs.final ? "See how the quarter ended" : "Back to the site";

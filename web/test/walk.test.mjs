@@ -201,3 +201,20 @@ test("a talk line drops the pitch count the pips already show", () => {
   assert.equal(withoutPitchCount("Freja asks about the stand-up. (Pitches left: 2.)"), "Freja asks about the stand-up.");
   assert.equal(withoutPitchCount("Nothing to drop here."), "Nothing to drop here.");
 });
+
+import { resultSummary, mergeExperience } from "../words.js";
+
+test("a result shows the lines that matter, short, with experience on one line", () => {
+  const items = [{ cls: "plain", text: "Week 5 is done. 8 weeks to the trade fair." },
+    { cls: "warn", text: "Mette and Søren are tired now." },
+    { cls: "plain", text: "The product slips to 8% ready (-2: the encounter was lost; appeal -3)." },
+    ...["Mette", "Søren", "Rasmus"].map((n) => ({ cls: "plain", text: `${n} gains 10 experience.` })),
+    { cls: "story", text: "Rasmus has a new whiteboard." }, { cls: "plain", text: "Jonas gains 5 experience." }];
+  assert.deepEqual(mergeExperience(items.slice(3, 6)).map((x) => x.text), ["Mette, Søren and Rasmus gain 10 experience."]);
+  const r = resultSummary(items, 4);
+  assert.equal(r.more, 8);
+  assert.deepEqual(r.shown.map((x) => x.text), ["Week 5 is done. 8 weeks to the trade fair.", "Mette and Søren are tired now.",
+    "The product slips to 8% ready.", "Mette, Søren and Rasmus gain 10 experience."]);
+  assert.equal(r.cut, true);
+  assert.equal(resultSummary([{ cls: "plain", text: "Søren gains 3 experience." }]).cut, false);
+});
