@@ -1,39 +1,153 @@
-# What each colleague says. "approach" is their opener when they notice you
-# and come over first, before they join your team (team members use the
-# shared openers in dialogue_world.yaml); "greet" opens the chat when you
-# walk up to them;
-# the four moods match site.yaml and colour the small talk that follows.
-# Slots you can use: {me} the speaker, {other} another colleague, {room},
-# {where}, {problem} the next problem, {head} the next department head,
-# {weeks} weeks to the fair, {day}, {slot}. dialogue_content.py checks them.
+# What each colleague says, split over dialogue_colleagues*.yaml, three
+# colleagues to a file (this one: the floor and the build). Write every line
+# to the colleague's entry in docs/voices.md.
+#
+# "approach" is their opener when they notice you and come over first,
+# before they join your team (team members use the shared openers in
+# dialogue_world.yaml); "greet" opens the chat when you walk up to them; the
+# four moods match site.yaml and colour the small talk that follows.
+# Slots: {me} the speaker, {other} another colleague, {room}, {where},
+# {problem} the next problem, {head} the next department head, {weeks} weeks
+# to the fair, {day}, {slot}. dialogue_content.py checks them.
+# A line may also be {text: "...", needs: [condition, ...]} (see
+# dialogue_memory.py); it is only said while every condition holds.
 
 jonas:
   greet:
-    - Oh, hello. Mind the napkin, it's load-bearing.
-    - Morning. Or is it afternoon? The factory doesn't really do clocks.
-    - Pull up a pallet. What can I do for you?
+    - "Oh, hello. Mind the napkin, it's load-bearing."
+    - "Morning. Or is it afternoon? The moulding hall doesn't really do clocks."
+    - "Pull up a pallet. What can I do for you?"
+    - "Hello. I was just sketching. I'm always just sketching."
+    - "Ah, good. Somebody who isn't a machine. How are you?"
+    - "Hi. Careful, the floor's a bit slippery by press four."
   approach:
     - "Hey, you're the new project lead, aren't you? Come and see what we're moulding."
-    - "Oi! Over here. You look like someone who needs a napkin sketch."
+    - "Over here a moment. You look like someone who needs a napkin sketch."
     - "Hang on, I've been meaning to catch you. Got a minute?"
-  focused: ["Give me a second, I'm drawing the cooling channel again.", "If the draft angle is right, the part just falls out. If not, I get a phone call."]
-  chatty: ["Did you see the new two-by-four tool? Lovely surface finish. I may have gone on about it at lunch.", "{other} asked me to explain injection moulding on a napkin. I used three."]
-  busy: ["The mould is running hot. I'll talk properly once it behaves.", "Walk with me, I've got a tool change in ten minutes."]
-  stressed: ["Third time this week the press has stopped. I'm starting to take it personally.", "I'm fine. The mould is not fine. So I'm about as fine as the mould."]
+    - "Excuse me. Can I show you something? It's only a drawing, but it's a good one."
+    - "Hello. I hear you're building a team. Somebody on it should know how bricks are made."
+  focused:
+    - "Give me a second, I'm drawing the cooling channel again."
+    - "If the draft angle is right, the part just falls out. If not, I get a phone call."
+    - "Half a degree on the draft angle. Nobody will ever notice. That's the point."
+    - "I'm chasing a sink mark the size of a crumb. It's a very satisfying crumb."
+    - "Cooling time is eleven seconds. I want it at ten. That's the whole day, really."
+    - "The tolerance on this stud is two hundredths. I check it like other people check the weather."
+    - "Quiet one today. Just me, a mould and a very sharp pencil."
+  chatty:
+    - "Did you see the new two-by-four tool? Lovely surface finish. I may have gone on about it at lunch."
+    - "{other} asked me to explain injection moulding on a napkin. I used three."
+    - "Line two has a happy sound and an unhappy sound. Today it's humming."
+    - "My daughter asked what I do. I said I make the click. She seemed satisfied."
+    - "I keep every napkin. There's a drawer. Don't tell the cleaners."
+    - "Warm plastic and coffee. If you bottled that smell, I'd buy it."
+    - "First part off a new tool is like a first pancake. You don't keep it, but you're proud of it."
+  busy:
+    - "The mould is running hot. I'll talk properly once it behaves."
+    - "Walk with me, I've got a tool change in ten minutes."
+    - "Can it wait until the press is up? It's about twenty minutes. Probably."
+    - "Hold this. No, the other end. Thanks. Now, what did you need?"
+    - "Three tools to swap before lunch. I'll draw you something after."
+    - "Sorry, I'm all hands. Literally, both of them are in a mould."
+  stressed:
+    - "Third time this week the press has stopped. I'm starting to take it personally."
+    - "I'm fine. The mould is not fine. So I'm about as fine as the mould."
+    - "I've run out of napkins and patience at roughly the same time."
+    - "Every fix I make, the machine finds a new way to sulk."
+    - "I don't mind problems. I mind problems that come back after lunch."
+    - "If one more person asks me to just make it faster, I'll show them the cooling physics. All of it."
 
 freja:
   greet:
-    - Hi. Is this a quick question or a meeting? I can do one of those.
-    - Oh, it's you. Good, I thought it was another calendar invite.
-    - Hey. Headphones off, you have my full attention for five minutes.
+    - "Hi. Is this a quick question or a meeting? I can do one of those."
+    - "Oh, it's you. Good, I thought it was another calendar invite."
+    - "Hey. Headphones off. You have five minutes."
+    - "Hi. Talk fast, the build is nearly done."
+    - "Yes? Sorry. Hi. Yes?"
+    - "Oh, hey. You walked over instead of booking a meeting. I like you already."
   approach:
-    - "Hey, wait. Are you the one with the project? Quick question, I promise it's quick."
+    - "Hey, wait. Are you the one with the project? Quick question. Actually quick."
     - "Oh, you're the new lead. I've heard things. Mostly good."
     - "Psst. Before anyone books you into a meeting, come here."
-  focused: ["I'm deleting more code than I'm writing today. Best kind of day.", "Somebody wrote a comment in 2014 saying 'temporary fix'. It's still here."]
-  chatty: ["I fixed the build and nobody noticed. That's how you know it worked.", "{other} wanted a meeting about the bug. I sent them the fix instead."]
-  busy: ["The tests are red and I'm the only one who knows why. Back soon.", "Can you put it in a message? I promise I'll read it."]
-  stressed: ["I've been in four meetings that could have been one message. My head hurts.", "Everything I fix, someone breaks before lunch. It's a bit much this week."]
+    - "You. Got a second? A real second, not a meeting second."
+    - "Hey. One thing, then I'm gone. Deal?"
+  focused:
+    - "I'm deleting more code than I'm writing today. Best kind of day."
+    - "Somebody wrote a comment in 2014 saying 'temporary fix'. It's still here."
+    - "Tests green. Don't breathe on them."
+    - "Found the bug. It was a semicolon with ambitions."
+    - "Three hundred lines in, two hundred out. Net good."
+    - "I'm in the zone. Please don't make me leave the zone."
+    - "Refactoring the press interface. It talks to machines older than me."
+  chatty:
+    - "I fixed the build and nobody noticed. That's how you know it worked."
+    - "{other} wanted a meeting about the bug. I sent them the fix instead."
+    - "My calendar is empty this afternoon. I'm guarding it like a dragon."
+    - "I had a dream about a merge conflict. I won."
+    - "Someone called my code elegant. I've printed it out."
+    - "The canteen soup has better uptime than our ERP."
+    - "Small fixes, often. That's the whole secret. Don't tell the consultants."
+  busy:
+    - "The tests are red and I'm the only one who knows why. Back soon."
+    - "Can you put it in a message? I promise I'll read it."
+    - "Deploying. Talk after, or talk to the ticket."
+    - "Two minutes. Then I'm gone again."
+    - "Busy. Not rude. Just busy."
+    - "If it's urgent, message. If it's not, also message."
+  stressed:
+    - "I've been in four meetings that could have been one message. My head hurts."
+    - "Everything I fix, someone breaks before lunch. It's a bit much this week."
+    - "Six meetings today. I wrote eleven lines of code. I counted."
+    - "Someone deployed to prod with no tests. I'm not saying who. I know who."
+    - "I need a quiet room, a coffee and no calendar for a week."
+    - "Every system in this building is held together by one person. This week it's me."
+
+rasmus:
+  greet:
+    - "Hey! Come look at the board. Not that board, the other board."
+    - "Morning. I've moved you to 'in progress'. Congratulations."
+    - "Hello. Grab a marker, everyone who visits ends up drawing on something."
+    - "Hi! Quick, before the plan changes. What's up?"
+    - "There you are. You're on my board under 'today'. Let's keep you there."
+    - "Hey. Five minutes, then I've got a slot at the line."
+  approach:
+    - "Hey! You're on my board already. Come see where."
+    - "Project lead! Got a minute? I need to know when you're planning things."
+    - "Hang on! Have you seen the production schedule? You will now."
+    - "Over here. I've made you a column. It's a nice column."
+    - "Hey, quick one. If you're putting a team together, someone should own the plan."
+  focused:
+    - "If the granulate comes Tuesday, line two runs Wednesday. If not, I redraw everything."
+    - "Five whys, and we're on why number four."
+    - "Every card on this board is a promise. I'm checking which ones we can keep."
+    - "First the moulds, then the line, then the packing. Done by Thursday. On paper."
+    - "I'm cutting a changeover from forty minutes to thirty. Ten minutes a day is a week a year."
+    - "Red cards left, green cards right. It's not complicated, it's just a lot."
+    - "There's waste in this schedule somewhere. I can smell it."
+  chatty:
+    - "I bought a whiteboard for my whiteboard markers. It's labelled."
+    - "{other} says I plan too much. I've planned a response to that."
+    - "Line two ran a full shift with no stops yesterday. I took a photo of the board."
+    - "I colour-coded the canteen rota. Nobody asked. Everybody uses it."
+    - "Tuesday is my favourite day. Everything that slipped on Monday lands on Tuesday."
+    - "My kids have a kanban board for chores. The cat is in 'blocked'."
+    - "Lean isn't about doing less. It's about not carrying things twice."
+  busy:
+    - "The backlog grew overnight. I'm reshuffling the whole week."
+    - "Line one is down, line two is waiting, and I'm walking very fast."
+    - "Walk with me. First the floor, then the dock, then back here."
+    - "I've got three slots and five jobs. Talk quick."
+    - "Hold that thought, I'm moving a delivery."
+    - "Can't stop. If I stop, the plan stops."
+  stressed:
+    - "The shipment slipped again. My board has more red on it than a Christmas tree."
+    - "Every plan I make lasts about an hour. I'm making shorter plans."
+    - "We're making things nobody ordered while the things they did order wait. That's waste. It hurts."
+    - "I've rubbed out Wednesday so many times the board's gone grey."
+    - "Three changeovers in one shift. Nobody wins that."
+    - "I can plan around a late truck. I can't plan around a late decision."
+
+# Not yet rewritten to docs/voices.md:
 
 amira:
   greet:
@@ -63,6 +177,20 @@ mikkel:
   busy: ["Phone's ringing. Phone's always ringing. That's a good sign.", "Got a demo in an hour and the projector cable has walked off again."]
   stressed: ["Two leads went cold this week. I'm going to warm them up with pastries.", "Nobody's returning my calls. That never happens. I'm a bit rattled."]
 
+nadia:
+  greet:
+    - Hi! How are you, really? You can say 'fine', but I'll know.
+    - Hello. Come in, I've got tea and about ten minutes.
+    - Oh, good, I was hoping to catch you. How's the team?
+  approach:
+    - "Hi! You're new. I make a point of saying hello to everyone new. So, hello!"
+    - "Hey, wait up. How are you settling in? Really?"
+    - "Oh, there you are. I've been meaning to check in on you."
+  focused: ["I'm planning the training day. Nobody likes the trust exercise, so it's out.", "Going through the one-to-ones. Most people are fine. I'm checking on the rest."]
+  chatty: ["{other} has gone a bit quiet this week. I'll pop by later.", The secret to a good team is snacks and being listened to. Mostly the second one.]
+  busy: ["Two interviews and an onboarding before lunch. Can we talk at three?", "I'm in back-to-backs, but I always have a minute for a check-in."]
+  stressed: ["Everyone's tired at once this week. I can't be in every room.", "I'm looking after everyone and nobody's looking after me. I'll survive."]
+
 soren:
   greet:
     - Hello. If this is about the budget, the answer is probably no. Sit down anyway.
@@ -91,20 +219,6 @@ lin:
   busy: ["The board wants the numbers by four. The numbers want more time.", "Can't stop, the sensitivity analysis is very sensitive today."]
   stressed: ["My model and Søren's model disagree, and I think mine is right. That's stressful.", "I've got a spreadsheet with forty tabs and one of them is lying to me."]
 
-mette:
-  greet:
-    - Hello. Please take a seat. Not that one, that's the archive chair.
-    - Good to see you. I have a few questions, but they can wait.
-    - Hi. I was just reading a policy. It was quite good, actually.
-  approach:
-    - "Excuse me. You're the new project lead? I'd like a quick word. Nothing serious."
-    - "Hello. Before you go, may I have a moment? I'll be brief. Precise, anyway."
-    - "Ah, there you are. I've been hoping to catch you."
-  focused: ["Checking who has access to the shared drive. The answer is everyone. That's the problem.", "Every finding needs a source. I'm finding the sources."]
-  chatty: ["I was right about the supplier contract. I'm not going to mention it. Much.", "I keep an eye on {other}. Somebody has to, and I don't mind."]
-  busy: ["Audit prep. Everything has to be in the folder before anyone asks for it.", "I'm writing the risk register. It's mostly a list of things people promised not to do."]
-  stressed: ["Someone pasted customer data into a chatbot. I'm handling it. Calmly.", "If one more person says 'it's only a test', I'll need a quiet room."]
-
 birgitte:
   greet:
     - Hello. Before you say anything, have you signed the NDA? I'm joking. Mostly.
@@ -118,34 +232,6 @@ birgitte:
   chatty: ["Did you know our cleaning contract has a penalty clause for dust? I love this job.", "{other} asked me to 'just glance' at a contract. Glancing is how lawsuits start."]
   busy: ["Contract due at noon and the other side has sent version eleven.", "I'll be with you as soon as the lawyers in Hamburg stop emailing."]
   stressed: ["Somebody signed a supplier deal without me. I found out from the supplier.", "I've read the same paragraph six times and I still don't like it."]
-
-rasmus:
-  greet:
-    - Hey! Come look at the board. Not that board, the other board.
-    - Morning. I've moved you to 'in progress'. Congratulations.
-    - Hello. Grab a marker, everyone who visits ends up drawing on something.
-  approach:
-    - "Hey! You're on my board already. Come see where."
-    - "Oi, project lead! Got a minute? I need to know when you're planning things."
-    - "Hang on! Have you seen the production schedule? You will now."
-  focused: ["If the granulate comes Tuesday, line two runs Wednesday. If not, I redraw everything.", "Five whys, and we're on why number four."]
-  chatty: ["I bought a whiteboard for my whiteboard markers. It's labelled.", "{other} says I plan too much. I've planned a response to that."]
-  busy: ["The backlog grew overnight. I'm reshuffling the whole week.", "Line one is down, line two is waiting, and I'm walking very fast."]
-  stressed: ["The shipment slipped again. My board has more red on it than a Christmas tree.", "Every plan I make lasts about an hour. I'm making shorter plans."]
-
-nadia:
-  greet:
-    - Hi! How are you, really? You can say 'fine', but I'll know.
-    - Hello. Come in, I've got tea and about ten minutes.
-    - Oh, good, I was hoping to catch you. How's the team?
-  approach:
-    - "Hi! You're new. I make a point of saying hello to everyone new. So, hello!"
-    - "Hey, wait up. How are you settling in? Really?"
-    - "Oh, there you are. I've been meaning to check in on you."
-  focused: ["I'm planning the training day. Nobody likes the trust exercise, so it's out.", "Going through the one-to-ones. Most people are fine. I'm checking on the rest."]
-  chatty: ["{other} has gone a bit quiet this week. I'll pop by later.", The secret to a good team is snacks and being listened to. Mostly the second one.]
-  busy: ["Two interviews and an onboarding before lunch. Can we talk at three?", "I'm in back-to-backs, but I always have a minute for a check-in."]
-  stressed: ["Everyone's tired at once this week. I can't be in every room.", "I'm looking after everyone and nobody's looking after me. I'll survive."]
 
 kasper:
   greet:
@@ -174,3 +260,17 @@ priya:
   chatty: ["I nearly shipped a dashboard today. Then I looked at the nulls.", "{other} thinks clean data is a mood. It's a discipline."]
   busy: ["The nightly job failed at three in the morning, so here I am.", "Rebuilding the pipeline. Please don't touch anything with 'prod' in the name."]
   stressed: ["Someone trained a model on yesterday's broken extract. I know who.", "Every report this week came from a spreadsheet nobody admits to owning."]
+
+mette:
+  greet:
+    - Hello. Please take a seat. Not that one, that's the archive chair.
+    - Good to see you. I have a few questions, but they can wait.
+    - Hi. I was just reading a policy. It was quite good, actually.
+  approach:
+    - "Excuse me. You're the new project lead? I'd like a quick word. Nothing serious."
+    - "Hello. Before you go, may I have a moment? I'll be brief. Precise, anyway."
+    - "Ah, there you are. I've been hoping to catch you."
+  focused: ["Checking who has access to the shared drive. The answer is everyone. That's the problem.", "Every finding needs a source. I'm finding the sources."]
+  chatty: ["I was right about the supplier contract. I'm not going to mention it. Much.", "I keep an eye on {other}. Somebody has to, and I don't mind."]
+  busy: ["Audit prep. Everything has to be in the folder before anyone asks for it.", "I'm writing the risk register. It's mostly a list of things people promised not to do."]
+  stressed: ["Someone pasted customer data into a chatbot. I'm handling it. Calmly.", "If one more person says 'it's only a test', I'll need a quiet room."]
