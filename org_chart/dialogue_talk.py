@@ -37,10 +37,9 @@ def greet(talk: Talk, scene: Scene, who: str) -> dict:
         return _result(scene, sid, audience, [first, second],
                        talk.options(scene, sid, rng, audience))
     if kind == "problem":
-        lines = d.world["characters"][sid]
-        first, _ = talk.say(scene, rng, sid, [Pool(1, _entries(f"{sid}.greet", lines["greet"]))])
+        first, _ = talk.say(scene, rng, sid, talk.character_pools(scene, sid, "greet"))
         return _result(scene, sid, audience, [first], talk.options(scene, sid, rng, audience))
-    first, _ = talk.say(scene, rng, sid, [Pool(1, _entries(f"{sid}.head", d.world["heads"][sid]))])
+    first, _ = talk.say(scene, rng, sid, talk.head_pools(scene, sid))
     return _result(scene, sid, audience, [first], talk.options(scene, sid, rng, audience))
 
 
@@ -56,9 +55,7 @@ def approach(talk: Talk, scene: Scene, who: str) -> dict:
     kind, sid = resolve(who)
     ap = d.world["approach"]
     if kind == "problem":
-        lines = d.world["characters"][sid]
-        first, _ = talk.say(scene, rng, sid, [Pool(1, _entries(f"{sid}.approach",
-                                                               lines["approach"]))])
+        first, _ = talk.say(scene, rng, sid, talk.character_pools(scene, sid, "approach"))
         return _result(scene, sid, "challenge", [first],
                        talk.options(scene, sid, rng, "challenge"))
     if kind == "head":
@@ -67,7 +64,8 @@ def approach(talk: Talk, scene: Scene, who: str) -> dict:
     if sid in scene.roster:
         first, _ = talk.say(scene, rng, sid, [
             Pool(2, _entries(f"approach.team.{mood}", ap["team"][mood])),
-            Pool(1, _entries(f"{sid}.greet", d.colleagues[sid]["greet"]))])
+            Pool(1, _entries(f"{sid}.greet", d.colleagues[sid]["greet"])),
+            *talk.memory_pools(scene, sid, personal_only=True)])
         options = talk.options(scene, sid, rng, "team") if rng.random() < 0.5 else []
         return _result(scene, sid, "team", [first], options)
     first, _ = talk.say(scene, rng, sid, [
