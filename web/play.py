@@ -17,10 +17,11 @@ import json
 from dataclasses import dataclass, field
 
 import bridge
+import canteen
 import effects
 import play_state as view
 from world_play import advance, catch_up, clock, flags  # noqa: F401 (flags is read by tests)
-from org_chart import approach, shocks, stories
+from org_chart import approach, breaks, shocks, stories
 from org_chart.approach import Approaches
 from org_chart.campaign import Campaign
 from org_chart.campaign_lines import line as camp_line
@@ -63,7 +64,7 @@ def snapshot(s: Session) -> dict:
     out = {"header": view.header(s), "here": s.here, "room": view.room(s, s.here),
            "map": view.site_map(s), "talk": view.talk(s), "squad": view.squad(s),
            "final": view.final(s), "approach": view.approach(s),
-           "clock": clock(s), "battle": None,
+           "clock": clock(s), "battle": None, "breaks": canteen.view(s),
            "news": shocks.view(camp)}  # shocks in play, for the news strip and header
     out["squad"].update(stories=stories.view(camp), sick=shocks.sick(camp))
     if out["final"]:
@@ -263,6 +264,12 @@ def _act(s: Session, req: dict) -> str:
     return _reply(s, after, world_events, **extra)
 
 
+def _break(s: Session, req: dict) -> str:
+    """Lunch together or a proper break in the canteen (web/canteen.py)."""
+    events, world_events = canteen.take(s, req.get("kind", ""))
+    return _reply(s, world_events=world_events, notes=[breaks.line(e) for e in events], breaks=events)
+
+
 ACTIONS = {"visit": _visit, "advance": _advance, "approach": _approach, "effects": _effects, "talk": _talk,
            "pitch": _pitch, "squad": _squad, "face": _face, "avoid": _avoid, "challenge": _challenge, "agm": _agm,
-           "act": _act}
+           "act": _act, "break": _break}
