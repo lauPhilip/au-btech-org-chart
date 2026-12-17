@@ -10,6 +10,7 @@ import { trainPanel } from "./train.js";
 import { productPanel } from "./product.js";
 import { trustMeter } from "./people.js";
 import { reveal, setupPace } from "./pace.js";
+import { withoutPitchCount } from "./words.js";
 
 const MOODS = { focused: "Focused", chatty: "Chatty", busy: "Busy", stressed: "Stressed" };
 
@@ -18,9 +19,27 @@ const MOODS = { focused: "Focused", chatty: "Chatty", busy: "Busy", stressed: "S
  *   { portrait, art, name, role, chip: {kind, label}, eyebrow, lines: [{text, quote}],
  *     choices: [{label, cost, primary, disabled, onclick, tone}], note, closable,
  *     mood: pleased | calm | worried | annoyed, trust: state.trust entry,
+ *     status: small tags beside the name [{text, kind} or {pips: [left, total]}],
+ *     tip: {label, text} behind a disclosure, size: "tall" for more of the map,
  *     artNode: a drawn picture instead of ``art``, body: a node under the lines }
  * New lines (``fresh`` not false) appear at a readable pace (pace.js).
  */
+/** A small status tag beside the name: a mood, what they care about, pitches left as pips. */
+function statusTag(t) {
+  if (t.pips) {
+    const [left, total] = t.pips;
+    return h("span.tag.dlg-pips", { "aria-label": `${left} of ${total} pitches left` }, "Pitches",
+      Array.from({ length: total }, (_, i) => h(`span.pip${i < left ? ".on" : ""}`, { "aria-hidden": "true" })));
+  }
+  return h(`span.tag${t.kind ? `.${t.kind}` : ""}`, {}, t.text);
+}
+
+/** The lines: what was said before your last reply reads quieter than the latest exchange. */
+function lineNodes(lines) {
+  const lastYou = lines.findLastIndex((l) => /^You:/.test(l.text));
+  return lines.map((l, i, all) => h(`p.dlg-line${l.quote ? ".quote" : ""}${l.fresh === false ? "" : ".fresh"}${i <= lastYou ? ".old" : ""}${i === all.length - 1 ? ".last" : ""}`, {}, l.text));
+}
+
 export function renderDialogue(el, d, onClose) {
   el.hidden = !d;
   el.dataset.size = d?.size ?? ""; // "tall": the whiteboard and the product card get more of the map
@@ -35,13 +54,14 @@ export function renderDialogue(el, d, onClose) {
           d.eyebrow ? h("p.eyebrow", {}, d.eyebrow) : null,
           h("h2", { id: "dlg-title", tabindex: "-1" }, d.name),
           d.role || d.chip ? h("p.dlg-role", {}, d.chip ? chip(d.chip.kind, d.chip.label, "small") : null, d.role ? ` ${d.role}` : "") : null,
-          d.trust ? h("p.dlg-trust", {}, trustMeter(d.trust, true)) : null),
+          d.trust || d.status?.length ? h("p.dlg-status", {}, (d.status || []).map(statusTag),
+            d.trust ? trustMeter(d.trust, true) : null) : null),
         d.closable === false ? null
           : h("button.secondary.dlg-close", { type: "button", onclick: onClose }, "Keep walking", h("kbd", {}, "Esc"))),
-      h("div.dlg-lines", { "aria-live": "polite" },
-        (d.lines || []).map((l, i, all) => h(`p.dlg-line${l.quote ? ".quote" : ""}${l.fresh === false ? "" : ".fresh"}${i === all.length - 1 ? ".last" : ""}`, {}, l.text))),
+      h("div.dlg-lines", { "aria-live": "polite" }, lineNodes(d.lines || [])),
       d.body ?? null, // richer content, such as the product card (product.js)
       d.note ? h("p.fine.dlg-note", {}, d.note) : null,
+      d.tip ? h("details.disclosure.dlg-tip", {}, h("summary", {}, d.tip.label), h("div.disclosure-body", {}, h("p", {}, d.tip.text))) : null,
       d.choices?.length ? h("div.dlg-choices", { role: "group", "aria-label": "What do you do?" },
         d.choices.map((c, i) => h(`button.${c.primary ? "primary" : "choice"}`, {
           type: "button", disabled: Boolean(c.disabled), onclick: c.onclick, dataset: { tone: c.tone?.toLowerCase() ?? "" } },
@@ -53,15 +73,17 @@ export function renderDialogue(el, d, onClose) {
 
 function personPanel(p, ctx) {
   const base = { portrait: p.portrait, name: p.name, role: p.role, disc: p.discipline.id, trust: ctx.gs.trust?.[p.id],
-    chip: { kind: p.discipline.id, label: p.discipline.label }, eyebrow: MOODS[p.mood] || "" };
+    chip: { kind: p.discipline.id, label: p.discipline.label },
+    status: MOODS[p.mood] ? [{ text: MOODS[p.mood], kind: `mood-${p.mood}` }] : [] };
   if (p.recruited) {
     return { ...base, lines: [{ text: ctx.chat(p), quote: true }],
       choices: [{ label: "See your team", onclick: () => ctx.go("team") }] };
   }
   if (!p.can_talk) return { ...base, lines: [{ text: p.quirk }], note: p.note || "The quarter is over." };
-  if (p.known) base.eyebrow += ` · cares about ${p.known}`;
+  if (p.known) base.status.push({ text: `Cares about ${p.known}` });
   return { ...base, lines: [{ text: p.quirk }],
-    note: p.chatty ? "In a chatty mood: they will drop a hint up front." : "You get three pitches. Listen for what they care about.",
+    note: p.chatty ? "In a chatty mood: they will drop a hint up front." : "",
+    tip: { label: "How recruiting works", text: "You get three pitches. Listen for what they care about, and match your tone to the person." },
     choices: [{ label: `Ask ${p.name} to join the team`, primary: true, onclick: () => ctx.talk(p.id) }] };
 }
 
@@ -74,10 +96,13 @@ export function talkPanel(t, ctx) {
   heard = [...t.said];
   const base = { portrait: t.portrait, name: t.name, role: t.role, disc: t.discipline.id,
     chip: { kind: t.discipline.id, label: t.discipline.label }, trust: ctx.gs.trust?.[t.id],
-    lines: t.said.map((text, i) => ({ text, quote: text.startsWith("“"), fresh: i >= seen && !text.startsWith("You:") })) };
+    // "(Pitches left: 2.)" is shown as pips beside the name.
+    lines: t.said.map((text, i) => ({ text: withoutPitchCount(text), quote: text.startsWith("“"),
+      fresh: i >= seen && !text.startsWith("You:") })) };
   if (!done) {
-    return { ...base, closable: false, eyebrow: `Pitches left: ${t.left} of ${t.left + t.misses}`,
-      note: `${t.known ? `You have heard ${t.name} cares about ${t.known}. ` : ""}How you say it matters too: a cautious person distrusts a big sell, and a showman finds a low-key pitch flat.`,
+    return { ...base, closable: false, size: "tall",
+      status: [{ pips: [t.left, t.left + t.misses] }, ...(t.known ? [{ text: `Cares about ${t.known}` }] : [])],
+      tip: { label: "How pitching works", text: `${t.known ? `You have heard ${t.name} cares about ${t.known}; that pitch has a star. ` : ""}How you say it matters too: a cautious person distrusts a big sell, and a showman finds a low-key pitch flat.` },
       choices: t.pitches.map((p) => ({ label: p.value === t.known ? `${p.text} ★` : p.text, tone: p.label,
         disabled: p.disabled || t.tried.includes(p.id), onclick: () => ctx.pitch(p.id) })) };
   }

@@ -7,12 +7,22 @@
   grid-template-areas: "roster side" "nb nb"; }
 .team-roster { grid-area: roster; display: grid; gap: var(--gap);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(12rem, 15vw, 17rem)), 1fr)); }
+/* A colleague's card (team.js): the top is the button that picks them; the
+   rest says what decides it, and "More about ..." holds the details. */
+.rcard { cursor: default; }
+.rcard-pick { display: grid; gap: 0.25rem; padding: 0 0 0.2rem; border: 0; background: none; text-align: left;
+  color: inherit; cursor: pointer; border-radius: 0; }
+.rcard-pick .person-head, .rcard-pick .person-role { padding: 0 0.8rem; }
+.rcard-pick .person-head { padding-top: 0.6rem; }
 .rcard .person-photo { aspect-ratio: 16 / 11; min-height: 0; overflow: hidden; }
-.rcard[aria-pressed="true"] { outline: 3px solid var(--honey); outline-offset: -1px; }
-.rcard[aria-disabled="true"] { opacity: 0.6; }
-.rc-moves { font-size: 0.8rem; font-weight: 600; }
-.story { display: grid; gap: 0.15rem; font-size: 0.8rem; padding-top: 0.35rem; border-top: 1px dashed var(--line); }
-.story-step { margin-left: 0.4rem; padding: 0 0.45em; border-radius: 999px; font-weight: 700; font-size: 0.74rem;
+.rcard[data-on="true"] { outline: 3px solid var(--honey); outline-offset: -1px; box-shadow: 0 6px 18px rgba(28, 39, 64, 0.18); }
+.rcard[data-off="true"] { opacity: 0.6; }
+.rcard .person-text { padding-top: 0.2rem; gap: 0.4rem; }
+.rc-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; }
+.rc-more .disclosure-body { gap: 0.3rem; }
+.rc-moves { font-weight: 600; }
+.story { display: grid; gap: 0.15rem; font-size: var(--t-sm); padding-top: 0.35rem; border-top: 1px dashed var(--line); }
+.story-step { margin-left: 0.4rem; padding: 0 0.45em; border-radius: 999px; font-weight: 700; font-size: var(--t-xs);
   background: color-mix(in srgb, var(--honey) 30%, var(--paper)); white-space: nowrap; }
 .story[data-stage="done"] .story-step { background: color-mix(in srgb, var(--finance) 30%, var(--paper)); }
 .story-how { color: var(--muted); }
@@ -75,9 +85,9 @@
 #result .result-art img { max-height: 32vh; }
 
 /* Tiredness on the roster cards */
-.tired { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.35rem; font-size: 0.8rem;
+.tired { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.35rem; font-size: var(--t-sm);
   color: var(--muted); }
-.tired strong { color: var(--finance); }
+.tired strong { color: var(--good); }
 .tired[data-tired="true"] strong { color: var(--operations); }
 .tired-dots { display: inline-flex; gap: 0.15rem; }
 .tired-note { flex-basis: 100%; }
@@ -94,7 +104,7 @@
 .pair:not(.on) { opacity: 0.75; background: transparent; }
 .pair-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem; }
 .pair-who { color: var(--muted); font-weight: 600; }
-.pair-more summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; min-height: 2rem; }
+.pair-more summary { min-height: 2.2rem; }
 
 /* The product readiness meter in the campaign bar */
 .gb-ready { display: grid; grid-template-columns: auto minmax(6rem, 9rem) auto; align-items: center;

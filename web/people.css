@@ -1,5 +1,5 @@
 /* Trust meters and personality tags (web/people.js). */
-.trust { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; flex-wrap: wrap; }
+.trust { display: inline-flex; align-items: center; gap: 0.4rem; font-size: var(--t-sm); flex-wrap: wrap; }
 .trust-icon { font-size: 0.95rem; line-height: 1; color: var(--muted); }
 .trust-track { position: relative; width: 4.2rem; height: 0.45rem; border-radius: 999px;
   background: color-mix(in srgb, var(--line) 70%, var(--paper)); overflow: hidden; }
@@ -11,12 +11,11 @@
 .trust[data-band="warm"] .trust-icon, .trust[data-band="loyal"] .trust-icon { color: #C2584A; }
 .trust[data-band="cold"] .trust-fill, .trust[data-band="wary"] .trust-fill { background: #5B7FA6; }
 .trust[data-band="cold"] .trust-icon, .trust[data-band="wary"] .trust-icon { color: #5B7FA6; }
-.persona { display: grid; gap: 0.25rem; font-size: 0.8rem; padding-top: 0.35rem; border-top: 1px dashed var(--line); }
+.persona { display: grid; gap: 0.3rem; font-size: var(--t-sm); }
 .persona-traits { display: flex; flex-wrap: wrap; gap: 0.25rem; }
-.trait { padding: 0 0.5em; border-radius: 999px; font-weight: 600; font-size: 0.74rem;
+.trait { padding: 0 0.5em; border-radius: 999px; font-weight: 600; font-size: var(--t-xs);
   background: color-mix(in srgb, var(--blue) 14%, var(--paper)); }
 .persona-quirk { color: var(--muted); }
-.dlg-trust { margin-top: 0.15rem; }
 
 /* Talking with a tone (dialogue_tone.py) and dialogue at a readable pace (pace.js). */
 .dlg-choices button { display: inline-flex; align-items: center; gap: 0.5rem; }

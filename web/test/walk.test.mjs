@@ -194,3 +194,10 @@ test("the map prompt reads as a sentence: Look at the finance PC", async () => {
   assert.equal(promptLabel({ kind: "thing", name: "A desk computer" }), "Look at a desk computer");
   for (const t of plan.things) assert.doesNotMatch(promptLabel({ kind: "thing", name: t.name }), / (The|A|An) /);
 });
+
+import { withoutPitchCount } from "../words.js";
+
+test("a talk line drops the pitch count the pips already show", () => {
+  assert.equal(withoutPitchCount("Freja asks about the stand-up. (Pitches left: 2.)"), "Freja asks about the stand-up.");
+  assert.equal(withoutPitchCount("Nothing to drop here."), "Nothing to drop here.");
+});

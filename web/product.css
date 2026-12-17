@@ -15,6 +15,8 @@
 .spot-thing[data-use="product-customer"] .spot-face { border-radius: 50%; background: #E3ECF8; }
 .spot-thing[data-use="product-customer"] .spot-glyph::after { width: 40%; height: 40%; border-radius: 50% 50% 40% 40%; background: #B98B5E; }
 .spot-pflag { background: var(--honey); color: var(--navy); }
+/* Below the object, so it never covers the room's name tag above it. */
+.spot-thing .spot-pflag { left: 50%; top: auto; bottom: -46%; transform: translateX(-50%); white-space: nowrap; box-shadow: 0 0 0 2px var(--navy); }
 .spot-pflag[hidden] { display: none; }
 
 /* Drawn art in the dialogue panel */

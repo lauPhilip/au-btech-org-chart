@@ -2,34 +2,44 @@
 // final screen at the end of the quarter.
 
 import { h, img, fill, chip, bar } from "./ui.js";
-import { personTag } from "./people.js";
+import { personTag, trustMeter } from "./people.js";
 import { fairCard } from "./product_end.js";
 
 let picked = null;
 let pickedFrom = "";
 
+/** A colleague's card. The button picks them for the squad; the card shows
+ *  what decides that (level, how tired, trust, what they want) and keeps the
+ *  rest (experience, moves, traits, their battle quirk) under "More". */
 function card(c, on, full, toggle, sq) {
   const sick = sq.sick?.[c.id];
   const span = c.to ? c.to - c.from : 0;
   const into = c.to ? c.xp - c.from : 0;
-  return h("button.person.rcard", {
-    type: "button", dataset: { id: c.id, disc: c.discipline.id },
-    "aria-pressed": String(on), "aria-disabled": String((full && !on) || Boolean(sick)),
-    "aria-label": `${c.name}, ${c.discipline.label}, level ${c.level} ${c.rank}.${on ? " In the squad." : ""}${sick ? " Off sick." : ""}`,
-    onclick: () => { if (!sick) toggle(c.id); },
-  },
-  h("span.person-photo", {}, img(c.portrait, ""),
-    on ? h("span.person-slot", { "aria-hidden": "true" }, "✓") : null),
-  h("span.person-text", {},
+  const off = (full && !on) || Boolean(sick);
+  return h("div.person.rcard", { dataset: { id: c.id, disc: c.discipline.id, on: String(on), off: String(off) } },
+    h("button.rcard-pick", {
+      type: "button", "aria-pressed": String(on), "aria-disabled": String(off),
+      "aria-label": `${c.name}, ${c.discipline.label}, level ${c.level} ${c.rank}.${on ? " In the squad." : ""}${sick ? " Off sick." : ""}`,
+      onclick: () => { if (!sick) toggle(c.id); },
+    },
+    h("span.person-photo", {}, img(c.portrait, ""),
+      on ? h("span.person-slot", { "aria-hidden": "true" }, "✓") : null),
     h("span.person-head", {}, h("span.person-name", {}, c.name), chip(c.discipline.id, c.discipline.label)),
-    h("span.person-role", {}, `Level ${c.level} · ${c.rank}`),
-    c.to ? bar(`${c.name}'s experience to level ${c.level + 1}`, into, span, "xp") : null,
-    h("span.person-quirk", {}, c.to ? `${into} of ${span} xp to level ${c.level + 1}` : "Top level"),
-    c.next_rank ? h("span.person-quirk", {}, `${c.next_rank} at level ${c.next_rank_level}: a new move`) : null,
-    h("span.rc-moves", {}, c.moves.join(" · ")),
-    tiredTag(c.fatigue), storyTag(sq.stories?.[c.id]), personTag(c.person, c.trust),
-    c.leaving ? h("span.sick-tag", {}, "Thinking of leaving · talk to them") : null,
-    sick ? h("span.sick-tag", {}, `Off sick · back in ${sick} week${sick === 1 ? "" : "s"}`) : null));
+    h("span.person-role", {}, `Level ${c.level} · ${c.rank}`)),
+    h("div.person-text", {},
+      h("p.rc-status", {}, tiredTag(c.fatigue), trustMeter(c.trust, true)),
+      c.leaving ? h("span.sick-tag", {}, "Thinking of leaving · talk to them") : null,
+      sick ? h("span.sick-tag", {}, `Off sick · back in ${sick} week${sick === 1 ? "" : "s"}`) : null,
+      storyTag(sq.stories?.[c.id]),
+      h("details.disclosure.rc-more", {}, h("summary", {}, `More about ${c.name}`),
+        h("div.disclosure-body", {},
+          c.to ? bar(`${c.name}'s experience to level ${c.level + 1}`, into, span, "xp") : null,
+          h("span.person-quirk", {}, c.to ? `${into} of ${span} xp to level ${c.level + 1}` : "Top level"),
+          c.next_rank ? h("span.person-quirk", {}, `${c.next_rank} at level ${c.next_rank_level}: a new move`) : null,
+          h("span.rc-moves", {}, `Moves: ${c.moves.join(", ")}`),
+          c.fatigue ? h("span.person-quirk", {}, c.fatigue.note) : null,
+          storyHow(sq.stories?.[c.id]),
+          personTag(c.person)))));
 }
 
 /** A colleague's personal story: what they want, how far it has come, and how. */
@@ -38,10 +48,12 @@ function storyTag(st) {
   const done = st.stage === "done";
   const step = done ? (st.lead_early ? "Done · Lead move early" : "Done")
     : st.weeks_needed ? `${st.weeks} of ${st.weeks_needed} weeks` : `Beat ${st.beat} of ${st.beats}`;
-  return h("span.story", { dataset: { stage: st.stage } },
-    h("span.story-goal", {}, h("strong", {}, "Wants: "), st.goal, h("span.story-step", {}, step)),
-    done ? null : h("span.story-how", {}, st.how));
+  return h("p.story", { dataset: { stage: st.stage } },
+    h("span.story-goal", {}, h("strong", {}, "Wants: "), st.goal, h("span.story-step", {}, step)));
 }
+
+/** How to move a colleague's story on, for the "More" disclosure. */
+const storyHow = (st) => (st && st.stage !== "done" ? h("span.story-how", {}, h("strong", {}, "How: "), st.how) : null);
 
 /** "Rested", "Tired" and so on, with dots for how tired and what it costs. */
 function tiredTag(f) {
@@ -49,7 +61,7 @@ function tiredTag(f) {
   return h("span.tired", { dataset: { tired: String(f.tired), points: String(f.points) } },
     h("span.tired-dots", { "aria-hidden": "true" },
       Array.from({ length: f.max }, (_, i) => h(`span.tired-dot${i < f.points ? ".on" : ""}`))),
-    h("strong", {}, f.label), h("span.tired-note", {}, f.note));
+    h("strong", {}, f.label));
 }
 
 /** The pairs that apply to a squad of ids, as the engine works them out. */
@@ -86,7 +98,7 @@ function pairsPanel(sq, picked, cat) {
     h("h3", {}, "Pairs in this squad"),
     on.length ? h("ul.pair-list", {}, on.map((p) => item(p, true)))
       : h("p.fine", {}, "No pairs yet. Some colleagues work better together, and some clash."),
-    off.length ? h("details.pair-more", {}, h("summary", {}, `Other pairs on your team (${off.length})`),
+    off.length ? h("details.disclosure.pair-more", {}, h("summary", {}, `Other pairs on your team (${off.length})`),
       h("ul.pair-list", {}, off.map((p) => item(p, false)))) : null);
 }
 
@@ -119,7 +131,7 @@ export function renderTeam(sq, cat, { save }) {
     if (at >= 0) picked.splice(at, 1);
     else if (picked.length < sq.max) picked.push(id);
     draw();
-    document.querySelector(`.rcard[data-id="${id}"]`)?.focus();
+    document.querySelector(`.rcard[data-id="${id}"] .rcard-pick`)?.focus();
   };
   const full = picked.length >= sq.max;
   const covered = new Set(picked.map((id) => sq.roster.find((c) => c.id === id).discipline.id));
