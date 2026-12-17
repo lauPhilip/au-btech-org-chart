@@ -8,12 +8,23 @@
 
 import { h, img, reducedMotion } from "./ui.js";
 import { pct } from "./sitemap.js";
+import { ENTRY } from "./walker.js";
 import { places, assignSeats, seatAt, drift, walkable, roomAt, route, dist, mainFloor } from "./walk.js";
 
 const MOOD_WORD = { focused: "Focused", chatty: "Chatty", busy: "Busy", stressed: "Stressed" };
 const MAX_BUBBLES = 2;
 
-const LOCK_BAND = 56; // map units at the bottom of a locked room kept free for its tag
+const LOCK_BAND = 44; // map units at the bottom of a locked room kept free for its tag
+// Room between people, in map units: with portraits at 2.8% of the map's width
+// (walk.css), or at their smallest size on a small map, rings never touch.
+// Who stands in a locked room is drawn a little smaller (walk.css .shut).
+const GAP = 60;
+const SHUT_GAP = 48;
+const SQUEEZE = 44;
+
+/** Where the player's token stands on walking into a room (walker.js placeIn
+ *  and walkToRoom): kept free, so nobody stands on top of the player. */
+const entry = (fl) => ENTRY.map((f) => ({ x: fl[0] + fl[2] / 2, y: fl[1] + fl[3] * f }));
 
 function peopleIn(r) {
   return [
@@ -26,9 +37,10 @@ function peopleIn(r) {
 
 const SEATS = new Map(); // room -> { spot key -> place index }: who stands where
 
-/** Put ``list`` on stable places from ``pool``, remembering them under ``key``. */
-function seat(out, memory, key, room, pool, list, extra = {}) {
-  const at = assignSeats(pool.length, list.map((p) => p.key), memory.get(key));
+/** Put ``list`` on stable places from ``pool``, remembering them under ``key``.
+ *  Newcomers prefer the first ``prefer`` places. */
+function seat(out, memory, key, room, pool, list, extra = {}, prefer = 10) {
+  const at = assignSeats(pool.length, list.map((p) => p.key), memory.get(key), Math.min(prefer, 10));
   memory.set(key, at);
   for (const p of list) out.push({ room, ...p, ...seatAt(pool, at[p.key]), ...extra });
 }
@@ -50,7 +62,7 @@ export function spotModel(P, gs, more, memory = SEATS) {
       const shut = { ...room, floors: [[fl[0], fl[1], fl[2], Math.max(50, fl[3] - LOCK_BAND)]] };
       const inside = [...(r.head_ids || []).map((hid) => ({ key: `h:${hid}`, kind: "head", id: hid,
         name: heads[hid]?.name ?? hid, portrait: heads[hid]?.portrait })), ...peopleIn(r)];
-      seat(out, memory, `${r.id}#shut`, r.id, places(shut, [], 46), inside, { shut: true });
+      seat(out, memory, `${r.id}#shut`, r.id, places(shut, [], SHUT_GAP), inside, { shut: true });
       continue;
     }
     (r.problem_ids || []).forEach((pid, i) => {
@@ -69,8 +81,12 @@ export function spotModel(P, gs, more, memory = SEATS) {
     // none, so the places never change with what the room holds today.
     const marks = Object.values(room.spots || {}).map(([x, y]) => ({ x, y }));
     const avoid = [...marks, ...marks.map((m) => ({ x: m.x - 64, y: m.y })),
-      ...P.things.filter((t) => t.room === r.id).map((t) => ({ x: t.at[0], y: t.at[1] }))];
-    seat(out, memory, r.id, r.id, places(room, avoid), peopleIn(r));
+      ...P.things.filter((t) => t.room === r.id).map((t) => ({ x: t.at[0], y: t.at[1] })), ...entry(fl)];
+    // A crowded room squeezes people in between the usual places, never on
+    // top of each other; the usual places come first, so nobody moves.
+    const usual = places(room, avoid, GAP);
+    const squeeze = places(room, avoid, SQUEEZE).filter((p) => usual.every((q) => dist(p, q) >= SQUEEZE - 4));
+    seat(out, memory, r.id, r.id, [...usual, ...squeeze], peopleIn(r), {}, usual.length);
   }
   return out;
 }
@@ -160,6 +176,7 @@ export function createSpots(P, layers, { onTap }) {
       el.dataset.mood = s.mood ?? "";
       el.classList.toggle("mine", Boolean(s.recruited));
       el.classList.toggle("inroom", s.room === here);
+      el.classList.toggle("shut", Boolean(s.shut));
       el.classList.toggle("seeking", s.key === seeker);
       el.querySelector(".spot-mood").title = MOOD_WORD[s.mood] ?? "";
     }

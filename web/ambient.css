@@ -1,0 +1,35 @@
+/* Light and weather on the site map (web/ambient.js). The layers sit over the
+   floor plan and under room names, people, bubbles and buttons, so text keeps
+   its contrast; they never take taps. Very subtle on purpose. */
+
+.map-season, .map-light, .map-weather { position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; pointer-events: none; }
+/* Crossfades only once the map has been drawn: a reload shows the light at once. */
+.map-season .season-ground { transition: none; }
+[data-ambient="live"] .map-season .season-ground { transition: fill 3s ease, opacity 3s ease; }
+.map-light { mix-blend-mode: multiply; }
+.amb-lamp { opacity: 0; }
+.amb-lamp.on { opacity: 1; }
+.amb-warm { opacity: 0; }
+[data-ambient="live"] .amb-tint, [data-ambient="live"] .amb-warm { transition: opacity 3.5s ease; }
+[data-ambient="live"] .amb-lamp { transition: opacity 2.5s ease; }
+.amb-warm.on { opacity: 1; }
+
+/* The picture of the room beside the map follows the time of day too; the
+   open office has its own night picture, so it is left as drawn. */
+.here-scene { transition: filter 1.5s ease; }
+.here-scene[data-daytime="morning"] { filter: saturate(0.92) brightness(1.03) hue-rotate(-4deg); }
+.here-scene[data-daytime="afternoon"] { filter: sepia(0.14) saturate(1.08); }
+.here-scene[data-daytime="evening"]:not([src*="night"]) { filter: brightness(0.8) saturate(0.85) sepia(0.12); }
+
+/* Projector mode: keep the room bright and the contrast high. */
+.projector .map-light { opacity: 0.55; }
+.projector .map-weather { opacity: 0.7; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ambient] .map-season .season-ground, [data-ambient] .amb-tint, [data-ambient] .amb-lamp,
+  [data-ambient] .amb-warm, .here-scene { transition: none; }
+}
+@media (forced-colors: active) {
+  .map-season, .map-light, .map-weather { display: none; }
+}

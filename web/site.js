@@ -13,7 +13,8 @@ import { prepare } from "./walk.js";
 import { buildMap, paintRooms } from "./sitemap.js";
 import { createSpots, spotModel } from "./spots.js";
 import { createWalker, sfx } from "./walker.js";
-import { renderSide, renderPrompt, inSentence } from "./map.js";
+import { renderSide, renderPrompt, inSentence, fitChrome } from "./map.js";
+import { createAmbient } from "./ambient.js";
 import { dialogueFor, talkPanel, renderDialogue, chatLine } from "./room.js";
 import { createClock, chatter } from "./clock.js";
 
@@ -25,6 +26,7 @@ let P = null;
 let layers = null;
 let spots = null;
 let walker = null;
+let ambient = null; // light and weather, only for show (ambient.js)
 let dialog = null; // the key of the spot whose panel is open, or "talk"
 let talk = null; // the recruiting talk, kept after it ends so the outcome stays
 let busy = false; // someone is on their way over
@@ -57,6 +59,7 @@ function drawWorld(animate = false) {
   const sid = state.approach?.seeker?.id;
   spots.sync(model, state.here, model.find((s) => s.id === sid && s.kind !== "head")?.key ?? null, animate);
   renderSide(state, api.cat, { walkToRoom: (id) => walker.walkToRoom(id), agm: api.agm, help: P.help });
+  ambient.update(state);
   walker.refresh();
   return model.reduce((ms, s) => Math.max(ms, spots.moving(s.key)), 0);
 }
@@ -247,6 +250,7 @@ export async function setupSite(a) {
   const plan = await (await fetch("floorplan.json", { cache: "no-cache" })).json();
   P = prepare(plan);
   layers = buildMap($("mapbox"), P);
+  ambient = createAmbient(P, layers);
   spots = createSpots(P, layers, { onTap: (key) => !busy && !dialog && walker.walkToSpot(key) });
   walker = createWalker(P, layers, $("walk-stage"), {
     spots: () => spots.all().filter((s) => !spots.moving(s.key)),
@@ -271,15 +275,6 @@ export async function setupSite(a) {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && dialog && api.active()) { e.preventDefault(); close(); }
   });
-}
-
-/** On big screens the map takes the height left under the bars. */
-function fitChrome() {
-  const walk = document.querySelector(".walk");
-  if (!walk || $("map").hidden) return;
-  const gap = parseFloat(getComputedStyle(document.querySelector("main")).paddingBottom) || 16;
-  const top = walk.getBoundingClientRect().top + window.scrollY;
-  document.documentElement.style.setProperty("--chrome", `${Math.ceil(top + gap)}px`);
 }
 
 /** Show the map with the latest state. ``place`` puts the token in the room

@@ -66,7 +66,7 @@ def test_heads_never_come_over_and_each_character_comes_once_a_day():
     new()
     camp, world = play._s.camp, play._s.world
     assert not set(modes(camp, world)) & set(camp.spec.content.heads)
-    ap = Approaches()
+    ap = Approaches(moved=True)  # past the quiet start (see the test below)
     world.positions["nadia"] = play._s.here
     first = ap.approach(camp, world, "nadia")[0]
     assert first["mode"] == "recruit" and approach_line(first)
@@ -135,8 +135,34 @@ def test_every_approach_event_has_a_line():
     assert KINDS == {"approached", "seeking", "gave_up"}
 
 
+def test_a_new_quarter_starts_quietly_until_a_slot_passes_or_the_player_walks():
+    state = new()["state"]
+    here = state["here"]
+    assert play._s.approach.rules.first_quiet_slots >= 1
+    assert state["approach"]["ready"] == []  # nobody comes over on the very first step
+    assert do(action="visit", room=here)["state"]["approach"]["ready"] == []  # standing still is not walking
+    other = "open_office"
+    ready = do(action="visit", room=other)["state"]["approach"]["ready"]
+    assert ready and play._s.approach.moved
+    saved = do(action="visit", room=here)["save"]
+    assert saved["approach"]["moved"] is True
+    new()
+    assert do(action="advance")["state"]["approach"]["ready"]  # or a slot has passed
+
+
+def test_the_room_panel_says_you_arrived_only_when_you_walk_in():
+    state = new()["state"]
+    assert any(t.startswith("You are now") for t in state["room"]["lines"])
+    for _ in range(3):
+        lines = do(action="advance")["state"]["room"]["lines"]
+        assert lines and not any(t.startswith("You are now") for t in lines)
+    lines = do(action="visit", room="open_office")["state"]["room"]["lines"]
+    assert lines[0].startswith("You are now")
+
+
 def test_someone_you_walked_up_to_does_not_come_over_again_that_day():
     new()
+    play._s.approach.moved = True
     play._s.world.positions["nadia"] = play._s.here
     assert "nadia" in do(action="squad", ids=["mette"])["state"]["approach"]["ready"]
     out = do(action="approach", who="nadia", met=True)

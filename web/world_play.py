@@ -58,7 +58,9 @@ def advance(s) -> list[dict]:
         return []
     events = tick(s)
     events += s.approach.after_slot(s.camp, s.world, s.here, s.morale)
-    s.room_lines = [world_line(e) for e in s.world.encounter(s.here)["events"]]
+    # The arrival line belongs to walking in, not to the clock: a slot only
+    # updates who is here now.
+    s.room_lines = [world_line(e) for e in s.world.encounter(s.here)["events"] if e["kind"] != "walked_in"]
     return events
 
 
