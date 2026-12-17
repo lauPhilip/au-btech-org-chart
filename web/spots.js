@@ -26,10 +26,10 @@ const SQUEEZE = 44;
  *  and walkToRoom): kept free, so nobody stands on top of the player. */
 const entry = (fl) => ENTRY.map((f) => ({ x: fl[0] + fl[2] / 2, y: fl[1] + fl[3] * f }));
 
-function peopleIn(r) {
+function peopleIn(r, sick = {}) {
   return [
     ...r.people.map((p) => ({ key: `c:${p.id}`, kind: "person", id: p.id, name: p.name, portrait: p.portrait,
-      disc: p.discipline.id, mood: p.mood, recruited: p.recruited })),
+      disc: p.discipline.id, mood: p.mood, recruited: p.recruited, sick: Boolean(sick[p.id]) })),
     ...(r.roamers || []).map((m) => ({ key: `r:${m.id}`, kind: "roamer", id: m.id, name: m.name,
       portrait: m.portrait, problem: m.problem })),
   ];
@@ -50,6 +50,7 @@ function seat(out, memory, key, room, pool, list, extra = {}, prefer = 10) {
 export function spotModel(P, gs, more, memory = SEATS) {
   const problems = Object.fromEntries(more.problems.map((p) => [p.id, p]));
   const heads = Object.fromEntries(more.heads.map((x) => [x.id, x]));
+  const sick = gs.squad?.sick || {}; // off sick after a shock (org_chart/shocks.py): shown, not in the squad
   const out = [];
   for (const r of gs.map) {
     const room = P.rooms[r.id];
@@ -61,7 +62,7 @@ export function spotModel(P, gs, more, memory = SEATS) {
     if (!r.open) {
       const shut = { ...room, floors: [[fl[0], fl[1], fl[2], Math.max(50, fl[3] - LOCK_BAND)]] };
       const inside = [...(r.head_ids || []).map((hid) => ({ key: `h:${hid}`, kind: "head", id: hid,
-        name: heads[hid]?.name ?? hid, portrait: heads[hid]?.portrait })), ...peopleIn(r)];
+        name: heads[hid]?.name ?? hid, portrait: heads[hid]?.portrait })), ...peopleIn(r, sick)];
       seat(out, memory, `${r.id}#shut`, r.id, places(shut, [], SHUT_GAP), inside, { shut: true });
       continue;
     }
@@ -86,7 +87,7 @@ export function spotModel(P, gs, more, memory = SEATS) {
     // top of each other; the usual places come first, so nobody moves.
     const usual = places(room, avoid, GAP);
     const squeeze = places(room, avoid, SQUEEZE).filter((p) => usual.every((q) => dist(p, q) >= SQUEEZE - 4));
-    seat(out, memory, r.id, r.id, [...usual, ...squeeze], peopleIn(r), {}, usual.length);
+    seat(out, memory, r.id, r.id, [...usual, ...squeeze], peopleIn(r, sick), {}, usual.length);
   }
   return out;
 }
@@ -105,7 +106,7 @@ function build(spot, onTap) {
   spot.kind === "problem" || spot.kind === "roamer" ? h("span.spot-flag", {}, "!") : null,
   spot.kind === "head" ? h("span.spot-flag.head", {}, "Head") : null,
   h("span.spot-seek", {}, "Looking for you"), h("span.spot-notice", { "aria-hidden": "true" }, "!"),
-  h("span.spot-mood"), h("span.spot-name", {}, spot.name.split(",")[0]));
+  h("span.spot-mood"), h("span.spot-sick", {}, "Off sick"), h("span.spot-name", {}, spot.name.split(",")[0]));
   return el;
 }
 
@@ -177,6 +178,7 @@ export function createSpots(P, layers, { onTap }) {
       el.classList.toggle("mine", Boolean(s.recruited));
       el.classList.toggle("inroom", s.room === here);
       el.classList.toggle("shut", Boolean(s.shut));
+      el.classList.toggle("sick", Boolean(s.sick));
       el.classList.toggle("seeking", s.key === seeker);
       el.querySelector(".spot-mood").title = MOOD_WORD[s.mood] ?? "";
     }

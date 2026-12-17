@@ -1,0 +1,40 @@
+# Breaks in the canteen (org_chart/breaks.py). The player takes the team for
+# lunch or a proper break; tiredness (fatigue in campaign.yaml) goes down and
+# the squad gets a little morale for the next encounter. Breaks cost office
+# time, never weeks. "ease" is how many tiredness points come off ("all" clears
+# them), "boost" the morale for the next encounter (it does not stack: a second
+# break before the next encounter tops it up to this much at most).
+
+room: canteen
+
+lunch:
+  label: Have lunch together
+  cost: one slot of the day
+  ease: 1
+  boost: 4
+  per: day                 # once a day
+  helper: {who: nadia, ease: 1}    # Nadia in the canteen: one more point off
+  # The broken coffee machine (office_events.yaml) makes lunch a flat one.
+  flat: {event: coffee_machine, boost: 0}
+
+rest:
+  label: Take a proper break
+  cost: the rest of the day
+  ease: all
+  boost: 8
+  per: week                # once a week
+
+lines:
+  lunch: "The team has lunch together. Everyone feels a bit lighter."
+  lunch_helper: "The team has lunch together, and {helper} makes sure nobody talks shop. Everyone feels a lot lighter."
+  lunch_flat: "The team has lunch together, but without coffee it is a quiet one. Everyone still feels a bit lighter."
+  rest: "A proper afternoon off. The team comes back rested."
+
+# Why a break cannot be taken right now.
+why:
+  room: Walk to the canteen first.
+  busy: Finish what you are doing first.
+  evening: The canteen is closing for the day.
+  nobody: There is nobody on the team to take along yet.
+  lunch: You already had lunch together today.
+  rest: The team has already had its proper break this week.

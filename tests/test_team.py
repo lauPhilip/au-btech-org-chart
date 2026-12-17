@@ -220,3 +220,75 @@ def test_the_final_debrief_has_a_line_per_mechanic():
     camp.finish_encounter(play_out(camp.face("late_granulate")))
     out = debrief(camp)
     assert len(out) == 3 and "Shop-floor know-how" in out[0] and "% ready" in out[2]
+
+
+# -- breaks in the canteen (org_chart/breaks.py, web/canteen.py) -----------------
+
+def _session(starter="mette", seed=1):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "web"))
+    import play
+    out = json.loads(play.new(json.dumps({"starter": starter, "seed": seed})))
+    return play, out
+
+
+def _do(play, **req):
+    return json.loads(play.do(json.dumps(req)))
+
+
+def test_lunch_eases_tiredness_once_a_day_and_costs_a_slot():
+    from org_chart.breaks import rules
+    play, _ = _session()
+    s = play._s
+    assert _do(play, action="break", kind="lunch")["error"] == rules()["why"]["room"]
+    _do(play, action="visit", room="canteen")
+    s.world.positions["nadia"] = "reception"  # no helper this time
+    s.camp.fatigue["mette"] = 3
+    slot = s.world.slot
+    out = _do(play, action="break", kind="lunch")
+    assert out["notes"] == [rules()["lines"]["lunch"]]
+    assert s.camp.fatigue["mette"] == 2 and s.world.slot == slot + 1
+    assert s.extras.boosts["mette"] == rules()["lunch"]["boost"]
+    assert out["state"]["breaks"][0]["why"] == rules()["why"]["lunch"]  # once a day
+    assert _do(play, action="break", kind="lunch")["error"]
+    assert out["save"]["extras"]["breaks"]["lunch"] >= 0
+
+
+def test_nadia_in_the_canteen_makes_lunch_go_further_and_a_broken_machine_flattens_it(monkeypatch):
+    from org_chart import breaks
+    play, _ = _session()
+    s = play._s
+    _do(play, action="visit", room="canteen")
+    s.world.positions["nadia"] = "canteen"
+    s.camp.fatigue["mette"] = 3
+    out = _do(play, action="break", kind="lunch")
+    assert s.camp.fatigue["mette"] == 1 and "Nadia" in out["notes"][0]
+    s.world.positions["nadia"] = "reception"
+    monkeypatch.setattr(breaks, "_flat", lambda world: True)  # the coffee machine is broken
+    events, boosts, _ = breaks.take(s.camp, s.world, "canteen", breaks.Taken(), "lunch")
+    assert events[0]["variant"] == "lunch_flat" and not boosts
+    assert breaks.take(s.camp, s.world, "canteen", breaks.Taken(), "rest")[1]  # rest needs no coffee
+
+
+def test_a_proper_break_clears_tiredness_once_a_week_and_ends_the_day_but_not_the_week():
+    from org_chart.breaks import rules
+    play, _ = _session()
+    s = play._s
+    _do(play, action="visit", room="canteen")
+    s.camp.fatigue["mette"] = 4
+    week = s.world.week
+    out = _do(play, action="break", kind="rest")
+    assert out["notes"] == [rules()["lines"]["rest"]]
+    assert s.camp.fatigue["mette"] == 0 and s.world.slot_name == "evening" and s.world.week == week
+    assert s.camp.weeks_left == s.camp.spec.quarter_weeks  # breaks never use up weeks
+    assert {b["kind"]: b["why"] for b in out["state"]["breaks"]}["rest"]
+    while s.world.slot_name != "afternoon":
+        _do(play, action="advance")
+    assert _do(play, action="break", kind="rest")["error"] == rules()["why"]["rest"]
+    assert not _do(play, action="break", kind="lunch").get("error")  # a new day: lunch again
+    # The limits travel with the save, and an old save without them loads.
+    saved = out["save"]
+    assert play.load(json.dumps(saved)) and play._s.extras.breaks["rest"] == week
+    saved["extras"].pop("breaks")
+    assert "error" not in json.loads(play.load(json.dumps(saved)))

@@ -34,7 +34,8 @@ export function renderGamebar(hd, current, { go }) {
         Array.from({ length: hd.heads_total }, (_, i) => h(`span.gb-dot${i < hd.heads ? ".on" : ""}`))),
       h("span.gb-count", {}, `${hd.heads}/${hd.heads_total}`)),
     h("div.gb-squad", { "aria-label": `Squad: ${hd.squad.map((c) => c.name).join(", ")}` },
-      hd.squad.map((c) => h("span.gb-face", { dataset: { disc: c.discipline.id }, title: `${c.name}, level ${c.level}` },
+      hd.squad.map((c) => h("span.gb-face", { dataset: { disc: c.discipline.id, tired: String(Boolean(c.tired)) },
+        title: `${c.name}, level ${c.level}${c.tired ? ", tired" : ""}` },
         img(c.portrait, ""), h("span.gb-lvl", { "aria-hidden": "true" }, String(c.level))))),
     navs.length ? h("div.gb-nav", {}, navs.map(([id, label]) => h("button.gb-btn", {
       type: "button", "aria-current": current === id || (id === "map" && current === "room") ? "page" : null,
@@ -119,8 +120,14 @@ export function fitChrome() {
 }
 
 /** A news item is a line of text, or { text, kind } from the stories. */
-const asItem = (n) => (typeof n === "string" ? { text: n } : { text: n?.text, kind: n?.kind });
-const newsLine = (f) => h(`p.news-line${f.kind ? `.news-${f.kind}` : ""}`, { dataset: { kind: f.kind ?? "" } }, f.text);
+/** A news item is a line of text, { text, kind }, or a shock in play from the
+ *  campaign (org_chart/shocks.py view: title, text, weeks_left). */
+const asItem = (n) => (typeof n === "string" ? { text: n }
+  : { text: n?.text, kind: n?.kind ?? (n?.title ? "shock" : undefined), title: n?.title });
+const landed = new Map(); // text -> until when it stands out (ms)
+const isFresh = (f) => (landed.get(f.text) ?? 0) > Date.now();
+const newsLine = (f) => h(`p.news-line${f.kind ? `.news-${f.kind}` : ""}${isFresh(f) ? ".fresh" : ""}`,
+  { dataset: { kind: f.kind ?? "" } }, f.title ? h("strong", {}, `${f.title}. `) : null, f.text);
 
 /** The latest lines from the campaign and the roaming colleagues. */
 export function renderNews(lines) {
@@ -140,8 +147,9 @@ export function headlines(list) {
   if (!Array.isArray(list) || !list.length) return;
   const fresh = list.map(asItem).filter((f) => f.text && !shown.has(f.text));
   if (!fresh.length) return;
-  fresh.forEach((f) => shown.add(f.text));
+  fresh.forEach((f) => { shown.add(f.text); if (f.kind === "shock") landed.set(f.text, Date.now() + 9000); });
   renderNews(fresh);
+  setTimeout(drawToday, 9100); // a shock stands out when it lands, then settles
 }
 
 // -- "Today at Klods & Co.": the strip under the map on wide screens ----------------
@@ -165,5 +173,6 @@ function drawToday() {
   fill(el, office ? h("p.today-line.now", {}, h("strong", {}, office.name), ` ${office.where}`) : null,
     feed.map((f) => (f.who
       ? h("p.today-line.heard", {}, h("strong", {}, f.who), ` ${f.where}: “${f.text}”`)
-      : h(`p.today-line${f.kind ? `.news-${f.kind}` : ""}`, { dataset: { kind: f.kind ?? "" } }, f.text))));
+      : h(`p.today-line${f.kind ? `.news-${f.kind}` : ""}${isFresh(f) ? ".fresh" : ""}`, { dataset: { kind: f.kind ?? "" } },
+        f.title ? h("strong", {}, `${f.title}.`) : null, f.title ? ` ${f.text}` : f.text))));
 }

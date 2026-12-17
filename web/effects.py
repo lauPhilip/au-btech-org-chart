@@ -21,15 +21,17 @@ class Extras:
     boosts: dict = field(default_factory=dict)  # colleague id -> morale for the next encounter
     values: dict = field(default_factory=dict)  # colleague id -> the value the player heard
     intro: str = ""  # the guided first encounter: "", "done" or "skipped" (web/intro.py)
+    breaks: dict = field(default_factory=dict)  # canteen breaks taken (web/canteen.py)
 
     def to_dict(self) -> dict:
-        return {"boosts": dict(self.boosts), "values": dict(self.values), "intro": self.intro}
+        return {"boosts": dict(self.boosts), "values": dict(self.values), "intro": self.intro,
+                "breaks": dict(self.breaks)}
 
     @classmethod
     def from_dict(cls, data: dict | None) -> "Extras":
         data = data or {}
         return cls(dict(data.get("boosts", {})), dict(data.get("values", {})),
-                   str(data.get("intro", "")))
+                   str(data.get("intro", "")), dict(data.get("breaks", {})))
 
 
 def apply(s, effects: list[dict]) -> list[str]:
