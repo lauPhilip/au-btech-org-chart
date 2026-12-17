@@ -115,6 +115,7 @@
       "id": "whiteboard",
       "room": "meeting_room",
       "at": [505, 66],
+      "train": "workshop",
       "name": "The whiteboard",
       "text": "Last meeting's notes: \"Who owns the trade-fair budget?\" Nobody has written an answer yet."
     },
