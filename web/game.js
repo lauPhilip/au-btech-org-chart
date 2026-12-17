@@ -14,6 +14,7 @@ import { openPresentation } from "./present.js";
 import { runTask } from "./tasks.js";
 import { runConvo } from "./convo.js";
 import { openDesk } from "./desk.js";
+import { openCanteen } from "./canteen_scene.js";
 
 const SAVE_KEY = "oc-campaign";
 const $ = (id) => document.getElementById(id);
@@ -209,6 +210,14 @@ const convo = (id, ui) => runConvo({ act, queued }, id, ui); // a branching conv
 /** Sit down at a desk computer for a small task with a screen (desk.js). */
 const desk = (t) => openDesk({ act, room: t.room, screens: t.screens, name: t.name, after: () => go("map"), fight: queued });
 
+/** The canteen's scenes (canteen_scene.js); the lunch counter is the Friday bar on Friday evening. */
+let more = null;
+const canteen = (kind) => openCanteen({ act, more: (more ??= deps.engine.catalog()), state: () => gs, after: () => go("map") },
+  kind === "lunch" && gs.canteen?.friday?.evening ? "friday" : kind);
+/** What someone says, once, about a birthday cake the player missed. */
+const missed = (id) => ((gs.canteen?.missed || []).includes(id) ? [{ text: act({ action: "noted", who: id }).said, quote: true }] : [])
+  .filter((l) => l.text);
+
 const LINE_CLASS = { promoted: "big", unlocked: "big", head_beaten: "big", level_up: "up",
   agm_won: "big", agm_lost: "big", quarter_over: "warn",
   story_progress: "story", story_done: "story up", story_agm: "story", // colleague stories
@@ -243,7 +252,8 @@ export function setupGame(d) {
   game = d.engine.game;
   cat = game.catalog();
   siteReady = setupSite({ state: () => gs, cat, more: d.engine.catalog(), act, go, speak: d.speak, talk: d.engine.talk,
-    active: () => screen === "map" && !$("map").hidden, quiet: introRunning, face, challenge, agm, present, task, convo, queued, practice, desk });
+    active: () => screen === "map" && !$("map").hidden, quiet: introRunning, face, challenge, agm, present, task, convo, queued, practice, desk,
+    canteen, missed });
   $("new-game").addEventListener("click", newGame);
   $("continue").addEventListener("click", continueGame);
   $("replay-intro").addEventListener("click", replayIntro);

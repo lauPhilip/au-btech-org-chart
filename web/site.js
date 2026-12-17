@@ -17,6 +17,7 @@ import { renderSide, renderPrompt, inSentence, fitChrome } from "./map.js";
 import { createAmbient } from "./ambient.js";
 import { dialogueFor, talkPanel, renderDialogue, chatLine } from "./room.js";
 import { createClock, chatter } from "./clock.js";
+import { canteenKind } from "./canteen_scene.js";
 
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion() ? 0 : ms));
@@ -71,6 +72,7 @@ function enterRoom(room) {
   if (out.error) return;
   sfx("door");
   drawWorld();
+  if (room === "canteen" && gs().canteen?.friday?.evening && !gs().canteen.friday.why) api.canteen("friday"); // the Friday bar
 }
 
 /** One slot of the office clock: people move, talk and may come over. */
@@ -128,6 +130,7 @@ async function openSpot(key) {
     converse(spot, "greet");
     return;
   }
+  if (canteenKind(P, spot)) { walker.stop(); api.canteen(canteenKind(P, spot)); return; } // canteen_scene.js
   const d = dialogueFor(spot, ctx());
   if (d) open(d, key);
 }
@@ -161,7 +164,7 @@ async function converse(spot, how, extra = {}) {
   const base = dialogueFor(spot, ctx()) || { portrait: spot.portrait, name: spot.name, lines: [] };
   if (res.error) { open({ ...base, ...extra, lines: [...(extra.lead || []), ...(base.lines || [])] }, spot.key); return; }
   if (spot.kind === "head") base.lines = [...(await voiced(res.lines)), ...base.lines];
-  convo = { spot, base: { ...base, ...extra, choices: [] }, lines: await voiced(res.lines),
+  convo = { spot, base: { ...base, ...extra, choices: [] }, lines: [...(api.missed?.(spot.id) || []), ...(await voiced(res.lines))],
     decline: Boolean(extra.decline) && !(res.options || []).some((o) => o.id === "leave") };
   if (spot.kind === "head") { open({ ...base, ...extra }, spot.key); convo = null; return; }
   showConvo(res.options);
