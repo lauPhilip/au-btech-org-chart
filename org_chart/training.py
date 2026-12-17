@@ -179,8 +179,23 @@ def finish_practice(camp: "Campaign", battle: Battle) -> list[dict]:
 
 
 def drop_practice(camp: "Campaign") -> None:
-    """Forget a practice fight that was never finished (a reload)."""
+    """Forget a practice fight that was never finished, at no cost."""
     outcomes.state(camp)["practice"] = None
+
+
+def forfeit_practice(camp: "Campaign") -> list[dict]:
+    """A practice fight cut short by a reload: it counts as one of the week's
+    sessions, with no experience, no tiredness and no clock time."""
+    t = outcomes.state(camp)
+    practice = t.get("practice")
+    if not practice:
+        return []
+    t["practice"] = None
+    key = "workshops" if practice["kind"] == "workshop" else "rehearsals"
+    count = t.setdefault(key, {})
+    count[str(camp.week)] = count.get(str(camp.week), 0) + 1
+    kind = "workshop" if practice["kind"] == "workshop" else "rehearsal"
+    return [_say("forfeit", rules("workshops")["forfeit"].format(kind=kind))]
 
 
 # -- calling the AGM early ---------------------------------------------------------------

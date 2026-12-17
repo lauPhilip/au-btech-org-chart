@@ -78,6 +78,8 @@ workshops:
   over:
     won: The workshop went well. The squad has the measure of {type} now.
     lost: The workshop was rough, which is what workshops are for. Better here than in front of {type} for real.
+  # A practice fight cut short by a reload counts as one of the week's sessions, with no experience.
+  forfeit: The {kind} was cut short and nobody learned much. It still counts as this week's.
   why:
     over: The quarter is over. There is nothing left to practise for.
     busy: Finish what you are doing first.
@@ -113,7 +115,7 @@ rehearsal:
 early_agm:
   per_week: 3
   max: 15
-  confirm: "Call the AGM now, with {weeks} weeks to spare? The board likes a team that is ready early: +{bonus} readiness. There is no going back to the site afterwards."
+  confirm: "Call the AGM now, with {weeks} to spare? The board likes a team that is ready early: +{bonus} readiness. There is no going back to the site afterwards."
   why:
     locked: The board will only see you once the boardroom is open.
     due: The quarter is over. The AGM is due now.
