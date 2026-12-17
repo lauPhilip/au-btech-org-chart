@@ -30,7 +30,7 @@ KINDS = {"story_progress", "story_done", "story_agm"}
 STAGES = ("active", "progress", "done")
 CHECKS = {"won", "member", "members", "move_discipline", "move", "times", "no_move", "problem",
           "problem_type", "head", "no_misfire", "no_faint", "safeguard", "discipline",
-          "discipline_any", "fought"}
+          "discipline_any", "fought", "mode"}
 STREAKS = {"kept_away": {"streak", "member", "rooms", "modes", "weeks"},
            "rested": {"streak", "fatigue_below", "weeks"}}
 LEAD = RANK_LEVELS["lead"]
@@ -96,6 +96,8 @@ def validate(cond: dict, spec, where: str) -> None:
     [Discipline(d) for d in discs + list(cond.get("discipline_any", []))]
     if "problem_type" in cond:
         ProblemType(cond["problem_type"])
+    if cond.get("mode", "problem") not in ("problem", "head"):
+        raise ValueError(f"{where}: mode is problem or head in {cond}")
 
 
 # -- checking an encounter ---------------------------------------------------------
@@ -111,6 +113,7 @@ def matches(cond: dict, battle: "Battle", mode: str, key: str) -> bool:
     tests = {
         "won": lambda v: (battle.result == "won") == v,
         "fought": lambda v: True,
+        "mode": lambda v: mode == v,
         "member": lambda v: v in squad,
         "members": lambda v: all(m in squad for m in v),
         "move_discipline": lambda v: any(moves[m].discipline.value == v for m in used
