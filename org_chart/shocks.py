@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING
 
 import yaml
 
-from . import quarter_log, stories
+from . import product, quarter_log, stories
 
 if TYPE_CHECKING:
     from .battle import Battle
@@ -68,10 +68,10 @@ def _text(camp: "Campaign", shock: dict, field: str, active: dict) -> str:
 
 
 def _ready(camp: "Campaign", amount: int) -> str:
-    """Move readiness by ``amount`` and say so."""
+    """Move readiness by ``amount`` (every product quality, with a brief) and say so."""
+    from . import readiness
     before = camp.readiness
-    camp.readiness = max(0, min(100, before + int(amount)))
-    camp.stats["readiness_peak"] = max(camp.stats.get("readiness_peak", 0), camp.readiness)
+    readiness.change(camp, int(amount), "task", "a shock")
     change = camp.readiness - before
     if not change:
         return ""
@@ -94,7 +94,8 @@ def _hit(camp: "Campaign", week: int) -> list[dict]:
     options = [sid for sid, s in data.items() if _eligible(camp, sid, s)]
     if not options:
         return []
-    sid = rng.choice(options)
+    weights = [product.shock_weight(camp, sid) for sid in options]  # the brief and features
+    sid = rng.choices(options, weights)[0] if any(w != 1 for w in weights) else rng.choice(options)
     shock = data[sid]
     active = {"id": sid, "week": week, "until": week + int(shock["weeks"])}
     if shock.get("sick"):
@@ -137,6 +138,13 @@ def after_encounter(camp: "Campaign", battle: "Battle", mode: str, key: str,
             active["until"] -= 1
             events.append({"kind": "shock_eased", "id": active["id"],
                            "text": _text(camp, shock, "eased", active)})
+    return events + tick(camp, weeks_before)
+
+
+def tick(camp: "Campaign", weeks_before: int) -> list[dict]:
+    """Weeks went by: shocks that ran out end, and new ones hit. Called after
+    an encounter, and when weeks go on the product (product.py)."""
+    events = []
     for active in list(camp.shocks.get("active", [])):
         if camp.week >= active["until"] or not camp.weeks_left:
             events += _end(camp, active, "expired")
