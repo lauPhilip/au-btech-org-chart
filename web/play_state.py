@@ -7,7 +7,7 @@ campaign, the roaming world and the notebook into plain data for the screens.
 from __future__ import annotations
 
 from org_chart import approach as approach_rules
-from org_chart import fatigue, readiness
+from org_chart import fatigue, personalities, readiness
 from org_chart.campaign_lines import PITCH_WORDS, debrief
 from org_chart.debrief import summary as quarter_report
 from org_chart.relationships import load_pairs
@@ -247,6 +247,7 @@ def squad(s) -> dict:
     camp = s.camp
     roster = [colleague(camp, cid) | _progress(camp, cid) | {"in_squad": cid in camp.squad,
                                                             "fatigue": tiredness(camp, cid)}
+              | personalities.card(camp, cid)  # traits, quirk and trust (docs/personalities.md)
               for cid in camp.roster]
     t = camp.spec.fatigue
     covered = sorted({camp.spec.content.colleagues[c].discipline.value for c in camp.squad})

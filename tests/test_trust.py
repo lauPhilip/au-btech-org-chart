@@ -125,3 +125,67 @@ def test_the_play_snapshot_carries_trust():
              effects=[{"kind": "trust", "who": "jonas", "amount": 7, "why": "a test"}])
     assert out["state"]["trust"]["jonas"]["level"] == trust.start("jonas") + 7
     assert any("trusts you" in text for text in out["lines"])
+
+
+# -- personalities (org_chart/personalities.py) -------------------------------------
+
+from org_chart import personalities as pers  # noqa: E402
+from org_chart.battle import Battle  # noqa: E402
+from org_chart.content import load as load_content  # noqa: E402
+from org_chart.lines import line as battle_line  # noqa: E402
+
+
+def test_every_colleague_has_two_or_three_traits_and_one_quirk():
+    people = pers.load()
+    assert set(people) == set(load_content().colleagues)
+    for p in people.values():
+        assert 2 <= len(p.traits) <= 3 and p.quirk["name"] and p.quirk["text"]
+        assert p.pitch in pers.INTENSITIES
+    assert people["kasper"].traits == ("bold", "impatient")
+    assert people["freja"].traits == ("introverted", "focused")
+
+
+def test_tones_land_differently_for_different_people():
+    assert pers.tone_delta("mette", "direct", False) > 0  # blunt earns her respect
+    freja = pers.tone_delta("freja", "direct", False)
+    assert freja < 0 and pers.reaction("freja", freja) == "worried"  # she withdraws
+    assert pers.tone_delta("soren", "joking", False) < 0 < pers.tone_delta("soren", "joking", True)
+    assert pers.reaction("rasmus", pers.tone_delta("rasmus", "direct", False)) == "pleased"
+    assert pers.reaction("kasper", -5) == "annoyed"
+    with pytest.raises(ValueError):
+        pers.tone_delta("mette", "sarcastic", False)
+
+
+def _fight(squad, problem, seed=1):
+    return Battle.start(load_content(), squad, problem, seed=seed)
+
+
+def test_quirks_only_fire_when_their_condition_holds():
+    b = _fight([("kasper", 5)], "shadow_chatbot")
+    k, fine_move = b.current, b.content.moves["forecast"]
+    assert pers.power(b, k, fine_move) == 0.0  # full morale
+    k.morale = 30
+    assert pers.power(b, k, fine_move) == pytest.approx(0.1)
+    assert pers.power(b, k, b.content.moves["data_cleanup"]) == 0.0  # not risky
+    m = _fight([("mette", 5)], "shadow_chatbot")
+    assert pers.power(m, m.current, m.content.moves["audit_trail"]) == pytest.approx(0.1)
+    m = _fight([("mette", 5)], "legacy_erp")
+    assert pers.power(m, m.current, m.content.moves["audit_trail"]) == 0.0
+    p = _fight([("priya", 5)], "shadow_chatbot")
+    assert pers.factor(p, "misfire") == 0.5 and pers.factor(p, "undercut") == 1.0
+
+
+def test_a_tired_amira_starts_a_little_higher_and_it_reads_well():
+    b = Battle.start(load_content(), [("amira", 5)], "rival_pitch", seed=1, tired={"amira": 20})
+    quirk = [e for e in b.opening if e["kind"] == "quirk"]
+    assert b.squad[0].morale == 85 and quirk and battle_line(quirk[0]).startswith("Amira")
+    fresh = Battle.start(load_content(), [("amira", 5)], "rival_pitch", seed=1)
+    assert not [e for e in fresh.opening if e["kind"] == "quirk"]
+
+
+def test_team_cards_carry_personality_and_trust():
+    play.new(json.dumps({"starter": "jonas", "seed": 2}))
+    sq = json.loads(play.do(json.dumps({"action": "advance"})))["state"]["squad"]
+    card = sq["roster"][0]
+    assert card["person"]["traits"] == ["Creative", "Easy-going"]
+    assert card["trust"]["label"] == "Neutral" and card["person"]["quirk"]["name"]
