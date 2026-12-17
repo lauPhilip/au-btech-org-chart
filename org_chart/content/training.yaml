@@ -48,11 +48,72 @@ lessons:
 # Small tasks (tasks_*.yaml, org_chart/tasks.py). A task costs one slot of the
 # office clock. The colleague it is about gains experience, more for a good
 # choice. A team member who comes over on the map brings a task with this
-# chance, at most once a slot, if they have one that fits the room.
+# chance, at most once a slot, if they have one that fits the room. What tasks
+# add to readiness is capped each week, so the product moves with encounters.
 tasks:
+  readiness_per_week: 2   # tasks add at most this much readiness a week; setbacks are not capped
   xp: 6
   xp_good: 14
   offer_chance: 0.6
   option: "Sure, what is it?"
   busy: The working day is over. That can wait until Monday.
   none: Nothing needs your attention here right now.
+
+# Workshops at the meeting room whiteboard (org_chart/training.py): a practice
+# fight against a problem type the squad has already faced, at this strength.
+# Experience at a reduced rate for everyone who acted; tiredness as after a
+# fight; half a day of the office clock (two slots); no week and no readiness.
+workshops:
+  room: meeting_room
+  blurb: Pick a problem the squad has already met and practise it here, at about sixty percent strength. It takes half a day and tires the squad like a fight, but it spends no week and the board never hears about it.
+  scale: 0.6
+  xp_won: 8
+  xp_lost: 4
+  slots: 2
+  per_week: 2
+  # A Lead and a less senior colleague of the same discipline in the squad.
+  mentoring:
+    xp: 8
+    line: "{lead} talks {junior} through what a Lead would do differently. {junior} takes notes."
+  over:
+    won: The workshop went well. The squad has the measure of {type} now.
+    lost: The workshop was rough, which is what workshops are for. Better here than in front of {type} for real.
+  why:
+    over: The quarter is over. There is nothing left to practise for.
+    busy: Finish what you are doing first.
+    nothing: Face a problem first. A workshop practises something the squad has already met.
+    unknown: The squad has not met that kind of problem yet.
+    week: Two workshops this week is plenty. The team needs time to do the actual work.
+    time: A workshop takes half a day, and there is not enough of today left.
+    room: Workshops happen at the whiteboard in the meeting room.
+
+# The AGM rehearsal in the boardroom, once it is open: the board's agenda and
+# one mock round against its first item, once a week, on workshop terms.
+rehearsal:
+  room: boardroom
+  blurb: The board's secretary will tell you what the board means to ask about, and let the squad run one mock round against it. Half a day, once a week.
+  hidden: Rehearse to find out what the board will ask about.
+  scale: 0.5
+  xp_won: 8
+  xp_lost: 4
+  slots: 2
+  per_week: 1
+  agenda: "The board's agenda: {items}. First up in the mock round: {first}."
+  over:
+    won: The mock round went well. {type} will not catch the squad off guard at the AGM.
+    lost: The mock round fell apart. Better now than in front of the board. Work on {type}.
+  why:
+    locked: The boardroom opens after the sales director is won over.
+    week: The board's secretary allows one rehearsal a week. Come back next week.
+    time: A rehearsal takes half a day, and there is not enough of today left.
+    room: The rehearsal happens at the board table in the boardroom.
+
+# Calling the AGM before week 13, once the boardroom is open: every unused
+# week adds this much readiness, up to the maximum.
+early_agm:
+  per_week: 3
+  max: 15
+  confirm: "Call the AGM now, with {weeks} weeks to spare? The board likes a team that is ready early: +{bonus} readiness. There is no going back to the site afterwards."
+  why:
+    locked: The board will only see you once the boardroom is open.
+    due: The quarter is over. The AGM is due now.
