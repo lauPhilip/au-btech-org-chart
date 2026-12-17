@@ -143,3 +143,31 @@ def test_the_bridge_runs_a_talk_and_hands_back_the_campaign():
     assert board["talk"]["audience"] == "board" and board["talk"]["rounds"] == 4
     present.abandon("{}")
     assert json.loads(present.play_card(json.dumps({"card": "one_ask"})))["error"]
+
+
+# -- the product at the AGM (product.py) ---------------------------------------------
+
+def test_with_a_brief_the_board_hears_about_the_product():
+    from org_chart import board, product
+    from org_chart import product_events as PE
+    from org_chart.battle import Battle
+    camp, _ = Campaign.new("mette", seed=3)
+    assert not any(c.get("needs") == "brief" for c in P.offer(P.start("agm", "mette", "Mette", P.context(camp), 3)[0], P.context(camp)))
+    product.pick(camp, "smart")
+    ctx = P.context(camp)
+    talk, _ = P.start("agm", "mette", "Mette", ctx, seed=3)
+    for stage in range(len(talk.stages)):
+        offered = P.offer(talk, ctx)
+        mine = [c for c in offered if c.get("needs") == "brief"]
+        assert mine or talk.stages[talk.round] == "ask"  # open, case and risk offer a product card
+        events = P.play(talk, (mine or offered)[0]["id"], ctx)
+        assert "{" not in events[0]["says"]
+        while talk.question is not None:
+            P.answer(talk, 0, ctx)
+    weak = P.context_fit("product", ctx)
+    assert weak == P.context_fit("readiness", ctx) - 1  # Smart Bricks starts with weak spots
+    battle = Battle.start(camp.spec.content, camp.squad_levels(), ["rival_pitch"], seed=1)
+    said = " ".join(e["text"] for e in board.opening(camp, battle))
+    assert "Smart Bricks" in said and "compliance" in said
+    camp.result = "lost"
+    assert PE.fair(camp) is None  # a product the board turned down misses the fair
