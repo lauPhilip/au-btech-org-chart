@@ -1,0 +1,136 @@
+# Recruiting in your own words: real pitch lines instead of value labels.
+# org_chart/pitches.py reads this file. Each line sells one value (purpose,
+# pay, flexibility or growth) to a colleague of one discipline, at one
+# intensity: low (plain and modest), medium (confident) or high (the big
+# sell). A colleague's personality (personalities.yaml) says which intensity
+# they like: two steps off and the right value still misses, because a
+# cautious person distrusts an over-the-top pitch and a showman finds a
+# modest one flat. {name} is the colleague's first name.
+
+intensities: {low: Low-key, medium: Measured, high: Big sell}
+
+lines:
+  # "too far off" lines: what they say when the value was right but the pitch was not.
+  too_loud: "likes the idea, but it sounds too good to be true"
+  too_quiet: "likes the idea, but you made it sound like nothing much"
+
+pitches:
+  engineering:
+    purpose:
+      low: "It's a toy for kids. If it clicks together right, that matters to someone."
+      medium: "You'd be building the thing kids actually hold. Every tolerance you set ends up in a small hand."
+      high: "This is the product that puts Klods & Co. on every playroom floor in Europe. Your design, at the heart of it."
+    pay:
+      low: "There's a bonus if the product makes the fair. Not huge, but real."
+      medium: "Make the fair and the bonus is properly worth having, {name}."
+      high: "Make the fair and this is the best bonus this site has paid in years. Guaranteed."
+    flexibility:
+      low: "You can keep your own hours, mostly. Nobody will count them."
+      medium: "Work when the work's best done. No meeting before ten, if you'd like."
+      high: "Total freedom. No meetings, any hours, work from the heath if you want."
+    growth:
+      low: "You'd learn a bit about how the rest of the place works."
+      medium: "You'd own the connector design from sketch to mould, and learn the commercial side on the way."
+      high: "This is your shot at leading engineering on a flagship product. Fast track, all the way."
+  sales:
+    purpose:
+      low: "It's a decent product. You'd be selling something you can stand behind."
+      medium: "You'd be selling something parents actually thank you for. That's rare, {name}."
+      high: "This is the launch of the decade. You'd be the face of it at every buyer in Europe."
+    pay:
+      low: "There's a bonus tied to the fair. It's fair, if not fancy."
+      medium: "Hit the fair and the commission on the launch accounts is very good."
+      high: "Biggest bonus pot on the site. Close the launch accounts and name your number."
+    flexibility:
+      low: "Your diary's yours. I won't micromanage your week."
+      medium: "Plan your own buyer visits. If Thursday's a client lunch, Thursday's a client lunch."
+      high: "Total freedom. Travel when you like, work from anywhere, no reports."
+    growth:
+      low: "You'd get to know the product side a bit better."
+      medium: "You'd own the launch accounts from day one, and the trade fair stand with them."
+      high: "Head of the launch, your name on the stand, a straight line to sales director."
+  finance:
+    purpose:
+      low: "It's a sensible product with a sensible budget. That's worth protecting."
+      medium: "You'd be the reason this launch stays affordable. Every krone you guard goes into the product."
+      high: "This product could secure the factory for a decade. You'd be the one making it add up."
+    pay:
+      low: "There's a bonus if we make the fair. It's in the budget. I checked."
+      medium: "The fair bonus is real money, {name}, and it's already in the plan."
+      high: "Make the fair and the bonus is enormous. Best on the site, easily."
+    flexibility:
+      low: "Month-end is month-end, but the rest of the week you can plan your own way."
+      medium: "Outside month-end, your time is yours. Work from home on the quiet days."
+      high: "Total flexibility. Any hours, any place, nobody checks."
+    growth:
+      low: "You'd see a bit more of the business than the ledger."
+      medium: "You'd own the launch forecast from day one, and present it to the board yourself."
+      high: "This is your stepping stone to CFO. Board exposure, big numbers, the lot."
+  compliance:
+    purpose:
+      low: "It's a product that should be done properly. You'd make sure it is."
+      medium: "You'd be the reason this launch is safe for kids and honest with their data."
+      high: "This could be the most responsible AI product in the toy industry, and it would be your work."
+    pay:
+      low: "There's a bonus tied to the fair. Modest, documented, signed off."
+      medium: "Make the fair and the bonus is worth having. It's in writing."
+      high: "The fair bonus is huge. Easily the best money you'll see this year."
+    flexibility:
+      low: "Your hours are your own, within reason and within policy."
+      medium: "Plan your own week. If a review needs a quiet day at home, take it."
+      high: "Complete freedom. Work wherever, whenever, no questions asked."
+    growth:
+      low: "You'd learn how the AI side works, at a sensible pace."
+      medium: "You'd own the AI governance for the launch from day one, sign-offs and all."
+      high: "You'd become the face of responsible AI for the whole company. Conferences, the board, everything."
+  operations:
+    purpose:
+      low: "It's a product that'll actually run on line two. That's the job."
+      medium: "You'd make sure the thing we promise can actually be built, on time, without waste."
+      high: "This launch could double what line two makes. You'd be the one running the show."
+    pay:
+      low: "There's a bonus if we make the fair. Fair money for fair work."
+      medium: "Make the fair and the bonus is properly worth it, {name}."
+      high: "The fair bonus is the biggest on site. Hit the date and it's yours."
+    flexibility:
+      low: "Shifts are shifts, but your planning days are yours to arrange."
+      medium: "Plan your own week around the board. Tuesdays off the floor if you need them."
+      high: "Total freedom. Come and go as you like, the line will run itself."
+    growth:
+      low: "You'd see how the launch side works, a bit beyond the board."
+      medium: "You'd own the launch schedule from day one, every slot and every delivery."
+      high: "This is your path to plant manager. Big launch, big name, fast."
+  people:
+    purpose:
+      low: "It's a team that could use someone who notices people. That's all."
+      medium: "You'd make sure the team that builds this gets through the quarter in one piece."
+      high: "This could be the best team this company has ever had, and you'd be the heart of it."
+    pay:
+      low: "There's a bonus tied to the fair, for everyone on the team."
+      medium: "Make the fair and the bonus is good, {name}. For you and for the whole team."
+      high: "The fair bonus is the biggest the site has seen. Everyone gets rich."
+    flexibility:
+      low: "You can arrange your week around the people who need you."
+      medium: "Your one-to-ones, your hours. Work where people can find you, or where they can't."
+      high: "Total freedom. No fixed hours at all, ever."
+    growth:
+      low: "You'd learn a bit about how a project team really works."
+      medium: "You'd own how this team works from day one: who's tired, who's ready, who's next."
+      high: "This is the leadership role you've been waiting for. Head of People, practically."
+  data_ai:
+    purpose:
+      low: "It's a product where the data actually matters. You'd keep it honest."
+      medium: "You'd build the model that decides what goes on the shelf, and make it right."
+      high: "This could be the smartest toy launch ever made. Your models, front and centre."
+    pay:
+      low: "There's a bonus if we make the fair. Not a GPU's worth, but real."
+      medium: "Make the fair and the bonus is properly good, {name}."
+      high: "Biggest bonus on site. Make the fair and buy yourself a GPU cluster."
+    flexibility:
+      low: "Keep your own hours. The nightly jobs don't care when you work."
+      medium: "Work when the training runs do. Nobody expects you at nine."
+      high: "Total freedom. Any hours, any place, ship whenever you like."
+    growth:
+      low: "You'd learn a bit about the business side of the data."
+      medium: "You'd own the data pipeline from day one, and the model that runs on it."
+      high: "You'd be head of AI by the summer. Your own team, your own GPUs, your call."
