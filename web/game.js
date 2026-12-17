@@ -43,7 +43,7 @@ function writeSave(save) {
 function note(text) {
   const el = screen === "title" ? $("title-note") : null;
   if (el) { el.textContent = text; return; }
-  if (screen === "map") toast(text);
+  if (screen === "map") toast(text, { log: false });
 }
 
 function apply(out) {

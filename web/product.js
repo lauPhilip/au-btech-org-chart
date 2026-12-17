@@ -43,7 +43,7 @@ function briefCard(b, ctx) {
   const pick = () => {
     const out = ctx.product.act({ action: "brief", brief: b.id });
     if (out.error) return;
-    ctx.product.toast(out.lines?.[0] ?? `The ${b.name} it is.`);
+    ctx.product.toast(out.lines?.[0] ?? `The ${b.name} it is.`, { log: false });
     ctx.product.draw();
     ctx.product.again("product_board");
   };
@@ -59,7 +59,7 @@ function featureRow(f, p, ctx, labels) {
   const run = (action) => {
     const out = ctx.product.act({ action, id: f.id });
     if (out.error) return;
-    ctx.product.toast((out.lines || []).slice(0, 2).join(" "));
+    ctx.product.toast(out.lines?.[0] ?? "", { log: false }); // the whole lines are in the news
     ctx.product.draw();
     ctx.product.again("product_board");
   };
@@ -118,7 +118,7 @@ function customerPanel(t, ctx) {
     if (out.error) return;
     ctx.product.close();
     ctx.product.draw();
-    ctx.product.toast((out.lines || []).slice(0, 2).join(" "));
+    ctx.product.toast(out.lines?.[0] ?? "", { log: false }); // the whole lines are in the news
   };
   return { artNode: productArt("customer"), name: c.name, role: c.role, eyebrow: "A customer is waiting",
     lines: [{ text: c.text, quote: true }],
