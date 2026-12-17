@@ -1,0 +1,106 @@
+# Mid-quarter shocks: things that happen to a company whatever you planned.
+# Two or three of them hit each quarter, between weeks 4 and 11, at least two
+# weeks apart. The weeks are drawn from the game seed; which shock hits is
+# drawn from the seed and the week among the shocks that fit the quarter so
+# far (a shock that needs a room waits until it is open). No shock hits twice.
+#
+# A shock lasts "weeks" weeks. While it lasts:
+#   harder: {problems: [...], scale: 1.25}  those problems (heads too) are harder
+#   sick: true          a recruited colleague cannot join squads
+#   shorten_moves: []   each encounter that uses one of these takes a week off
+# It ends early when an encounter matches one of "resolve" (the same checks
+# as stories.yaml), with "on_resolve"; if it runs out it ends with
+# "on_expire". Effects: {readiness: n}.
+#
+# Every shock says what happens (news), how to respond (respond) and what it
+# teaches (teaches), and one colleague voices it (speaker, voice). Lines may
+# use {who}, the colleague who is off sick.
+
+schedule:
+  per_quarter: [2, 3]
+  first_week: 4
+  last_week: 11
+  min_gap: 2
+
+# What anyone else on the team says about a shock when you talk to them.
+mention: "Have you heard? {title}. Everyone's talking about it."
+
+shocks:
+  customer_cancels:
+    title: A key customer cancels
+    speaker: amira
+    needs: {room: sales_floor}
+    weeks: 2
+    news: Hansen Toys cancels its spring order. Readiness will drop by 8 unless you win a customer back.
+    respond: Beat the rival pitch with a Sales colleague in the squad within two weeks.
+    teaches: Revenue is fragile, and Sales wins it back fastest when the product is ready.
+    voice: Hansen Toys just cancelled. Give me two weeks and a shot at Brickworks Nord and I'll win them back.
+    resolve: [{won: true, problem_type: rival_pitch, discipline: sales}]
+    on_resolve: {readiness: 4}
+    on_expire: {readiness: -8}
+    resolved: Sales won Hansen Toys back, and the order is bigger than before.
+    expired: Hansen Toys is gone for this season. The product loses ground.
+
+  machine_breaks:
+    title: A moulding machine breaks
+    speaker: rasmus
+    needs: {room: factory_floor}
+    weeks: 2
+    news: Moulding machine three is down. The factory floor problem is harder for two weeks.
+    respond: Win any encounter with an Operations or Engineering colleague in the squad to fix it sooner.
+    teaches: Maintenance is invisible until it fails, and then it is everyone's problem.
+    voice: Machine three is down and the granulate is piling up. I need an engineer or a planner on this, now.
+    harder: {problems: [late_granulate], scale: 1.25}
+    resolve: [{won: true, discipline_any: [operations, engineering]}]
+    on_resolve: {}
+    on_expire: {}
+    resolved: Machine three is running again, and the factory floor breathes out.
+    expired: The repair crew finally fixed machine three. Two weeks lost, but it runs.
+
+  off_sick:
+    title: A colleague is off sick
+    speaker: nadia
+    needs: {roster: 3}
+    weeks: 2
+    sick: true
+    shorten_moves: [one_to_one, training_day, culture_reset]
+    news: "{who} is off sick for two weeks and cannot join a squad."
+    respond: Plan around them. Each encounter where People moves are used brings them back a week sooner.
+    teaches: A team that depends on one person is fragile. Cross-cover and care shorten the gap.
+    voice: "{who} is off sick. Let them rest. I'll check in, and we'll cover in the meantime."
+    resolve: []
+    on_resolve: {}
+    on_expire: {}
+    eased: Nadia's care helps. {who} will be back a week sooner.
+    resolved: "{who} is back, rested and ready."
+    expired: "{who} is back, rested and ready."
+
+  data_leak:
+    title: A rumour of a data leak
+    speaker: priya
+    weeks: 3
+    news: Someone pasted customer data into an unofficial chatbot, people say. Readiness will drop by 6 unless Compliance looks into it.
+    respond: Win any encounter with a Compliance colleague in the squad within three weeks.
+    teaches: Shadow AI is a governance problem first. Compliance closes it before it becomes a headline.
+    voice: There's a rumour that customer data went into an unofficial chatbot. We need Compliance on this before it leaks for real.
+    resolve: [{won: true, discipline: compliance}]
+    on_resolve: {}
+    on_expire: {readiness: -6}
+    resolved: Compliance traced the rumour, closed the chatbot and wrote the policy. Trust goes up.
+    expired: Nobody checked, and the rumour reached a customer. The product loses ground.
+
+  budget_review:
+    title: A surprise budget review
+    speaker: soren
+    needs: {room: finance_office}
+    weeks: 3
+    news: Head office wants a budget review. The quarterly forecast's freeze bites harder for three weeks.
+    respond: Win any encounter with a Finance colleague in the squad to answer the review.
+    teaches: Budgets are reviewed when you least expect it. Finance that knows the numbers keeps projects alive.
+    voice: Head office wants every krone explained by Friday. Bring Finance into the next fight and we'll answer them.
+    harder: {problems: [quarterly_forecast], scale: 1.25}
+    resolve: [{won: true, discipline: finance}]
+    on_resolve: {}
+    on_expire: {}
+    resolved: Finance answered the budget review, and head office backs off.
+    expired: The budget review is over. It cost time, but the project survives.
