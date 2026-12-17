@@ -5,6 +5,8 @@
 
 import { h, img } from "./ui.js";
 import { s } from "./debrief_charts.js";
+import { riskLine } from "./words.js";
+import { details } from "./product_parts.js";
 
 const COLOUR = { appeal: "#C9962F", quality: "#2F4FB5", cost: "#3E9E72", safety: "#D9688F", compliance: "#1C2740" };
 const DASH = { appeal: "", quality: "6 3", cost: "2 3", safety: "8 3 2 3", compliance: "" };
@@ -58,6 +60,14 @@ function lines(p, w, fs) {
     "aria-label": p.alt, "font-family": "Schibsted Grotesk, system-ui, sans-serif" }, s("title", {}, p.alt), ...kids);
 }
 
+/** A feature in the debrief: its name and the whiteboard's short risk line,
+ *  with every risk in full behind "Details" (product_parts.js). */
+const feature = (f) => {
+  const risk = riskLine(f.risk_parts);
+  return h("li", {}, h("strong", {}, f.name), risk ? h("span.risk-line", {}, risk) : null,
+    f.risks?.length ? details("Details", h("ul.pd-risks", {}, f.risks.map((r) => h("li", {}, `${r}.`)))) : null);
+};
+
 /** The debrief's product panel (debrief_charts.js CHARTS.product). */
 export function product(panel, { w, fs }) {
   const p = { ...panel.data, alt: panel.alt };
@@ -66,7 +76,7 @@ export function product(panel, { w, fs }) {
     lines(p, w, fs),
     h("div.dproduct-lists", {},
       h("div", {}, h("h3", {}, "Features and their risks"),
-        on.length || cut.length ? h("ul", {}, on.map((f) => h("li", {}, f.name, f.risks.length ? ` (invited ${f.risks.join(", ").toLowerCase()})` : "")),
+        on.length || cut.length ? h("ul.dproduct-features", {}, on.map(feature),
           cut.map((f) => h("li.cut", {}, `${f.name}, cut`))) : h("p", {}, "No features: the brief as it was.")),
       h("div", {}, h("h3", {}, "Decisions"),
         p.decisions.length ? h("ul", {}, p.decisions.map((d) => h("li", {}, d.title.endsWith("?") ? `${d.title} ${d.choice}.`

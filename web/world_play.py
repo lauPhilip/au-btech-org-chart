@@ -15,7 +15,6 @@ from __future__ import annotations
 import play_state as view
 from org_chart import office_events
 from org_chart.world import World
-from org_chart.world_lines import line as world_line
 
 
 def flags(s) -> list[str]:
@@ -58,9 +57,9 @@ def advance(s) -> list[dict]:
         return []
     events = tick(s)
     events += s.approach.after_slot(s.camp, s.world, s.here, s.morale)
-    # The arrival line belongs to walking in, not to the clock: a slot only
-    # updates who is here now.
-    s.room_lines = [world_line(e) for e in s.world.encounter(s.here)["events"] if e["kind"] != "walked_in"]
+    # The arrival line belongs to walking in, not to the clock: after a slot
+    # the panel only says who is here now (play_state.here_lines).
+    s.arrived = None
     return events
 
 

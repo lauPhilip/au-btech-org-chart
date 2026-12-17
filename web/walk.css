@@ -76,6 +76,9 @@
 /* Things only say their name when you are next to them: in a busy room the
    names of a desk, a board and a whiteboard ran into each other. */
 .spot-thing.inroom:not(.near) .spot-name { display: none; }
+/* Two names that would overlap: the farther one gives way until hovered (spots.js tidyNames). */
+.spot.hush:not(:hover) .spot-name { display: none; }
+.spot:hover { z-index: 3; }
 .spot.near::after { content: ""; position: absolute; inset: -22%; border-radius: 50%; border: 3px dashed var(--blue); }
 .spot.leaving { opacity: 0; }
 /* Who is inside a locked room only shows who is there: a little smaller, so a

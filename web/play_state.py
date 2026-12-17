@@ -169,7 +169,13 @@ def room(s, rid: str) -> dict:
              if r == rid and h not in camp.heads_beaten]
     return {"id": rid, "name": seen["name"], "scene": seen["scene"], "people": people,
             "usual": usual, "roamer": roamer, "problems": problems, "heads": heads,
-            "agm": rid == camp.spec.agm_room, "lines": s.room_lines}
+            "agm": rid == camp.spec.agm_room, "lines": here_lines(s, seen["events"])}
+
+
+def here_lines(s, events) -> list[str]:
+    """The side panel's lines, made fresh from the world for the room shown, so
+    they always name it. "You are now at ..." only right after walking in."""
+    return [world_line(e) for e in events if e["kind"] != "walked_in" or s.arrived == e["room"]]
 
 
 def say(event: dict) -> str:

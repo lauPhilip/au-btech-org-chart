@@ -17,7 +17,8 @@ from __future__ import annotations
 from org_chart import product as P
 from org_chart import product_events as PE
 from org_chart import shocks, trust
-from org_chart.types import Discipline, ProblemType
+from org_chart.product_debrief import risk_lines, risk_parts
+from org_chart.types import Discipline
 from world_play import advance, catch_up
 
 # Map things (web/floorplan.json, "product": ...) and when they show.
@@ -33,25 +34,6 @@ def _cost(f: dict) -> str:
     if f.get("weeks"):
         return f"{f['weeks']} week{'' if f['weeks'] == 1 else 's'}"
     return {2: "half a day", 4: "a whole day"}.get(int(f.get("slots", 0)), f"{f.get('slots', 0)} slots")
-
-
-def risk_lines(risk: dict | None) -> list[str]:
-    """A feature's or brief's risk in plain words."""
-    out, titles = [], {k: v["title"] for k, v in shocks.load_shocks()["shocks"].items()}
-    for t, x in ((risk or {}).get("types") or {}).items():
-        out.append(f"{ProblemType(t).label} problems hit {round((float(x) - 1) * 100)}% harder")
-    for sid, x in ((risk or {}).get("shocks") or {}).items():
-        out.append(f"\u201c{titles[sid]}\u201d is {x:g} times as likely")
-    return out
-
-
-def risk_parts(risk: dict | None) -> list[dict]:
-    """The same risk as data, for the one-line summary on the cards (web/words.js riskLine)."""
-    titles = {k: v["title"] for k, v in shocks.load_shocks()["shocks"].items()}
-    return ([{"kind": "type", "label": ProblemType(t).label, "pct": round((float(x) - 1) * 100)}
-             for t, x in ((risk or {}).get("types") or {}).items()]
-            + [{"kind": "shock", "title": titles[sid], "times": float(x)}
-               for sid, x in ((risk or {}).get("shocks") or {}).items()])
 
 
 def _brief(bid: str, b: dict) -> dict:

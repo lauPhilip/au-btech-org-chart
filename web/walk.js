@@ -270,3 +270,14 @@ export function within(spots, p, reach) {
   return spots.map((s) => ({ s, d: dist(s, p) })).filter((e) => e.d <= reach)
     .sort((a, b) => a.d - b.d).map((e) => e.s);
 }
+
+/** Which name labels to hide so that none overlap: ``labels`` are
+ *  {left, top, right, bottom} boxes in order of priority (the person you are
+ *  next to first). A label stays only if it clears every label kept before it.
+ *  Returns the indices to hide. Nobody moves; only names give way. */
+export function declutter(labels, pad = 2) {
+  const kept = [], hide = [];
+  const hits = (a, b) => a.left < b.right + pad && b.left < a.right + pad && a.top < b.bottom + pad && b.top < a.bottom + pad;
+  labels.forEach((r, i) => (kept.some((k) => hits(r, k)) ? hide.push(i) : kept.push(r)));
+  return hide;
+}

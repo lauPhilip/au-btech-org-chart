@@ -29,7 +29,6 @@ from org_chart.approach import Approaches
 from org_chart.campaign import Campaign
 from org_chart.campaign_lines import line as camp_line
 from org_chart.world import World
-from org_chart.world_lines import line as world_line
 
 SAVE_VERSION = 1
 NEWS_KINDS = {"noticed", "appeared", "left", "met", "office_event", "office_event_over"}
@@ -44,7 +43,7 @@ class Session:
     morale: dict = field(default_factory=dict)  # colleague id -> morale after the last fight
     tried: list = field(default_factory=list)  # pitches tried in the current talk
     said: list = field(default_factory=list)  # lines heard in the current talk
-    room_lines: list = field(default_factory=list)
+    arrived: str | None = None  # the room just walked into: its arrival line shows until the clock moves
     mode: dict | None = None  # the encounter in progress: mode, id, title, portrait
     approach: Approaches = field(default_factory=Approaches)  # who comes over on the map
     extras: effects.Extras = field(default_factory=effects.Extras)  # what conversations gave
@@ -58,7 +57,8 @@ _s: Session | None = None
 def save_data(s: Session) -> dict:
     return {"version": SAVE_VERSION, "campaign": s.camp.to_dict(), "world": s.world.to_dict(),
             "here": s.here, "notebook": dict(s.notebook), "morale": dict(s.morale),
-            "tried": list(s.tried), "said": list(s.said), "room_lines": list(s.room_lines),
+            "tried": list(s.tried), "said": list(s.said), "arrived": s.arrived,
+            "room_lines": [],  # read by older versions only; the lines are made fresh (play_state.room)
             "mode": dict(s.mode) if s.mode else None, "approach": s.approach.to_dict(), "extras": s.extras.to_dict()}
 
 
@@ -115,8 +115,7 @@ def new(request: str) -> str:
     except (ValueError, KeyError) as err:
         return _error(err)
     world = World(seed=seed)
-    _s = Session(camp, world, camp.location)
-    _s.room_lines = [world_line(e) for e in world.encounter(_s.here)["events"]]
+    _s = Session(camp, world, camp.location, arrived=camp.location)
     return _reply(_s, events)
 
 
@@ -129,7 +128,7 @@ def load(data: str) -> str:
             raise ValueError("this save is from another version of the game")
         camp, world = Campaign.from_dict(raw["campaign"]), World.from_dict(raw["world"])
         _s = Session(camp, world, raw["here"], dict(raw["notebook"]), dict(raw["morale"]),
-                     list(raw["tried"]), list(raw["said"]), list(raw["room_lines"]),
+                     list(raw["tried"]), list(raw["said"]), raw.get("arrived"),
                      raw.get("mode"), Approaches.from_dict(raw.get("approach")),
                      effects.Extras.from_dict(raw.get("extras")))
         if camp.pending:
@@ -167,8 +166,8 @@ def _visit(s: Session, req: dict) -> str:
     if rid != s.here:
         s.approach.walked(rid)
     s.here = rid  # walking moves only the player, never the world
+    s.arrived = rid
     events += canteen.arrived(s)  # birthday cake in the canteen
-    s.room_lines = [world_line(e) for e in s.world.encounter(rid)["events"]]
     return _reply(s, events)
 
 
@@ -272,7 +271,7 @@ def _act(s: Session, req: dict) -> str:
     s.approach.drop_seeker()
     if s.here in s.camp.spec.rooms and s.here not in s.camp.unlocked:
         s.here = s.camp.location
-    s.room_lines = [world_line(e) for e in s.world.encounter(s.here)["events"]]
+    s.arrived = None  # back on the map, not walking in
     extra["result"] = battle.result
     return _reply(s, after, world_events, **extra)
 
