@@ -239,6 +239,9 @@ class Talk:
 
     def options(self, scene: Scene, who: str, rng: random.Random, audience: str,
                 skip=()) -> list[dict]:
+        if audience in ("team", "outsider"):  # in the player's words, with a tone (dialogue_tone.py)
+            from .dialogue_tone import options
+            return options(self, scene, who, rng, audience, skip)
         opts = self.data.world["options"]
         values = fill_values(scene, who, rng, data=self.data)
         ids = {"team": ["how", "problem", "team", "news"], "outsider": ["join", "news"],
@@ -269,7 +272,8 @@ class Talk:
     def reply(self, scene: Scene, who: str, option: str) -> dict:
         """The player picks an option; the answer, its effects and what is left."""
         from .dialogue_talk import reply
-        return reply(self, scene, who, option)
+        from .dialogue_tone import reply as toned
+        return (toned if "~" in option else reply)(self, scene, who, option)
 
     def overheard(self, scene: Scene) -> list[dict]:
         """Speech bubbles for colleagues sharing a room in this slot."""
