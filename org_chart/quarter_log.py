@@ -57,6 +57,9 @@ def encounter(camp: "Campaign", battle: "Battle", mode: str, key: str) -> None:
         "pairs": [b.pair.id for b in battle.bonds],
         "tired_starts": sum(1 for e in battle.opening if e["kind"] == "tired_start"),
         "fatigue": max(camp.fatigue.values(), default=0), "readiness": camp.readiness,
+        # The most tired squad member going in: Nadia's care can bring everyone
+        # back to 0 by the end, so the level after hides who started tired.
+        "fatigue_in": int(camp.stats.get("going_in", 0)),
     }
     if mode == "agm":  # which of the board's rounds were types the player dodged
         dodged = set(camp.avoided) - won_types
