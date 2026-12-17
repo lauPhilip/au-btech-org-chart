@@ -9,7 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap">
+  <!-- Start the Python engine downloading while the page itself loads. The
+       version must match PYODIDE_VERSION in python.js (checked by a test).
+       pyodide.asm.wasm is left out on purpose: a preloaded copy skips Chrome's
+       cache of compiled WebAssembly and makes every later start seconds slower. -->
+  <link rel="modulepreload" crossorigin href="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.mjs">
+  <link rel="modulepreload" crossorigin href="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.asm.js">
+  <link rel="preload" as="fetch" crossorigin href="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/python_stdlib.zip">
+  <link rel="preload" as="fetch" crossorigin href="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide-lock.json">
+  <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="encounter.css">
   <link rel="stylesheet" href="campaign.css">
@@ -17,7 +25,8 @@
   <link rel="stylesheet" href="fx.css">
   <link rel="stylesheet" href="walk.css">
   <link rel="stylesheet" href="intro.css">
-  <link rel="icon" href="art/scenes/thumbnail.jpg">
+  <link rel="stylesheet" href="loading.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231C2740'/%3E%3Crect x='7' y='7' width='8' height='8' rx='1.5' fill='%23E3B34C'/%3E%3Crect x='17' y='17' width='8' height='8' rx='1.5' fill='%23F6F0E4'/%3E%3C/svg%3E">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -39,19 +48,25 @@
   <nav id="gamebar" class="gamebar" aria-label="Your quarter" hidden></nav>
 
   <main id="main">
-    <section id="boot" data-screen aria-live="polite">
-      <div class="boot-card">
+    <section id="boot" data-screen>
+      <!-- web/loading.js builds the loading screen here. -->
+      <div id="loader" class="loader-card">
         <h1 tabindex="-1" data-focus>Getting the office ready</h1>
-        <p id="boot-step">Loading Python in your browser</p>
-        <div class="boot-progress" aria-hidden="true"><span></span></div>
-        <p class="fine">The game engine is written in Python and runs entirely on this device.
-          The first visit downloads about 10 MB; later visits are faster.</p>
+        <p class="loader-status">Loading the game</p>
       </div>
+      <script>
+        // If the game's scripts never arrive (offline before they loaded), say so.
+        setTimeout(() => {
+          if (document.querySelector(".loader-stages")) return;
+          document.querySelector("#loader .loader-status").textContent =
+            "The game did not load. Check your connection, then reload the page.";
+        }, 15000);
+      </script>
     </section>
 
     <section id="title" data-screen hidden aria-labelledby="title-name">
       <div class="title-hero">
-        <img src="art/scenes/cover-exterior.jpg" alt="" class="title-art">
+        <img src="art/scenes/cover-exterior.jpg" alt="" class="title-art" decoding="async">
         <div class="title-card">
           <p class="eyebrow">Klods &amp; Co. · one quarter to the spring trade fair</p>
           <h1 id="title-name" tabindex="-1" data-focus>Org Chart</h1>
