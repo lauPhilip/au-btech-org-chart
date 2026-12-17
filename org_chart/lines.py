@@ -62,6 +62,11 @@ TEMPLATES = {
     "trust_up": "{text}",
     "trust_down": "{text}",
     "trust_band": "{text}",
+    # The canteen (canteen.py, canteen_social.py, canteen_battle.py, canteen.yaml).
+    **{kind: "{text}" for kind in (
+        "lunch_table", "lunch_alone", "pair_eased", "pair_strained", "pair_softened", "pair_sharpened",
+        "coffee_fixed", "coffee_left", "coffee_called", "coffee_grabbed", "coffee_grumpy",
+        "football", "friday_week", "unhappy_hint", "drink", "birthday_cake", "birthday_missed")},
 }
 
 
