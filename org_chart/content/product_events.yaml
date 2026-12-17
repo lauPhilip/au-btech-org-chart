@@ -174,13 +174,14 @@ visitors:
     quality: compliance
     values: appeal
 
-# The trade fair after the AGM: a score from the product's readiness, a
-# seeded swing of up to "swing" either way and the AGM's verdict, then the
+# The trade fair after an AGM the board signed off (a product turned down
+# misses the fair): a score from the product's readiness, a seeded swing of
+# up to "swing" either way and "agm" for the board's backing, then the
 # brief's line for the highest tier reached and up to two remarks whose
 # condition fits ({feature, quality, below} or {quality, at_least}).
 fair:
   swing: 6
-  agm: {won: 5, lost: -12}
+  agm: 5
   tiers: [{from: 0, id: slow}, {from: 45, id: mixed}, {from: 62, id: well}, {from: 80, id: sold_out}]
   lines:
     heath:
