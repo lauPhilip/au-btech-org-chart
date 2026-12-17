@@ -44,3 +44,15 @@ lessons:
   design_for_use: Design for the person who will use the product, not for the meeting.
   stunts_need_substance: A sales stunt works only if the product behind it is real.
   audit_trail: Keep the audit trail while you work, not the night before the audit.
+
+# Small tasks (tasks_*.yaml, org_chart/tasks.py). A task costs one slot of the
+# office clock. The colleague it is about gains experience, more for a good
+# choice. A team member who comes over on the map brings a task with this
+# chance, at most once a slot, if they have one that fits the room.
+tasks:
+  xp: 6
+  xp_good: 14
+  offer_chance: 0.6
+  option: "Sure, what is it?"
+  busy: The working day is over. That can wait until Monday.
+  none: Nothing needs your attention here right now.
