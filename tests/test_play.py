@@ -261,6 +261,10 @@ def test_the_product_in_the_browser_brief_features_customers_and_a_reload():
     out = do(action="feature", id="safety_connectors")
     assert not out.get("error") and play._s.world.slot == slot + 2  # half a day of the office clock
     assert next(f for f in out["state"]["product"]["features"] if f["id"] == "safety_connectors")["on"]
+    # Every risk line has the same risk as data, for the short line on the cards.
+    for f in [*out["state"]["product"]["features"], *out["state"]["product"]["briefs"]]:
+        assert len(f["risk_parts"]) == len(f["risks"])
+        assert all({"kind", "label", "pct"} <= set(r) or {"kind", "title", "times"} <= set(r) for r in f["risk_parts"])
     assert do(action="feature", id="recycled_plastic")["error"].startswith("Needs")
     play._s.camp.week = 4
     from org_chart import product
