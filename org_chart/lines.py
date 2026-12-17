@@ -35,6 +35,14 @@ TEMPLATES = {
     "wait": "Nobody is free to act this turn.",
     "tired_start": "{who} is still tired from last week and starts on {morale} morale.",
     "regen": "{helper} checks in on {who} (+{morale} morale).",
+    # Stories and shocks (stories.py, shocks.py) carry their written line from YAML.
+    "story_progress": "{text}",
+    "story_done": "{text}",
+    "story_agm": "{text}",
+    "shock": "{text}",
+    "shock_resolved": "{text}",
+    "shock_over": "{text}",
+    "shock_eased": "{text}",
 }
 
 
