@@ -85,7 +85,7 @@ function draw() {
         h("div.pr-what", {}, h("p.eyebrow", {}, `${t.audience_name} · round ${t.round + 1} of ${t.rounds}`),
           h("h1", { id: "pr-title", tabindex: "-1" }, t.title)),
         meter(t.mood),
-        h("button.ghost.pr-leave", { type: "button", onclick: confirmLeave }, "Leave", h("kbd", {}, "Esc"))),
+        h("button.ghost.pr-leave", { type: "button", onclick: confirmLeave }, "Leave the lectern", h("kbd", {}, "Esc"))),
       t.question ? speaker(t.question) : null,
       h("div.pr-said", { "aria-live": "polite" }, last.map((l) => h(`p.pr-line.${l.kind}`, {}, l.text))),
       h("div.pr-panel", {},
@@ -156,7 +156,7 @@ function ending(out) {
         h("ul.pr-outcome", {}, summary.shown.map((l) => h("li", {}, l.text))),
         summary.cut ? h("details.disclosure", {}, h("summary", {}, `Everything that happened (${lines.length})`),
           h("ul.pr-outcome.pr-full", {}, lines.map((l) => h("li", {}, l)))) : null,
-        h("button.primary.pr-go", { type: "button", onclick: finish }, agm ? "Face the board" : "Back to the site"))));
+        h("button.primary.pr-go", { type: "button", onclick: finish }, agm ? "Face the board" : "Back to the map"))));
   root().querySelector(".pr-go").focus();
 }
 
