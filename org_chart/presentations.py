@@ -45,11 +45,17 @@ def context(camp: "Campaign") -> dict:
     """What the audience can see of the quarter: the squad's disciplines, the
     product's readiness and how many problem types you walked away from."""
     names = camp.spec.content.colleagues
-    return {"disciplines": sorted({names[c].discipline.value for c in camp.squad}),
-            "readiness": int(camp.readiness), "avoided": len(set(camp.avoided))}
+    ctx = {"disciplines": sorted({names[c].discipline.value for c in camp.squad}),
+           "readiness": int(camp.readiness), "avoided": len(set(camp.avoided))}
+    from . import product, product_debrief
+    if product.active(camp):  # the product's qualities, for the cards that need a brief
+        ctx.update(brief=True, weak=len(product.weak_spots(camp)), words=product_debrief.words(camp))
+    return ctx
 
 
 def unlocked(item: dict, ctx: dict) -> bool:
+    if item.get("needs") == "brief":  # a card about the product (product.py)
+        return bool(ctx.get("brief"))
     return not item.get("needs") or item["needs"] in ctx["disciplines"]
 
 
@@ -58,6 +64,8 @@ def context_fit(kind: str | None, ctx: dict) -> int:
     if kind == "readiness":
         steps = sorted(rules["readiness"], key=lambda b: b["from"])
         return [b for b in steps if b["from"] <= ctx["readiness"]][-1]["fit"]
+    if kind == "product":  # readiness, and the board catches any quality it values that is weak
+        return context_fit("readiness", ctx) + int(rules["product"]["weak"]) * min(1, ctx.get("weak", 0))
     if kind == "avoided":
         a = rules["avoided"]
         return a["clean"] if not ctx["avoided"] else a["each"] * ctx["avoided"]
@@ -112,7 +120,7 @@ def start(topic: str, presenter: str, presenter_name: str, ctx: dict, seed: int 
         raise ValueError(f"unknown topic {topic!r}")
     talk = Talk(topic, presenter, int(seed), mood=int(data["mood"]["start"]))
     aud = talk.audience
-    pool = [q for q in data["questions"] if q["audience"] == aud]
+    pool = [q for q in data["questions"] if q["audience"] == aud and (ctx.get("brief") or not q.get("brief"))]
     n = min(int(data["audiences"][aud]["questions"]), len(pool), len(talk.stages) - 1)
     draw = talk.rng("questions")
     talk.questions = [q["id"] for q in draw.sample(pool, n)]
@@ -129,7 +137,7 @@ def offer(talk: Talk, ctx: dict) -> list[dict]:
         return []
     stage = talk.stages[talk.round]
     cards = [c for c in spec()["cards"].values() if c["stage"] == stage]
-    special = [c for c in cards if c.get("needs") and unlocked(c, ctx)][:2]
+    special = sorted((c for c in cards if c.get("needs") and unlocked(c, ctx)), key=lambda c: c["needs"] != "brief")[:2]
     plain = [c for c in cards if not c.get("needs")]
     draw = talk.rng(f"offer:{talk.round}")
     chosen = special + draw.sample(plain, max(0, min(len(plain), 3 - len(special))))
@@ -183,7 +191,8 @@ def play(talk: Talk, card_id: str, ctx: dict) -> list[dict]:
     f = fit(card, talk.audience, ctx)
     talk.played.append(card_id)
     moved = _move(talk, f)
-    events = [{"kind": "present_card", "card": card_id, "label": card["label"], "says": card["says"],
+    says = card["says"].format(**ctx["words"]) if card.get("needs") == "brief" else card["says"]
+    events = [{"kind": "present_card", "card": card_id, "label": card["label"], "says": says,
                "fit": f, "change": moved, "mood": talk.mood}]
     return events + _next(talk)
 

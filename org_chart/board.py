@@ -2,10 +2,11 @@
 
 The AGM is an ordinary multi-phase battle; the board's lines come from
 ``content/board.yaml`` and remember the quarter (what the player walked away
-from and when, what they beat, what they never met, readiness and the
-lessons picked up). ``opening`` is added to the AGM's opening events by the
-campaign; ``turn`` adds a line after a round is solved, before the next one,
-to a turn the browser bridge returns. Lines are ``agm_comment`` events with
+from and when, what they beat, what they never met, readiness, the lessons
+picked up and, once a brief is picked, the product's qualities). ``opening``
+is added to the AGM's opening events by the campaign; ``turn`` adds a line
+after a round is solved, before the next one, to a turn the browser bridge
+returns. Lines are ``agm_comment`` events with
 their written line as ``text``; the pick is seeded and never touches the
 battle's generator.
 """
@@ -19,7 +20,7 @@ from typing import TYPE_CHECKING
 
 import yaml
 
-from . import quarter_log
+from . import product, product_debrief, quarter_log
 from .types import ProblemType
 
 if TYPE_CHECKING:
@@ -43,6 +44,11 @@ def opening(camp: "Campaign", battle: "Battle") -> list[dict]:
     ready = camp.readiness
     band = "ready_low" if ready < 40 else "ready_high" if ready >= 75 else "ready_mid"
     out = [_say(rng, data[band], 0, ready=ready, rest=100 - ready)]
+    if product.active(camp):  # the product card on the table, and a valued quality that is weak
+        words = product_debrief.words(camp)
+        out.append(_say(rng, data["product"], 0, **words))
+        if product.weak_spots(camp):
+            out.append(_say(rng, data["weak"], 0, **words))
     learned = quarter_log.log(camp).get("lessons", [])
     if learned:
         out.append(_say(rng, data["lessons"], 0, lesson=learned[-1]["text"]))

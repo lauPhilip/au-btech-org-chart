@@ -195,12 +195,13 @@ def after_time(camp: "Campaign") -> list[dict]:
 # -- the trade fair ---------------------------------------------------------------------
 
 def fair(camp: "Campaign") -> dict | None:
-    """How the product sold at the spring trade fair, once the AGM is over."""
-    if not product.active(camp) or not camp.result:
+    """How the product sold at the spring trade fair, once the board signed off
+    at the AGM. A product the board turned down misses the fair: None."""
+    if not product.active(camp) or camp.result != "won":
         return None
     rule, q = spec()["fair"], camp.product["q"]
     swing = random.Random(f"{camp.seed}:fair").uniform(-1, 1) * float(rule["swing"])
-    points = camp.readiness + swing + float(rule["agm"]["won" if camp.result == "won" else "lost"])
+    points = camp.readiness + swing + float(rule["agm"])
     tier = [t for t in rule["tiers"] if points >= t["from"]][-1]["id"] if points >= 0 else "slow"
     remarks = []
     for r in rule["remarks"]:

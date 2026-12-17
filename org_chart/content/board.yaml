@@ -13,6 +13,12 @@ opening:
               "Good afternoon. {ready}% ready. We would like to understand the other {rest}%."]
   ready_high: ["Thank you. The product is {ready}% ready, which is more than we expected. Convince us it's real.",
                "Good afternoon. {ready}% ready. We are, cautiously, impressed. Shall we test that?"]
+  # With a brief (product.py): {brief}, {short}, {best}, {best_value}, {worst},
+  # {worst_value}, {key} and {key_value}, from product_debrief.words.
+  product: ["We have the {brief} card in front of us. {best} at {best_value}, which we like. {worst} at {worst_value}, which we do not.",
+            "You promised us the {brief}, {short}. The card says {best} {best_value} and {worst} {worst_value}. We will start with the second number."]
+  weak: ["We said {key} mattered most to us. It is at {key_value}. We would like to understand why.",
+         "{key} was the point of the brief, and it is at {key_value}. That will come up today."]
   lessons: ["We hear the team learned something this quarter: {lesson} We will see if it shows.",
             "One of your colleagues told us: {lesson} We liked that. Now prove it."]
 
