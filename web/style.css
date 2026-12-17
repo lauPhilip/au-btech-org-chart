@@ -1,6 +1,6 @@
 /* Org Chart: base, masthead, shared controls and the squad picker.
    The encounter screen, the result overlay and projector mode live in
-   encounter.css. */
+   encounter.css; the type scale and shared components in kit.css. */
 
 :root {
   --navy: #1C2740;
@@ -41,8 +41,6 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--body);
-  font-size: 1rem;
-  line-height: 1.45;
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
   -webkit-tap-highlight-color: transparent;
@@ -88,27 +86,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .ghost { background: transparent; color: var(--paper); border-color: rgba(246, 240, 228, 0.35); }
 .ghost[aria-pressed="true"] { background: var(--honey); color: var(--navy); border-color: var(--honey); }
 
-/* Chips and bars */
-.chip {
-  --c: var(--navy);
-  display: inline-flex; align-items: center; gap: 0.4em;
-  padding: 0.12em 0.6em 0.14em 0.45em;
-  border-radius: 999px;
-  border: 1px solid var(--c);
-  background: color-mix(in srgb, var(--c) 16%, var(--paper));
-  color: var(--navy);
-  font-size: 0.8rem; font-weight: 600; white-space: nowrap; line-height: 1.3;
-}
-.chip::before { content: ""; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--c); }
-.chip.small { font-size: 0.72rem; }
-.chip-engineering { --c: var(--engineering); }
-.chip-sales { --c: var(--sales); }
-.chip-finance { --c: var(--finance); }
-.chip-compliance { --c: var(--compliance); }
-.chip-operations { --c: var(--operations); }
-.chip-people { --c: var(--people); }
-.chip-data_ai { --c: var(--data_ai); }
-
+/* Bars (chips and tags are in kit.css) */
 .bar {
   height: 0.6rem; border-radius: 999px; overflow: hidden;
   background: rgba(28, 39, 64, 0.14);
@@ -129,7 +107,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .brand { display: flex; align-items: baseline; gap: 0.8rem; flex-wrap: wrap; }
 .brand-name { font-family: var(--head); font-weight: 800; font-size: 1.35rem; }
 .brand-sub { font-size: 0.85rem; opacity: 0.75; }
-.masthead-tools { display: flex; gap: 0.5rem; }
+.masthead-tools { display: flex; gap: 0.5rem; font-size: 1rem; }
 
 main { padding: var(--gap); padding-bottom: max(var(--gap), env(safe-area-inset-bottom)); }
 
