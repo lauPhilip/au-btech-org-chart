@@ -1,0 +1,160 @@
+# Presentations (org_chart/presentations.py). The player stands at the lectern
+# with one colleague from the squad and gives a short talk in rounds. Each round
+# offers two or three argument cards; the audience mood runs from -2 to +2 and
+# moves by how well the card fits this audience ("likes", by tag). A card with
+# "needs" is only offered when someone of that discipline is in the squad, and
+# its "power" multiplies the fit. A card with "context" also looks at how the
+# quarter has gone: the product's readiness or the problems you walked away from.
+# Named people interrupt with a hard question; the answer moves the mood too.
+
+mood: {start: 0, min: -2, max: 2}
+
+audiences:
+  colleagues:
+    name: Colleagues from across the site
+    room: meeting_room
+    scene: art/scenes/present-meeting-room
+    stages: [open, case, ask]
+    questions: 1
+    likes: {clarity: 1, purpose: 1, customer: 1, numbers: 0, readiness: 1, risk: 1,
+            governance: 0, record: 0, hype: -1, jargon: -2}
+  board:
+    name: The board
+    room: boardroom
+    scene: art/scenes/present-boardroom
+    stages: [open, case, risk, ask]
+    questions: 2
+    likes: {clarity: 0, purpose: 0, customer: 1, numbers: 1, readiness: 1, risk: 1,
+            governance: 1, record: 1, hype: -2, jargon: -1}
+
+stage_names:
+  open: How do you open?
+  case: Make the case
+  risk: What could go wrong?
+  ask: What do you ask for?
+
+# How the quarter colours a card. "readiness": the highest "from" reached adds
+# its fit. "avoided": fit for a clean record, and how much each problem you
+# walked away from takes off.
+context:
+  readiness: [{from: 0, fit: -2}, {from: 30, fit: -1}, {from: 50, fit: 0}, {from: 75, fit: 1}]
+  avoided: {clean: 1, each: -1}
+
+cards:
+  customer_problem: {stage: open, tag: customer, label: Lead with the customer problem,
+    says: "A toy shop in Aarhus waited six weeks for a reorder. That is what we are fixing."}
+  plain_agenda: {stage: open, tag: clarity, label: Say plainly what you need from them,
+    says: "Three slides, one decision. Here is what I need from you today."}
+  big_vision: {stage: open, tag: hype, label: Open with the big vision,
+    says: "This will change how the whole industry makes bricks."}
+  team_why: {stage: open, tag: purpose, needs: people, label: Start with the people behind it,
+    says: "Twelve people from five departments built this. Here is why they cared."}
+
+  show_numbers: {stage: case, tag: numbers, label: Show the numbers,
+    says: "Orders are up eight percent, and returns are down by a third."}
+  cost_model: {stage: case, tag: numbers, power: 2, needs: finance, label: Walk through Finance's cost model,
+    says: "Here is the cost per tray, line by line, checked by Finance last week."}
+  readiness_chart: {stage: case, tag: readiness, context: readiness, label: Show where the product stands,
+    says: "This is how ready the product is today, and what is left to do."}
+  prototype_demo: {stage: case, tag: clarity, power: 2, needs: engineering, label: Show the working prototype,
+    says: "Rather than tell you, let me show you. This tray came off the press this morning."}
+  buzzwords: {stage: case, tag: jargon, label: Explain the AI architecture in detail,
+    says: "The retrieval layer feeds a fine-tuned model through a vector pipeline..."}
+
+  admit_risk: {stage: risk, tag: risk, label: Admit the risk and the mitigation,
+    says: "The granulate supply is our weak spot. Here is plan B, and who owns it."}
+  governance_plan: {stage: risk, tag: governance, power: 2, needs: compliance, label: Show the AI governance plan,
+    says: "Every AI output is checked by a person, logged, and reviewed each month."}
+  model_checks: {stage: risk, tag: governance, needs: data_ai, label: Show how the model is tested,
+    says: "We test the model on last year's orders every week. Here are the misses."}
+  clean_record: {stage: risk, tag: record, context: avoided, label: Point to the problems you have solved,
+    says: "We have met every problem this quarter head on. Here is the list."}
+  play_down: {stage: risk, tag: hype, label: Say the risks are under control,
+    says: "Honestly, there is nothing to worry about."}
+
+  one_ask: {stage: ask, tag: clarity, label: Make one clear ask,
+    says: "One thing: approve the fair budget today, and we start on Monday."}
+  who_does_what: {stage: ask, tag: purpose, needs: operations, label: Show who does what and when,
+    says: "Here is the plan to the fair, week by week, with a name on every task."}
+  pilot_first: {stage: ask, tag: risk, label: Ask for a small pilot first,
+    says: "Give us one product line for a month. If it works, we scale it."}
+  ask_everything: {stage: ask, tag: hype, label: Ask for everything at once,
+    says: "We need the budget, two more people and the fair stand. Today."}
+
+# Hard questions from named people. "audience" says where they are asked.
+# Board members without a portrait show a crop of the boardroom ("crop": where they sit).
+questions:
+  - {id: cto_data, audience: board, speaker: The CTO, portrait: art/portraits/cto.jpg,
+     text: "Where does the AI get its data, and who checks what it says?",
+     answers: [{text: "A person checks every answer. Mette's team signs it off.", tag: governance, needs: compliance, power: 2},
+               {text: "From our own order system. We check a sample each week.", tag: governance},
+               {text: "The vendor takes care of that.", tag: hype}]}
+  - {id: ingrid_audit, audience: board, speaker: Ingrid, role: The auditor, portrait: art/portraits/ingrid.jpg,
+     text: "If I asked for your records on this tomorrow, what would I find?",
+     answers: [{text: "Everything. Every decision is logged with a name and a date.", tag: governance},
+               {text: "Most of it. Two decisions are not written down yet. We will fix that this week.", tag: risk},
+               {text: "I would have to get back to you on that.", tag: jargon}]}
+  - {id: board_money, audience: board, speaker: Henrik Dahl, role: Board member, crop: "29% 52%",
+     text: "What happens to the money if the fair goes badly?",
+     answers: [{text: "The tooling is reused for the core range, so most of it is not lost.", tag: numbers, needs: finance, power: 2},
+               {text: "We stop after the pilot month. The loss is capped at that.", tag: risk},
+               {text: "It will not go badly.", tag: hype}]}
+  - {id: board_ready, audience: board, speaker: Karen Holm, role: Board member, crop: "17% 58%",
+     text: "Be honest with us. Is it ready?",
+     answers: [{text: "Here is where it stands, and what is left.", tag: readiness, context: readiness},
+               {text: "Not fully. Here is what is missing and when it is done.", tag: risk},
+               {text: "Completely ready.", tag: hype}]}
+  - {id: plant_time, audience: colleagues, speaker: The plant manager, portrait: art/portraits/plant-manager.jpg,
+     text: "My people are already stretched. Who does the extra work?",
+     answers: [{text: "Rasmus has a plan. Nobody works more than one extra shift.", tag: purpose, needs: operations, power: 2},
+               {text: "Fair question. We take two jobs off the line to make room.", tag: risk},
+               {text: "Everyone will have to pitch in.", tag: hype}]}
+  - {id: sales_why, audience: colleagues, speaker: The sales director, portrait: art/portraits/sales-director.jpg,
+     text: "Why would a customer pay more for this?",
+     answers: [{text: "Because the reorder takes two days, not six weeks.", tag: customer},
+               {text: "Because it is the latest technology.", tag: jargon},
+               {text: "Amira asked three customers. Two said yes.", tag: customer, needs: sales, power: 2}]}
+  - {id: cto_shadow, audience: colleagues, speaker: The CTO, portrait: art/portraits/cto.jpg,
+     text: "Is anyone pasting customer data into a free chatbot to build this?",
+     answers: [{text: "No. We use the approved tool, and I have checked.", tag: governance},
+               {text: "Not that I know of, but I will ask the team today.", tag: risk},
+               {text: "Everyone does that. It is fine.", tag: hype}]}
+
+# Talks you can give in the meeting room, one a week. The AGM opens with "agm".
+topics:
+  fair_plan: {audience: colleagues, title: The plan for the trade fair}
+  ai_pilot: {audience: colleagues, title: The AI pilot in customer service}
+  safety_check: {audience: colleagues, title: Why the safety check stays}
+  agm: {audience: board, title: Why the product should go to the fair}
+
+# What the end mood gives (a talk costs no weeks, so less than an encounter's
+# 30 experience). In the meeting room: experience for the colleague
+# who presented with you, morale for the squad's next encounter and readiness.
+# At the AGM opening: how much the board scales the AGM (below 1 is easier).
+results:
+  "2":  {label: They are with you, xp: 20, morale: 8, readiness: 4, agm: 0.92}
+  "1":  {label: It went well, xp: 14, morale: 5, readiness: 2, agm: 0.96}
+  "0":  {label: A fair hearing, xp: 8, morale: 0, readiness: 0, agm: 1.0}
+  "-1": {label: They are not sure, xp: 5, morale: -3, readiness: 0, agm: 1.04}
+  "-2": {label: You lost the room, xp: 3, morale: -5, readiness: -2, agm: 1.08}
+
+lines:
+  present_start: "You step up to the lectern with {presenter}: {title}."
+  present_card: "{says}"
+  present_question: "{speaker}: \"{text}\""
+  present_answer: "You: \"{text}\""
+  present_end: "{label}. By the end the room is {mood_word}."
+  why: the talk in the meeting room     # "The product is 42% ready (+2: the talk in the meeting room)"
+  agm_opening: "The board heard your opening. They will go {how} at the AGM ({pct})."
+  react:
+    "2": The room leans in. That landed.
+    "1": A few nods around the table.
+    "0": They listen, but nothing moves.
+    "-1": Someone checks their phone.
+    "-2": Arms fold around the table.
+  mood_word:
+    "2": engaged
+    "1": warm
+    "0": neutral
+    "-1": doubtful
+    "-2": sceptical
