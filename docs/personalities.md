@@ -39,3 +39,9 @@ Each quirk is small on purpose. A bot that plays four hundred quarters (four sta
 ## On Team cards
 
 Every roster entry in the play snapshot has `person` (`traits`, `quirk` with `name` and `text`, and `pitch`) and `trust` (see docs/trust.md). The Team card shows a small trust meter with its label, the traits as tags and the quirk in one line, drawn by `web/people.js`.
+
+## Recruiting in your own words
+
+Winning someone over no longer means pressing a value label. The recruiting panel offers four real pitch lines, one for each value, from `org_chart/content/pitches.yaml`, written for the colleague's discipline: for a data person, growth can sound like "You'd own the data pipeline from day one, and the model that runs on it." Every line comes at one of three intensities, shown as a small tag: Low-key, Measured or Big sell. `org_chart/pitches.py` draws the intensities on a seeded stream and shuffles the order, so the panel is the same after a reload.
+
+The value still decides, so `recruit.py` keeps its rules, its hints and its tests, and a bare value such as `"growth"` still works. A pitch id is `<value>:<intensity>` (`growth:medium`). Intensity matters on top: each colleague likes a pitch that is low, medium or high (the table above), and the right value said two steps away from that taste misses. Søren, who likes a low-key pitch, hears "This product could secure the factory for a decade" and "likes the idea, but it sounds too good to be true"; Mikkel hears a modest line and finds it flat. That miss costs a pitch and 2 trust, and the same value comes back at another intensity. The right value at exactly the right intensity adds 3 trust as they join. A value that was tried and wrong stays greyed out, and someone who is Cold towards the player hears one pitch fewer.
