@@ -20,7 +20,7 @@ import bridge
 import effects
 import play_state as view
 from world_play import advance, catch_up, clock, flags  # noqa: F401 (flags is read by tests)
-from org_chart import approach
+from org_chart import approach, shocks, stories
 from org_chart.approach import Approaches
 from org_chart.campaign import Campaign
 from org_chart.campaign_lines import line as camp_line
@@ -63,7 +63,11 @@ def snapshot(s: Session) -> dict:
     out = {"header": view.header(s), "here": s.here, "room": view.room(s, s.here),
            "map": view.site_map(s), "talk": view.talk(s), "squad": view.squad(s),
            "final": view.final(s), "approach": view.approach(s),
-           "clock": clock(s), "battle": None}
+           "clock": clock(s), "battle": None,
+           "news": shocks.view(camp)}  # shocks in play, for the news strip and header
+    out["squad"].update(stories=stories.view(camp), sick=shocks.sick(camp))
+    if out["final"]:
+        out["final"]["debrief"] += stories.debrief(camp) + shocks.debrief(camp)
     if camp.pending:
         out["battle"] = {"state": bridge.state(), "context": dict(s.mode or {})}
     return out
