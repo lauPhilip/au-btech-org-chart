@@ -21,6 +21,7 @@ import canteen
 import convos
 import effects
 import play_state as view
+import product as product_web
 import training
 from world_play import advance, catch_up, clock, flags  # noqa: F401 (flags is read by tests)
 from org_chart import approach, board, breaks, outcomes, shocks, stories, trust
@@ -68,7 +69,9 @@ def snapshot(s: Session) -> dict:
            "final": view.final(s), "approach": view.approach(s),
            "clock": clock(s), "battle": None, "breaks": canteen.view(s), "canteen": canteen.snapshot(s),
            "news": shocks.view(camp), "training": training.view(s),  # shocks for the news strip
-           "trust": trust.view(camp)}  # per recruited and met colleague (docs/trust.md)
+           "trust": trust.view(camp),  # per recruited and met colleague (docs/trust.md)
+           "product": product_web.view(s)}  # the brief, qualities, features (web/product.py)
+    out["header"]["product"] = product_web.meter(s)
     out["squad"].update(stories=stories.view(camp), sick=shocks.sick(camp))
     if out["final"]:
         out["final"]["debrief"] += (stories.debrief(camp) + shocks.debrief(camp) + outcomes.debrief(camp)
@@ -284,4 +287,5 @@ ACTIONS = {"visit": _visit, "advance": _advance, "approach": _approach, "effects
            "act": _act, "break": _break}
 ACTIONS.update(training.ACTIONS)  # outcomes, tasks and workshops (web/training.py)
 ACTIONS.update(convos.ACTIONS)  # branching conversations (web/convos.py)
+ACTIONS.update(product_web.ACTIONS)  # the brief, features, decisions, customers (web/product.py)
 ACTIONS.update(canteen.ACTIONS)  # lunch tables, coffee, football, the Friday bar (web/canteen.py)
