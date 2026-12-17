@@ -48,7 +48,7 @@ A conversation result looks like this:
  "effects": [], "done": false, "memory": {"...": "..."}}
 ```
 
-Show each line's `text` in the dialogue panel or a bubble, and show `options` as buttons. When `done` is true or `options` is empty, close the panel. Overheard bubbles come as `{"room", "where", "key", "lines": [first, reply]}`; show the first line over the first speaker and the reply a moment later over the second.
+Show each line's `text` in the dialogue panel or a bubble, and show `options` as buttons. When `done` is true or `options` is empty, close the panel. Overheard bubbles come as `{"room", "where", "key", "lines": [first, reply]}`; show the first line over the first speaker and the reply a moment later over the second. Some overheard exchanges remember something that happened to the first speaker: a fight won or lost, weeks on the bench ("Five weeks on the bench now. I've reorganised the stationery cupboard twice." "It does look very tidy, Kasper."), a misfire, tiredness, being new, or how they feel about the project lead. They are under `heard` in `dialogue_memory.yaml`, keyed by the conditions of `dialogue_memory.py`, and like other personal memory lines each fact is told at most twice.
 
 ## Who opens, and how
 

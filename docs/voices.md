@@ -94,7 +94,7 @@ Meticulous, dry and immovable about clean data; she will not ship a dashboard un
 
 **The CTO.** Weary and wise about technology; every new tool is someone's future legacy system. Medium sentences, mild irony, "I've heard 'quick integration' before". Never excited by a vendor.
 
-**The AGM board.** Collective, polite and unimpressed; speaks as "we", asks about readiness, risk and whatever you avoided. Never personal, never rushed. Their lines are written in the encounter files, not the dialogue files, but follow this voice.
+**The AGM board.** Collective, polite and unimpressed; speaks as "we", asks about readiness, risk and whatever you avoided. Never personal, never rushed. Their lines are in `org_chart/content/board.yaml` (read by `org_chart/board.py`): an opening about readiness and a lesson the team picked up, and a line before each round that remembers the quarter, such as "Next item: Tech debt. Our notes say you avoided it in week 4. We didn't." for a type the player walked away from, a challenge to show it wasn't luck for one they beat, and "Interesting." for one they never met. Between rounds they say "Noted." and move on.
 
 The other problem characters (the legacy ERP in capital-letter error messages, the quarterly forecast as a gloomy spreadsheet, the late granulate as a cheerful excuse-maker, crunch week as a pushy friend with pizza, and the unofficial chatbot as an eager, confident leaker) keep the voices already set in `dialogue_world.yaml`.
 
