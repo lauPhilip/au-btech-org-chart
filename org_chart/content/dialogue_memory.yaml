@@ -1,0 +1,151 @@
+# Lines that remember, for anyone. org_chart/dialogue_memory.py works out
+# which conditions hold for a speaker; a colleague's own lines for a
+# condition live under "remember" in their dialogue_colleagues*.yaml entry
+# and are preferred, and these are the fallback. Personal conditions outrank
+# mood lines and are told at most twice per fact; the rest are mixed in.
+#
+# Slots: the usual ones (see dialogue_colleagues.yaml), and per condition:
+#   fight_*, misfired, strong_hit, fainted  {problem} the problem fought
+#   head_*                                  {head} the head faced
+#   benched                                 {weeks} weeks on the bench, in words
+#   shock_off_sick                          {who} the colleague who is off sick
+# A line may be {text: "...", needs: [condition, ...]}.
+
+anyone:
+  # -- the last encounter they were in --------------------------------------
+  fight_won:
+    - "We sorted out {problem}. I keep replaying the good bits."
+    - "{problem}, done. I'd go again tomorrow. Well, the day after."
+    - "Still buzzing a bit from {problem}. Thanks for taking me."
+    - {text: "We beat {problem}, and I'm shattered. Worth it.", needs: [tired]}
+  fight_lost:
+    - "{problem} got the better of us. I've been thinking about what I'd do differently."
+    - "That didn't go our way with {problem}. Next time, maybe a different mix?"
+    - "I'm still a bit sore about {problem}. Not at you. At {problem}."
+  head_won:
+    - "We won over {head}. I didn't think I'd see that this quarter."
+    - "Did you see {head}'s face at the end? That was almost a smile."
+  head_lost:
+    - "{head} wasn't having it. We'll need a better case next time."
+    - "I've been rehearsing what I should have said to {head}. In the shower, mostly."
+  misfired:
+    - "About the misfire with {problem}. I'd like a sign-off next time. I mean it."
+    - "The AI move went wrong on my watch. I don't want that again."
+  strong_hit:
+    - "Did you see that hit on {problem}? That was my moment."
+    - "That one move against {problem}. I'll be talking about it at the Friday bar."
+  fainted:
+    - "I ran out of steam against {problem}. Sorry. I'm better now. Mostly."
+    - "I hit the wall during {problem}. I'll pace myself next time."
+  # -- the bench, tiredness and being new ------------------------------------
+  benched:
+    - "{weeks} weeks without an encounter. I'm starting to forget what they look like."
+    - "{weeks} weeks on the bench. Rested, though. Very rested."
+    - "Not that I'm counting, but it's been {weeks} weeks since you took me anywhere."
+  tired:
+    - "I'm a bit worn, honestly. A week on the bench wouldn't hurt."
+    - "Tired, but going. Don't put me in front of anything huge."
+  exhausted:
+    - "I'm running on fumes. Please leave me out of the next one."
+    - "I'm properly exhausted. Rotate me, or I'll be no use to anyone."
+  new_recruit:
+    - "Still finding my feet on the team. Who sits where?"
+    - "New team, new start. I'm glad you asked me."
+    - "First week on the team. Tell me what you need and I'll get on with it."
+  # -- their personal story (stories.yaml) ---------------------------------
+  story_active:
+    - "I haven't forgotten what I said I wanted this quarter."
+  story_progress:
+    - "Things are moving on that thing I told you about. Slowly, but moving."
+    - "Remember what I wanted this quarter? We're getting closer."
+  story_done:
+    - "I still can't quite believe it worked out. Thank you."
+    - "Whatever happens at the AGM, I got what I came for this quarter."
+  # -- the week's shock (shocks.yaml) ---------------------------------------
+  shock_customer_cancels:
+    - "Hansen Toys cancelled. Sales are walking around like someone stole their lunch."
+    - "Losing Hansen Toys stings. We need the rival pitch, and soon."
+  shock_machine_breaks:
+    - "Machine three is down. The whole floor sounds wrong without it."
+    - "With machine three out, everyone's tiptoeing around Rasmus's board."
+  shock_off_sick:
+    - "{who} is off sick. It's strange without them. Quieter."
+    - "I hope {who} is resting properly. We'll cover in the meantime."
+    - "Someone should send {who} a card. Nadia probably already has."
+  shock_data_leak:
+    - "This rumour about customer data and a chatbot. I hope Compliance gets to it first."
+    - "Everyone's suddenly very careful about what they paste where."
+  shock_budget_review:
+    - "Head office wants every krone explained. Søren hasn't blinked since Monday."
+    - "Budget review. I've started writing down what I spend on paperclips."
+  # -- the office ------------------------------------------------------------
+  office_cake:
+    - "There's cake in the canteen. I'm not saying I've had two. I'm not saying I haven't."
+    - "Whoever brought the cake, thank you. Truly."
+  office_fire_drill:
+    - "Fire drill. Standing in the car park in the wind. Very Jutland."
+    - "I left my coffee inside for the drill. It'll be cold. It'll be gone."
+  office_visitor_tour:
+    - "Visitors on site. Everyone's suddenly very tidy."
+    - "There's a tour going round. Look busy. Well, look productive."
+  office_coffee_machine:
+    - "The coffee machine's broken. The building is running on willpower."
+    - "No coffee. I've started making tea and pretending."
+    - "Without the coffee machine, nobody's sure when the morning starts."
+  office_server_reboot:
+    - "The servers are rebooting. Everyone's discovering paper again."
+    - "Server reboot. Freja's doing her quiet face."
+  office_friday_bar:
+    - "Friday bar! Come and have one soda, it's practically a team-building exercise."
+    - "It's Friday bar. Nobody's talking about work. Well, nobody's supposed to be."
+  office_birthday:
+    - "Birthday in the open office. Somebody's put up a flag. A proper little flag."
+    - "Did you sign the card? Everyone else has. Twice, in some cases."
+  office_town_hall:
+    - "Town hall. Everyone's going to clap politely and then talk about it in the canteen."
+    - "I've got questions for the town hall. I won't ask them, but I've got them."
+  office_delivery:
+    - "Granulate's arrived. Forty bags. You can hear the forklift from here."
+    - "The delivery's in. Rasmus is practically singing."
+  # -- the season on the heath ----------------------------------------------
+  season_snow:
+    - "Snow on the heath this morning. The car park's a skating rink."
+    - "It's so dark in the mornings. The factory lights look nice, though."
+    - "I scraped the windscreen for ten minutes. Then I remembered the bus."
+  season_rain:
+    - "It's raining sideways again. Proper Jutland weather."
+    - "Wet week. The coat rack looks like a laundry."
+    - "Rain, rain and then a bit of rain. The heath loves it."
+  season_spring:
+    - "It's getting light earlier. Everyone's in a better mood."
+    - "First lunch outside this year. Only in a coat, but it counts."
+    - "Spring on the heath. Even the car park looks hopeful."
+  # -- the time of day --------------------------------------------------------
+  time_morning:
+    - "Morning. Let me finish this coffee and then I'm a person."
+    - "Early start. The canteen's still warming up the rolls."
+  time_evening:
+    - "Still here? Go home. I'm about to, as well."
+    - "The cleaners are in. That's my signal to leave. Any minute now."
+  # -- quarter pressure, the heads and readiness -----------------------------
+  pressure_early:
+    - "Early days. Let's not waste them, though."
+    - "The fair feels far away. That's exactly when it sneaks up on you."
+  pressure_late:
+    - "The trade fair is nearly here. Everyone's walking faster."
+    - "This close to the AGM I dream about slides."
+  heads_none:
+    - "Not one department head on our side yet. The boardroom feels a long way off."
+    - "Nobody upstairs is convinced yet. We need a win with one of the heads."
+  heads_some:
+    - "Some of the heads are on our side now. The others are watching."
+    - "One down at the top table. People are starting to take us seriously."
+  heads_all:
+    - "All three heads on our side. I never thought I'd see it."
+    - "Every department head is behind us. Now it's just the board."
+  ready_low:
+    - "Honestly? The product isn't ready. We need more wins, and soon."
+    - "Readiness is low. I'd rather hear it from you than from the board."
+  ready_high:
+    - "The product's in good shape. I can almost picture the stand."
+    - "We're nearly ready. Don't jinx it, but we're nearly ready."

@@ -10,7 +10,7 @@ a line can never show a stray ``{brace}`` in the game.
 from __future__ import annotations
 
 import string
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from importlib import resources
 
@@ -34,6 +34,7 @@ class Dialogue:
     relations: dict
     world: dict
     office: dict
+    memory: dict = field(default_factory=lambda: {"anyone": {}})  # dialogue_memory.yaml
 
     @property
     def words(self) -> dict:
@@ -76,7 +77,8 @@ def load_dialogue() -> Dialogue:
                     shared=_read("dialogue_shared.yaml"),
                     relations=_read("dialogue_relations.yaml"),
                     world=_read("dialogue_world.yaml"),
-                    office=_read("office_events.yaml"))
+                    office=_read("office_events.yaml"),
+                    memory=_read("dialogue_memory.yaml"))
     validate(data, load(), load_site())
     return data
 
@@ -110,6 +112,29 @@ def _slots(text: str) -> set[str]:
 def _need(ok: bool, message: str) -> None:
     if not ok:
         raise ValueError(message)
+
+
+def _needs(node) -> set[str]:
+    """Every condition named by a ``{text, needs}`` line inside a YAML value."""
+    if isinstance(node, dict):
+        return set(node.get("needs", ())) | {n for v in node.values() for n in _needs(v)}
+    if isinstance(node, list):
+        return {n for v in node for n in _needs(v)}
+    return set()
+
+
+def _remember(d: Dialogue, content: Content) -> None:
+    """Lines that remember may only name conditions dialogue_memory.py knows."""
+    from .dialogue_memory import conditions
+    known = conditions(d.office["events"])
+    pools = [d.memory["anyone"]] + [c.get("remember", {}) for c in d.colleagues.values()]
+    for pool in pools:
+        _need(set(pool) <= known, f"remember: unknown conditions {sorted(set(pool) - known)}")
+    every = _needs([d.colleagues, d.shared, d.relations, d.world, d.memory])
+    _need(every <= known, f"needs: unknown conditions {sorted(every - known)}")
+    w = d.world
+    for group in ("heads_won_over", "heads_again"):
+        _need(set(w[group]) == set(content.heads), f"world: {group} for every head")
 
 
 def validate(d: Dialogue, content: Content, site: Site) -> None:
@@ -154,6 +179,8 @@ def validate(d: Dialogue, content: Content, site: Site) -> None:
         _need(set(w["approach"][group]) == moods, f"approach {group}: every mood")
     _need(set(w["approach"]["values"]) == set(VALUES), "approach: every value")
 
+    _remember(d, content)
+
     disciplines = {x.value for x in Discipline}
     for eid, ev in d.office["events"].items():
         _need(ev["room"] in rooms, f"{eid}: unknown room")
@@ -163,7 +190,7 @@ def validate(d: Dialogue, content: Content, site: Site) -> None:
         _need(set(ev.get("draws", {})) <= disciplines, f"{eid}: unknown discipline")
         _need(ev.get("about") in (None, "colleague"), f"{eid}: unknown about")
 
-    for part in (d.colleagues, d.shared, d.relations, d.world, d.office):
+    for part in (d.colleagues, d.shared, d.relations, d.world, d.office, d.memory):
         for text in texts(part):
             bad = _slots(text) - SLOTS
             _need(not bad, f"unknown template slots {sorted(bad)} in {text!r}")
