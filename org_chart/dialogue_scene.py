@@ -11,6 +11,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
+from . import stories
 from .campaign_content import CampaignSpec, load_campaign
 from .dialogue_content import Dialogue, load_dialogue
 from .routines import load_site
@@ -37,6 +38,13 @@ class Scene:
     morale: dict = field(default_factory=dict)
     recent: list = field(default_factory=list)  # recent event dicts from the front end
     office: dict | None = None  # the office event happening now, if any
+    # What colleagues remember (dialogue_memory.py), copied from the campaign.
+    encounters: list = field(default_factory=list)  # quarter_log entries, oldest first
+    fatigue: dict = field(default_factory=dict)
+    stories: dict = field(default_factory=dict)  # id -> story stage
+    shocks: list = field(default_factory=list)  # the shocks in play
+    joined: dict = field(default_factory=dict)  # id -> campaign week they were won over
+    readiness: int | None = None
 
     @classmethod
     def build(cls, world, camp=None, morale=None, recent=(), office=None) -> "Scene":
@@ -56,6 +64,7 @@ class Scene:
             scene.not_now = dict(camp.not_now)
             scene.camp_week = camp.week
             scene.weeks_left = camp.weeks_left
+            remember(scene, camp)
         return scene
 
     @property
@@ -67,6 +76,17 @@ class Scene:
 
     def colleagues_in(self, room: str) -> list[str]:
         return [c for c, r in self.positions.items() if r == room]
+
+
+def remember(scene: Scene, camp) -> None:
+    """Copy what memory lines need from the campaign, reading only."""
+    book = camp.stats.get("quarter", {})
+    scene.encounters = [dict(e) for e in book.get("encounters", ())]
+    scene.fatigue = dict(camp.fatigue)
+    scene.stories = {c: stories.stage(camp, c) for c in camp.roster}
+    scene.shocks = [dict(a) for a in camp.shocks.get("active", ())]
+    scene.joined = {p["who"]: p["week"] for p in book.get("pitches", ()) if p.get("hit")}
+    scene.readiness = camp.readiness
 
 
 # -- what is true right now --------------------------------------------------

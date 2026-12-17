@@ -14,6 +14,7 @@ import random
 from dataclasses import asdict, dataclass, field
 from typing import NamedTuple
 
+from . import dialogue_memory as dm
 from . import dialogue_scene as sc
 from .dialogue_content import Dialogue, load_dialogue
 from .dialogue_scene import Scene, fill, fill_values
@@ -55,8 +56,13 @@ class Pool(NamedTuple):
     effects: tuple = ()
 
 
-def _entries(prefix: str, lines: list) -> list:
-    return [(f"{prefix}.{i}", t) for i, t in enumerate(lines)]
+def _entries(prefix: str, lines: list, holds=frozenset()) -> list:
+    """(key, template) for every line; a ``{text, needs}`` line only while ``holds``
+    has every condition it needs (dialogue_memory.py)."""
+    tagged = [(i, t) for i, t in enumerate(lines)
+              if not (isinstance(t, dict) and "text" in t) or set(t.get("needs", ())) <= set(holds)]
+    return [(f"{prefix}.{i}", t["text"] if isinstance(t, dict) and "text" in t else t)
+            for i, t in tagged]
 
 
 def resolve(who: str) -> tuple[str, str]:
@@ -131,7 +137,8 @@ class Talk:
         """Small talk for a colleague: mood, room, time, pressure, news, people."""
         d, mood = self.data, scene.moods.get(cid, "focused")
         room = scene.where(cid) or "reception"
-        pools = [Pool(4, _entries(f"{cid}.{mood}", d.colleagues[cid][mood])),
+        held = dm.holds(scene, cid, d.words, sc.name_of)
+        pools = [Pool(4, _entries(f"{cid}.{mood}", d.colleagues[cid][mood], held)),
                  Pool(1.5, _entries(f"room.{room}", d.shared["rooms"][room])),
                  Pool(1, _entries(f"slot.{scene.slot}", d.shared["slots"][scene.slot])),
                  Pool(0.7, _entries(f"day.{scene.day}", d.shared["days"][scene.day]))]
@@ -140,7 +147,8 @@ class Talk:
         pools.append(Pool(2.5 if stage == "late" else 1,
                           _entries(f"pressure.{stage}", d.shared["pressure"][stage])))
         for key, pool, extra in sc.facts(scene):
-            if self.memory.facts.get(key, 0) < 2:
+            mine = f":{cid}" in key or extra.get("who") == sc.name_of(cid)  # not about themselves
+            if self.memory.facts.get(key, 0) < 2 and not mine:
                 lines = d.shared["reactions"][pool]
                 pools.append(Pool(5, _entries(f"react.{pool}", lines), extra, key))
         pairs = d.pairs_of(cid)
@@ -151,6 +159,50 @@ class Talk:
                               {"other": sc.name_of(partner)}))
         if scene.office:
             pools.append(self.office_pool(scene.office, 4))
+        return pools + self.memory_pools(scene, cid)
+
+    def memory_pools(self, scene: Scene, cid: str, personal_only: bool = False) -> list[Pool]:
+        """Lines that remember: the speaker's own for a condition, else anyone's.
+        Personal facts outrank mood lines and are told at most twice each."""
+        d = self.data
+        own, anyone = d.colleagues[cid].get("remember", {}), d.memory["anyone"]
+        found = dm.facts(scene, cid, d.words, sc.name_of)
+        holds = {f.name for f in found}
+        pools = []
+        for f in found:
+            if f.personal and self.memory.facts.get(f.key, 0) >= 2:
+                continue
+            if personal_only and not f.personal:
+                continue
+            weight = (dm.WEIGHTS["personal"] if f.personal else
+                      dm.WEIGHTS.get(f.name.split("_")[0], dm.WEIGHTS["ambient"]))
+            mine = _entries(f"{cid}.remember.{f.name}", own.get(f.name, ()), holds)
+            shared = [e for e in _entries(f"memory.{f.name}", anyone.get(f.name, ()), holds)
+                      if sc.name_of(cid) not in e[1]]  # nobody talks about themselves
+            fact = f.key or None
+            if mine:
+                pools.append(Pool(weight, mine, f.values, fact))
+            if shared:
+                pools.append(Pool(weight * (0.4 if mine else 0.8), shared, f.values, fact))
+        return pools
+
+    def character_pools(self, scene: Scene, pid: str, situation: str) -> list[Pool]:
+        """A problem character's lines, and lines for meeting the player again."""
+        lines = self.data.world["characters"][pid]
+        pools = [Pool(1, _entries(f"{pid}.{situation}", lines[situation]))]
+        met = any(h["problem"] == pid for h in scene.history) or sc.ptype(pid) in scene.avoided
+        if met and lines.get("again"):
+            pools.append(Pool(1.5, _entries(f"{pid}.again", lines["again"])))
+        return pools
+
+    def head_pools(self, scene: Scene, hid: str) -> list[Pool]:
+        """A department head's lines, warmer once won over, wary after a loss."""
+        w = self.data.world
+        if hid in scene.heads_beaten:
+            return [Pool(1, _entries(f"{hid}.won_over", w["heads_won_over"][hid]))]
+        pools = [Pool(1, _entries(f"{hid}.head", w["heads"][hid]))]
+        if any(e.get("mode") == "head" and e.get("id") == hid for e in scene.encounters):
+            pools.append(Pool(1.5, _entries(f"{hid}.again", w["heads_again"][hid])))
         return pools
 
     def office_pool(self, event: dict, weight: float) -> Pool:
