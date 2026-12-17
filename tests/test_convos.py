@@ -32,7 +32,7 @@ def full_team(seed=1):
 
 def test_every_colleague_has_a_conversation_with_two_or_three_exchanges():
     convos = cv.load()
-    assert sorted({c["who"] for c in convos.values()}) == sorted(EVERYONE)
+    assert sorted({c["who"] for c in convos.values()} - {"any"}) == sorted(EVERYONE)
     for key, c in convos.items():
         depth = 1 + any("to" in ch for n in c["nodes"].values() for ch in n["choices"])
         assert depth >= 2, key
@@ -44,7 +44,8 @@ def test_every_ending_is_a_valid_outcome():
     for key, c in cv.load().items():
         for node in c["nodes"].values():
             for ch in node["choices"]:
-                outcomes.check(camp, ch.get("effects") or [])
+                outcomes.check(camp, [{**e, "who": "kasper"} if e.get("who") == "self" else e
+                                      for e in ch.get("effects") or []])
 
 
 def test_offered_by_state_and_only_once_a_quarter():
@@ -69,13 +70,13 @@ def test_every_path_plays_to_the_end(key):
             yield from (paths(ch["to"], taken + [i]) if "to" in ch else [taken + [i]])
     for path in paths(c["start"], []):
         camp = full_team()
-        first = cv.start(camp, key)
+        first = cv.start(camp, key, "kasper")
         assert first["say"] and first["choices"][0]["tone_label"]
         for i in path:
             out = cv.pick(camp, i)
         assert out["end"] and out["reply"] and out["reaction"] in ("pleased", "calm", "worried", "annoyed")
         assert all(line(e) for e in out["events"])
-        assert key in cv.state(camp)["done"] and cv.state(camp)["now"] is None
+        assert cv._done_key(key, "kasper") in cv.state(camp)["done"] and cv.state(camp)["now"] is None
         assert camp.stats["quarter"]["outcomes"][-1]["source"] == f"convo:{key}"
 
 

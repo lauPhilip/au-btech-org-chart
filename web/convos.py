@@ -13,7 +13,7 @@ Every reply has the usual state, events, lines and save, plus ``convo``.
 
 from __future__ import annotations
 
-from org_chart import conversations, office_events
+from org_chart import conversations, office_events, trust_effects
 from org_chart import dialogue_memory as dm
 from org_chart.dialogue_content import load_dialogue
 from org_chart.dialogue_scene import Scene, name_of
@@ -36,8 +36,9 @@ def offer(s, who: str) -> dict | None:
         return None
     scene = Scene.build(s.world, camp, s.morale, (), office_events.current(s.world))
     held = dm.holds(scene, who, load_dialogue().words, name_of)
+    held |= {"notice_warning"} if who in trust_effects.warned(camp) else set()
     key = conversations.available(camp, who, held, s.world.moods.get(who, "focused"))
-    return conversations.opener(key) if key else None
+    return conversations.opener(key, who) if key else None
 
 
 def _person(s, cid: str) -> dict:
@@ -46,7 +47,8 @@ def _person(s, cid: str) -> dict:
 
 
 def _start(s, req: dict) -> str:
-    out = conversations.start(s.camp, str(req["id"]))
+    key, _, who = str(req["id"]).partition("@")  # "@who" for a conversation written for anyone
+    out = conversations.start(s.camp, key, who or None)
     return _play()._reply(s, convo={**out, "person": _person(s, out["who"])})
 
 
