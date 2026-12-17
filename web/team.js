@@ -6,14 +6,15 @@ import { h, img, fill, chip, bar } from "./ui.js";
 let picked = null;
 let pickedFrom = "";
 
-function card(c, on, full, toggle) {
+function card(c, on, full, toggle, sq) {
+  const sick = sq.sick?.[c.id];
   const span = c.to ? c.to - c.from : 0;
   const into = c.to ? c.xp - c.from : 0;
   return h("button.person.rcard", {
     type: "button", dataset: { id: c.id, disc: c.discipline.id },
-    "aria-pressed": String(on), "aria-disabled": String(full && !on),
-    "aria-label": `${c.name}, ${c.discipline.label}, level ${c.level} ${c.rank}.${on ? " In the squad." : ""}`,
-    onclick: () => toggle(c.id),
+    "aria-pressed": String(on), "aria-disabled": String((full && !on) || Boolean(sick)),
+    "aria-label": `${c.name}, ${c.discipline.label}, level ${c.level} ${c.rank}.${on ? " In the squad." : ""}${sick ? " Off sick." : ""}`,
+    onclick: () => { if (!sick) toggle(c.id); },
   },
   h("span.person-photo", {}, img(c.portrait, ""),
     on ? h("span.person-slot", { "aria-hidden": "true" }, "✓") : null),
@@ -24,7 +25,19 @@ function card(c, on, full, toggle) {
     h("span.person-quirk", {}, c.to ? `${into} of ${span} xp to level ${c.level + 1}` : "Top level"),
     c.next_rank ? h("span.person-quirk", {}, `${c.next_rank} at level ${c.next_rank_level}: a new move`) : null,
     h("span.rc-moves", {}, c.moves.join(" · ")),
-    tiredTag(c.fatigue)));
+    tiredTag(c.fatigue), storyTag(sq.stories?.[c.id]),
+    sick ? h("span.sick-tag", {}, `Off sick · back in ${sick} week${sick === 1 ? "" : "s"}`) : null));
+}
+
+/** A colleague's personal story: what they want, how far it has come, and how. */
+function storyTag(st) {
+  if (!st) return null;
+  const done = st.stage === "done";
+  const step = done ? (st.lead_early ? "Done · Lead move early" : "Done")
+    : st.weeks_needed ? `${st.weeks} of ${st.weeks_needed} weeks` : `Beat ${st.beat} of ${st.beats}`;
+  return h("span.story", { dataset: { stage: st.stage } },
+    h("span.story-goal", {}, h("strong", {}, "Wants: "), st.goal, h("span.story-step", {}, step)),
+    done ? null : h("span.story-how", {}, st.how));
 }
 
 /** "Rested", "Tired" and so on, with dots for how tired and what it costs. */
@@ -110,7 +123,7 @@ export function renderTeam(sq, cat, { save }) {
   const changed = picked.join(",") !== key;
   fill(document.getElementById("team-body"),
     h("div.team-roster", { role: "group", "aria-label": "Your colleagues" },
-      sq.roster.map((c) => card(c, picked.includes(c.id), full, toggle))),
+      sq.roster.map((c) => card(c, picked.includes(c.id), full, toggle, sq))),
     h("aside.team-side", {},
       h("h2", {}, "Squad ", h("span.count", {}, `${picked.length} of ${sq.max}`)),
       h("p.fine", {}, "Disciplines covered"),

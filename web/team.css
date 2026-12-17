@@ -11,6 +11,13 @@
 .rcard[aria-pressed="true"] { outline: 3px solid var(--honey); outline-offset: -1px; }
 .rcard[aria-disabled="true"] { opacity: 0.6; }
 .rc-moves { font-size: 0.8rem; font-weight: 600; }
+.story { display: grid; gap: 0.15rem; font-size: 0.8rem; padding-top: 0.35rem; border-top: 1px dashed var(--line); }
+.story-step { margin-left: 0.4rem; padding: 0 0.45em; border-radius: 999px; font-weight: 700; font-size: 0.74rem;
+  background: color-mix(in srgb, var(--honey) 30%, var(--paper)); white-space: nowrap; }
+.story[data-stage="done"] .story-step { background: color-mix(in srgb, var(--finance) 30%, var(--paper)); }
+.story-how { color: var(--muted); }
+.sick-tag { justify-self: start; padding: 0.1em 0.55em; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+  color: #fff; background: var(--operations); }
 .bar-xp .bar-fill { background: var(--blue); }
 .team-side { grid-area: side; position: sticky; top: calc(var(--masthead) + 5rem);
   display: grid; gap: 0.7rem; padding: 1rem; border-radius: var(--radius); background: #FBF8F1; border: 1px solid var(--line); }

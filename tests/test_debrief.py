@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from org_chart import shocks
 from org_chart.campaign import Campaign
 from org_chart.campaign_lines import line
 from org_chart.debrief import summary
@@ -47,7 +48,8 @@ def bot(seed=1, starter="mette", dodge=(), tally=None):
             if camp.can_meet(cid):
                 events += camp.meet(cid)
                 events += camp.pitch(camp.spec.content.colleagues[cid].values)
-        events += camp.set_squad(sorted(camp.roster, key=lambda c: (camp.fatigue.get(c, 0), c))[:4])
+        free = [c for c in camp.roster if c not in shocks.sick(camp)]  # nobody off sick
+        events += camp.set_squad(sorted(free, key=lambda c: (camp.fatigue.get(c, 0), c))[:4])
         heads = [h for h, r in camp.spec.head_rooms.items()
                  if r in camp.unlocked and h not in camp.heads_beaten]
         if heads and camp.weeks_left >= 2 and turn % 2:
