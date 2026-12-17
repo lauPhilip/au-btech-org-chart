@@ -133,7 +133,8 @@ def load(data: str) -> str:
             _s.mode = _s.mode or {"mode": camp.pending["mode"], "title": "", "place": ""}
     except (ValueError, KeyError, TypeError) as err:
         return json.dumps({"error": f"The save could not be read: {err}"})
-    return _reply(_s)
+    import present  # present.py imports this module, so import it here
+    return _reply(_s, training.forfeit(_s) + present.forfeit(_s))  # scenes cut short by a reload
 
 
 # -- actions ---------------------------------------------------------------------
