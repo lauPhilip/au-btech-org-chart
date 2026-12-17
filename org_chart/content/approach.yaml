@@ -7,6 +7,10 @@
 cooldown_slots: 3     # after one approach, nobody else comes over for this many slots
 per_day: 1            # each character comes over at most once a day
 
+# A quiet start: in a new quarter nobody comes over or goes looking during
+# the first slots of the day, unless the player walks into another room first.
+first_quiet_slots: 1
+
 # Seeking: each slot, with this chance, one character with a reason sets off
 # toward the room you are in. They walk `stride` rooms a slot and give up
 # after `give_up` slots. Only one seeker at a time.

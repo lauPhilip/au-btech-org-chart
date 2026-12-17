@@ -34,6 +34,7 @@ class Rules:
     reasons: dict
     lines: dict
     effects: dict = field(default_factory=dict)
+    first_quiet_slots: int = 0
 
 
 @lru_cache(maxsize=1)
@@ -41,7 +42,8 @@ def load_rules() -> Rules:
     text = resources.files("org_chart").joinpath("content", "approach.yaml").read_text("utf-8")
     raw = yaml.safe_load(text)
     return Rules(raw["cooldown_slots"], raw["per_day"], raw["seek_chance"], raw["seek_stride"],
-                 raw["give_up"], raw["reasons"], raw["lines"], raw.get("effects", {}))
+                 raw["give_up"], raw["reasons"], raw["lines"], raw.get("effects", {}),
+                 raw.get("first_quiet_slots", 0))
 
 
 def clock(world) -> tuple[int, int]:
@@ -79,8 +81,20 @@ class Approaches:
     last_any: int = -1000
     days: dict = field(default_factory=dict)  # who -> [day, visits that day]
     seeker: dict | None = None  # id, reason, room, since
+    moved: bool = False  # the player has walked into another room since the quarter began
+
+    def walked(self, room: str) -> None:
+        """The player walked into ``room``: the quiet start of the quarter is over."""
+        self.moved = True
+
+    def quiet(self, now: int) -> bool:
+        """The first slots of a new quarter, until the player has walked to
+        another room: nobody comes over or goes looking yet."""
+        return not self.moved and now < self.rules.first_quiet_slots
 
     def may_approach(self, who: str, now: int, day: int, seeking: bool = False) -> bool:
+        if self.quiet(now):
+            return False
         seen = self.days.get(who)
         if seen and seen[0] == day and seen[1] >= self.rules.per_day:
             return False
@@ -181,13 +195,14 @@ class Approaches:
 
     def to_dict(self) -> dict:
         return {"last_any": self.last_any, "days": dict(self.days),
-                "seeker": dict(self.seeker) if self.seeker else None}
+                "seeker": dict(self.seeker) if self.seeker else None, "moved": self.moved}
 
     @classmethod
     def from_dict(cls, data: dict | None) -> "Approaches":
         data = data or {}
         return cls(last_any=data.get("last_any", -1000), days=dict(data.get("days", {})),
-                   seeker=dict(data["seeker"]) if data.get("seeker") else None)
+                   seeker=dict(data["seeker"]) if data.get("seeker") else None,
+                   moved=bool(data.get("moved", False)))
 
 
 def _room(world, who: str) -> str | None:
